@@ -143,7 +143,9 @@ export default function MainFormLoginWithPassword({
 
   return (
     <>
-      <div className="flex flex-col">
+      {/* Push the fields and button to the panel bottom so these fields line up
+          with the last two registration fields when switching modes. */}
+      <div className="mt-auto flex flex-col">
         <EmailInput />
         <GenericPasswordInput
           value={password}
@@ -164,8 +166,7 @@ export default function MainFormLoginWithPassword({
           忘記密碼？
         </Link>
       </div>
-      {/* Push the button to the panel bottom so both modes line up. */}
-      <div className="mt-auto mb-4 flex flex-col gap-3">
+      <div className="mb-4 flex flex-col gap-3">
         <PrimaryButton
           isLoading={isLoading}
           disabled={!allowToSubmit}

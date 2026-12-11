@@ -108,7 +108,9 @@ export default function MainFormRegistration({
         若要使用 Facebook、Google 或 Apple
         帳號註冊，請切換至上方「登入」，選擇對應的第三方登入方式即可。
       </Hint>
-      <div className="flex flex-col">
+      {/* Push the fields and button to the panel bottom so the last two fields
+          line up with the login fields when switching modes. */}
+      <div className="mt-auto flex flex-col">
         <RegistrationEmailInput />
         <RegistrationPasswordInput />
         <PasswordConfirmationInput
@@ -117,8 +119,7 @@ export default function MainFormRegistration({
           onChange={(event) => setPasswordConfirmation(event.target.value)}
         />
       </div>
-      {/* Push the button to the panel bottom so both modes line up. */}
-      <div className="mt-auto mb-4 flex flex-col gap-3">
+      <div className="mb-4 flex flex-col gap-3">
         <PrimaryButton
           isLoading={isLoading}
           disabled={!allowToSubmit}
