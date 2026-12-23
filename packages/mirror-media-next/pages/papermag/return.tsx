@@ -15,6 +15,12 @@ import {
   SucceededOrderResult,
 } from '@/modules/paper-magazine/components/order-result'
 import {
+  getOrderBindingSecret,
+  isOrderBoundToRequest,
+  parseNewebpayCallback,
+  verifyTradeSha,
+} from '@/modules/paper-magazine/newebpay'
+import {
   COUPON_DISCOUNT,
   getMerchandiseAndShippingFeeInfo,
   newebPayReturnSchema,
@@ -29,12 +35,6 @@ import {
 import { setPageCache } from '@/utils/cache-setting'
 import { getSectionAndTopicFromDefaultHeaderData } from '@/utils/data-process'
 import { getLogTraceObject } from '@/utils/log/trace'
-import {
-  getOrderBindingSecret,
-  isOrderBoundToRequest,
-  parseNewebpayCallback,
-  verifyTradeSha,
-} from '@/utils/newebpay.mjs'
 import { normalizeError } from '@/utils/normalize-error'
 import { processSettledResult } from '@/utils/response-processor'
 import { transformTimeData } from '@/utils/time'
@@ -194,12 +194,7 @@ export const getServerSideProps: GetServerSideProps<ReturnPageProps> = async ({
       return { props: failedProps }
     }
 
-    const newebPay = new NewebPay(
-      NEWEBPAY_PAPERMAG_KEY,
-      NEWEBPAY_PAPERMAG_IV
-    ) as NewebPay & {
-      getDecryptedTradeInfo: (tradeInfo: string) => Promise<unknown>
-    }
+    const newebPay = new NewebPay(NEWEBPAY_PAPERMAG_KEY, NEWEBPAY_PAPERMAG_IV)
     const decryptedTradeInfo = await newebPay.getDecryptedTradeInfo(
       parsed.data.TradeInfo
     )

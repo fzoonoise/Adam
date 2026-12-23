@@ -11,22 +11,22 @@ import {
   parseNewebpayCallback,
   readCookie,
   verifyTradeSha,
-} from './newebpay.mjs'
+} from './newebpay.ts'
 
 const KEY = 'k'.repeat(32)
 const IV = 'v'.repeat(16)
 const OTHER_KEY = 'x'.repeat(32)
 const newebpay = new NewebPay(KEY, IV)
 
-// 模擬藍新回傳：JSON 字串用同一組 key/iv 加密
-function encryptJson(obj) {
+// Simulate a provider callback using the same test key and IV.
+function encryptJson(obj: Record<string, unknown>) {
   const text = JSON.stringify(obj)
   const pad = 32 - (text.length % 32)
   const padded = text + String.fromCharCode(pad).repeat(pad)
   return createCipheriv('aes-256-cbc', KEY, IV).update(padded, 'binary', 'hex')
 }
 
-function shaOf(tradeInfo, key = KEY, iv = IV) {
+function shaOf(tradeInfo: string, key = KEY, iv = IV) {
   return createHash('sha256')
     .update(`HashKey=${key}&${tradeInfo}&HashIV=${iv}`, 'ascii')
     .digest('hex')

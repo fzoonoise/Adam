@@ -25,7 +25,18 @@ declare module 'request-ip' {
 declare module '@mirrormedia/newebpay-node' {
   export default class NewebPay {
     constructor(key: string, iv: string)
-    getEncryptedFormPostData(data: unknown): Promise<unknown>
+    // The SDK defaults to numeric 1.6 and forwards an explicit version unchanged.
+    getEncryptedFormPostData<V extends string | number = number>(data: {
+      MerchantID: string
+      Version?: V
+      [field: string]: unknown
+    }): {
+      MerchantID: string
+      TradeInfo: string
+      TradeSha: string
+      Version: V
+    }
+    getDecryptedTradeInfo(tradeInfo: string): unknown
   }
 }
 

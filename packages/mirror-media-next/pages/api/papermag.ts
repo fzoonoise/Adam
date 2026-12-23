@@ -16,14 +16,14 @@ import {
   SITE_URL,
 } from '../../config/index.mjs'
 import {
+  buildOrderBindingCookie,
+  getOrderBindingSecret,
+} from '../../modules/paper-magazine/newebpay'
+import {
   COUPON_DISCOUNT,
   paperMagazineOrderInputSchema,
   PLAN_LIST,
 } from '../../modules/paper-magazine/paper-magazine-data'
-import {
-  buildOrderBindingCookie,
-  getOrderBindingSecret,
-} from '../../utils/newebpay.mjs'
 import { normalizeError } from '../../utils/normalize-error'
 
 type NewebpayTradeInfo = NonNullable<
