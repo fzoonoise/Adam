@@ -4,7 +4,7 @@
 
 ## Directory layout（目錄結構）
 
-- `apollo-client.js`：既有 Apollo Client 設定；content／member 共用 client 並以 `context.uri` 切換 endpoint，story 使用另外的 server-side singleton（伺服器端單例）。這是漸進 TypeScript 遷移期間保留的既有 JavaScript；不要以它作為新增 `.js` 檔的先例。
+- `apollo-client.ts` 設定查詢用戶端。`content` 與 `member` 共用用戶端，透過 `context.uri` 切換端點。`story` 在伺服器端使用獨立的單一實例。
 - `fragments/`、`query/`、`membership/`：手寫的 fragments（片段）、queries（查詢）與 mutations（異動）。
 - `schema/{content,member,story}.graphql`：三個 GraphQL endpoint 的 committed SDL snapshots（已提交 SDL 快照）。Codegen 不會在一般 build 中連線到遠端 introspection（結構自省）。
 - `__generated__/{content,member,story}/`：由 GraphQL Codegen 產生的型別與 `graphql()` helper。不要手動修改。

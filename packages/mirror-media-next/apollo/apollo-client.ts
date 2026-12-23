@@ -1,3 +1,4 @@
+import type { NormalizedCacheObject } from '@apollo/client'
 import { HttpLink } from '@apollo/client'
 import { ApolloClient, concat, InMemoryCache } from '@apollo/client'
 import ApolloLinkTimeout from 'apollo-link-timeout'
@@ -12,11 +13,8 @@ const previewServerOrigin = `https://${PREVIEW_SERVER_ORIGIN}`
 /**
  * Because we have two GraphQL endpoint, `/content/graphql` and `/member/graphql`,
  * we need to change endpoint by using `context.uri` in `client.query`.
- *
- * @typedef {import('@apollo/client').HttpOptions} HttpOptions
- * @type {HttpOptions['fetch']}
  */
-const customFetch = (uri, options) => {
+const customFetch: typeof fetch = (uri, options) => {
   let endpoint
 
   if (IS_PREVIEW_MODE) {
@@ -25,8 +23,9 @@ const customFetch = (uri, options) => {
     // The internal key is only meaningful to the weekly-api-server proxy;
     // never forward it to the preview CMS.
     if (options?.headers) {
-      delete options.headers['X-Internal-Api-Key']
-      delete options.headers['x-internal-api-key']
+      const headers = new Headers(options.headers)
+      headers.delete('X-Internal-Api-Key')
+      options = { ...options, headers }
     }
   } else {
     // Resolved per request: in the browser it depends on the runtime config
@@ -56,19 +55,13 @@ const client = new ApolloClient({
   },
 })
 
-/**
- * @typedef {import('@apollo/client').NormalizedCacheObject} NormalizedCacheObject
- * @type {ApolloClient<NormalizedCacheObject> | null}
- */
-let storyClientInstance = null
+let storyClientInstance: ApolloClient<NormalizedCacheObject> | null = null
 
 /**
  * Get or create a singleton ApolloClient instance for STORY_GQL_ENDPOINT.
  * This avoids creating a new client instance on every request.
- * @param {string} endpoint - The GraphQL endpoint URL
- * @returns {ApolloClient<NormalizedCacheObject> | null} - The ApolloClient instance, or null if endpoint is not provided
  */
-export function getStoryClient(endpoint) {
+export function getStoryClient(endpoint: string) {
   if (!endpoint || typeof window !== 'undefined') {
     return null
   }
