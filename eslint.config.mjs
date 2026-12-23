@@ -20,6 +20,11 @@ const tsRecommendedRules = Object.assign(
   {},
   ...tseslint.configs.recommended.map((config) => config.rules ?? {})
 )
+const routePolicyRestriction = {
+  group: ['@/pages/**', '../../pages/**', '../../../pages/**'],
+  message: 'Capability modules must not import route-owned policy from pages/.',
+}
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const mirrorMediaNextRoot = path.join(__dirname, 'packages/mirror-media-next')
 
@@ -188,18 +193,32 @@ export default [
     },
   },
   {
-    files: [
-      'packages/mirror-media-next/modules/{account,authentication,commerce,magazine,membership,paper-magazine,subscription}/**/*.{ts,tsx}',
-    ],
+    files: ['packages/mirror-media-next/modules/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [routePolicyRestriction],
+        },
+      ],
+    },
+  },
+  {
+    files: ['packages/mirror-media-next/modules/external/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           patterns: [
+            routePolicyRestriction,
             {
-              group: ['@/pages/**', '../../pages/**', '../../../pages/**'],
+              group: [
+                '@/modules/externals/**',
+                '../externals/**',
+                '../../externals/**',
+              ],
               message:
-                'Capability modules must not import route-owned policy from pages/.',
+                'External article helpers must not depend on listing flows.',
             },
           ],
         },
@@ -213,11 +232,7 @@ export default [
         'error',
         {
           patterns: [
-            {
-              group: ['@/pages/**', '../../pages/**', '../../../pages/**'],
-              message:
-                'Capability modules must not import route-owned policy from pages/.',
-            },
+            routePolicyRestriction,
             {
               group: [
                 '@/modules/account/**',

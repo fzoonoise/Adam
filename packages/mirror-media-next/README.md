@@ -186,6 +186,7 @@ packages/mirror-media-next/
 ├── types/                              # Ambient external module declarations only
 ├── utils/
 │   ├── api/                            # Transitional shared/domain transports
+│   ├── gtm/                            # Tracking events and data layer types
 │   ├── log/                            # Cross-cutting logging
 │   ├── server-side-only/               # Strict Node/SSR-only utilities
 │   └── <shared files>                  # Proven cross-module utilities
@@ -272,6 +273,14 @@ React component（React 元件）是呈現單位，不是 ownership 類別；`co
 
 Route 與 capability 是不同分類軸：route 是 framework／runtime entry（框架／執行期入口），capability 是 change／ownership boundary（變更／所有權邊界）。兩者是多對多關係；不因新增 route 自動建立同名 module，也不因 module 只有一個 consumer 就視為 route-owned。
 
+### 資料與執行環境
+
+- 作者、分類、標籤及外稿列表的查詢分別在 `modules/{author,category,tag,externals}/` 下的 `<capability>-queries.ts`。頁面負責首批資料與路由政策，列表元件使用相同的查詢分頁。
+- `modules/external/` 負責外稿詳情與合作媒體分類名稱。`modules/externals/` 負責列表與暖流分類顏色，可使用詳情模組的 `section-title.ts`。詳情模組不可反向依賴列表。
+- `modules/story/story-page-props.ts` 負責文章傳給瀏覽器的資料裁切與相關文章排序。文章轉址由 `pages/story/[slug].tsx` 決定。
+- 時間格式、網址判斷與追蹤記錄分別由 `utils/time.ts`、`utils/url.ts`、`utils/log/trace.ts` 提供，直接匯入所需檔案。
+- `config/index.mjs` 與 `config/firebase.mjs` 由建置工具和應用程式共用。變更匯出時同步更新同名 `.d.mts`，核對四個環境與預覽模式的型別及可選欄位。
+
 ### Core rules（核心規則）
 
 - Page 依 URL 拆分並保留 route policy；module 依 business capability（業務能力）與共同生命週期拆分，兩者不做一對一鏡像。
@@ -284,7 +293,7 @@ Route 與 capability 是不同分類軸：route 是 framework／runtime entry（
 
 ### Dependency boundaries（依賴邊界）
 
-`modules/**` 不得匯入 `pages/**`，以及 `modules/membership/` 不得依賴 `modules/account/` 或 `modules/authentication/`，這兩條由 `eslint.config.mjs` 強制；以下其餘邊界靠 code review 維持。
+`modules/**` 不得匯入 `pages/**`，以及 `modules/membership/` 不得依賴 `modules/account/` 或 `modules/authentication/`，這兩條與外稿詳情不得反向依賴外稿列表的規則由 `eslint.config.mjs` 強制；以下其餘邊界靠 code review 維持。
 
 - `pages/**` 可組合 modules、shell、common、design-system UI 與遷移中的 Legacy components，但不可依賴另一個 page 的 route policy。
 - Module components／hooks 可依賴同 module、核准的其他 capability public contract、common、design-system UI 與 browser-safe utilities。
@@ -307,6 +316,7 @@ pnpm lint
 pnpm typecheck
 NO_NEW_JS_BASE_REF=upstream/dev pnpm check:no-new-js
 pnpm codegen:check
+node --test modules/story/story-page-props.test.ts utils/gtm/story-list.test.ts utils/weekly-api-server-url.test.ts utils/newebpay.test.mjs
 pnpm build
 ```
 
