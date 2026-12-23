@@ -3,8 +3,9 @@ import Image from '@readr-media/react-image'
 import { Link } from '@/components/ui/link'
 import { Typography } from '@/components/ui/typography'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
-import { getArticleHref, transformTimeDataIntoDotFormat } from '@/utils'
 import type { StoryList } from '@/utils/gtm/story-list'
+import { transformTimeDataIntoDotFormat } from '@/utils/time'
+import { getArticleHref } from '@/utils/url'
 
 import type { AsideArticle } from '../aside-types'
 

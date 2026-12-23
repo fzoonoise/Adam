@@ -15,6 +15,11 @@ import {
   fetchNewsCategoryPostsJSON,
   toCategorySummary,
 } from '@/modules/category/category-data'
+import {
+  fetchCategoryByCategorySlug,
+  fetchPostsByCategorySlug,
+  fetchPremiumPostsByCategorySlug,
+} from '@/modules/category/category-queries'
 import type { CategorySummary } from '@/modules/category/category-types'
 import CategoryArticles from '@/modules/category/components/category-articles'
 import { ItemListJsonLd } from '@/modules/list-article/components/item-list-json-ld'
@@ -24,20 +29,16 @@ import {
   toArticleListItemData,
 } from '@/modules/list-article/list-article-data'
 import type { ArticleListItemData } from '@/modules/list-article/list-article-types'
-import { getCategoryOfWineSlug, getLogTraceObject } from '@/utils'
 import { getSectionGPTPageKey } from '@/utils/ad'
 import type { ShellHeaderData } from '@/utils/api'
 import { fetchShellHeaderData } from '@/utils/api'
-import {
-  fetchCategoryByCategorySlug,
-  fetchPostsByCategorySlug,
-  fetchPremiumPostsByCategorySlug,
-} from '@/utils/api/category'
 import { setPageCache } from '@/utils/cache-setting'
 import { getPostsAndPostscountFromGqlData } from '@/utils/data-process'
 import { buildCategoryDataLayer } from '@/utils/gtm/build-data-layer'
 import { logGqlError } from '@/utils/log/shared'
+import { getLogTraceObject } from '@/utils/log/trace'
 import { processSettledResult } from '@/utils/response-processor'
+import { getCategoryOfWineSlug } from '@/utils/wine-category'
 
 const GPTAd = dynamic(() => import('@/components/ads/gpt/gpt-ad'), {
   ssr: false,

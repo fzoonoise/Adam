@@ -2,12 +2,12 @@ import { useRef, useState } from 'react'
 import { FirebaseError } from 'firebase/app'
 import { createUserWithEmailAndPassword } from 'firebase/auth'
 
-import { FirebaseAuthError } from '@/constants/firebase'
 import { useReferrer } from '@/context/referrer'
 import { auth } from '@/firebase'
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux'
+import { isCompanyEmail, isValidEmail } from '@/modules/authentication/email'
+import { FirebaseAuthError } from '@/modules/authentication/firebase-errors'
 import { getAccessToken } from '@/modules/membership/membership-token'
-import { isCompanyEmail, isValidEmail } from '@/utils'
 import { normalizeError } from '@/utils/normalize-error'
 
 import {

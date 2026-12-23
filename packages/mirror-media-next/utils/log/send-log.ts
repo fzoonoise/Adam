@@ -1,4 +1,4 @@
-import { getClientSideOnlyError, isServer } from '../index'
+import { getClientSideOnlyError, isServer } from '@/utils/log/environment'
 
 const sendLog = (log: unknown, target = '/api/tracking'): void => {
   if (isServer()) getClientSideOnlyError('sendLog')

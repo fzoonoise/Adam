@@ -5,9 +5,9 @@ import { ENV } from '@/config/index.mjs'
 import { Homepage } from '@/modules/homepage/components/homepage'
 import { fetchHomepageData } from '@/modules/homepage/homepage-data'
 import type { HomepagePageProps } from '@/modules/homepage/homepage-types'
-import { getLogTraceObject } from '@/utils'
 import { fetchShellHeaderData, fetchShellSectionPosts } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
+import { getLogTraceObject } from '@/utils/log/trace'
 
 export default function HomePage({
   headerData,

@@ -4,7 +4,6 @@ import Layout from '@/components/shared/layout'
 import CheckoutSteps from '@/modules/commerce/checkout-steps'
 import PaperMagazineForm from '@/modules/paper-magazine/components/paper-magazine-form'
 import { PLAN } from '@/modules/paper-magazine/paper-magazine-data'
-import { getLogTraceObject } from '@/utils'
 import {
   fetchHeaderDataInDefaultPageLayout,
   type HeadersData,
@@ -13,6 +12,7 @@ import {
 } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
 import { getSectionAndTopicFromDefaultHeaderData } from '@/utils/data-process'
+import { getLogTraceObject } from '@/utils/log/trace'
 import { processSettledResult } from '@/utils/response-processor'
 
 type PageProps = Record<string, unknown> & {

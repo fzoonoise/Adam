@@ -17,13 +17,16 @@ import {
 } from '@/modules/list-article/list-article-data'
 import type { ArticleListItemData } from '@/modules/list-article/list-article-types'
 import TagArticles from '@/modules/tag/components/tag-articles'
-import { getLogTraceObject } from '@/utils'
+import {
+  fetchPostsByTagSlug,
+  fetchTagByTagSlug,
+} from '@/modules/tag/tag-queries'
 import type { ShellHeaderData } from '@/utils/api'
 import { fetchShellHeaderData } from '@/utils/api'
-import { fetchPostsByTagSlug, fetchTagByTagSlug } from '@/utils/api/tag'
 import { setPageCache } from '@/utils/cache-setting'
 import { getPostsAndPostscountFromGqlData } from '@/utils/data-process'
 import { buildSingleCatDataLayer } from '@/utils/gtm/build-data-layer'
+import { getLogTraceObject } from '@/utils/log/trace'
 import { processSettledResult } from '@/utils/response-processor'
 
 const GPTAd = dynamic(() => import('@/components/ads/gpt/gpt-ad'), {

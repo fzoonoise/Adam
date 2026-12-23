@@ -8,7 +8,6 @@ import { buttonVariants } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Link } from '@/components/ui/link'
 import { Typography } from '@/components/ui/typography'
-import { getLogTraceObject } from '@/utils'
 import {
   fetchHeaderDataInDefaultPageLayout,
   type HeadersData,
@@ -17,6 +16,7 @@ import {
 } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
 import { getSectionAndTopicFromDefaultHeaderData } from '@/utils/data-process'
+import { getLogTraceObject } from '@/utils/log/trace'
 import { processSettledResult } from '@/utils/response-processor'
 
 type MarketingPageProps = Record<string, unknown> & {

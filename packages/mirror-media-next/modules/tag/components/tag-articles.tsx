@@ -4,8 +4,8 @@ import InfiniteScrollList from '@/components/infinite-scroll-list'
 import { ArticleList } from '@/modules/list-article/components/article-list'
 import { toArticleListItemData } from '@/modules/list-article/list-article-data'
 import type { ArticleListItemData } from '@/modules/list-article/list-article-types'
+import { fetchPostsByTagSlug } from '@/modules/tag/tag-queries'
 import LoadingPage from '@/public/images-next/loading_page.gif'
-import { fetchPostsByTagSlug } from '@/utils/api/tag'
 import type { StoryList } from '@/utils/gtm/story-list'
 
 type TagArticlesProps = {

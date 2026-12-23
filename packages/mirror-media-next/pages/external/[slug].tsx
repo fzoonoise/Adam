@@ -25,15 +25,15 @@ import { PopularArticles } from '@/modules/aside/components/popular-articles'
 import { fetchExternalPost } from '@/modules/external/external-data'
 import type { ExternalPost } from '@/modules/external/external-types'
 import { useLoadMoreExternalRelatedStories } from '@/modules/external/use-load-more-external-related-stories'
-import type { StoryDataLayer } from '@/types/dataLayer'
-import { getLogTraceObject } from '@/utils'
 import { getPageKeyByPartnerShowOnIndex } from '@/utils/ad'
 import type { ShellHeaderData } from '@/utils/api'
 import { fetchShellHeaderData } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
 import { buildExternalDataLayer } from '@/utils/gtm/build-data-layer'
+import type { StoryDataLayer } from '@/utils/gtm/data-layer'
 import { STORY_LIST_BOOTSTRAP_SCRIPT } from '@/utils/gtm/story-list'
-import { toTaipeiISOString } from '@/utils/index'
+import { getLogTraceObject } from '@/utils/log/trace'
+import { toTaipeiISOString } from '@/utils/time'
 
 const MisoPageView = dynamic(() => import('@/components/miso-pageview'), {
   ssr: false,

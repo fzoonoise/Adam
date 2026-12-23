@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import type { GetServerSideProps } from 'next'
 
+import { getLogTraceObject } from '@/utils/log/trace'
+
 import LayoutFull from '../../components/shared/layout-full'
 import { Typography } from '../../components/ui/typography'
 import type { SaveResult } from '../../modules/account/account-types'
@@ -9,7 +11,6 @@ import SaveSuccess from '../../modules/account/components/save-success'
 import UserDeletionForm from '../../modules/account/components/user-deletion-form'
 import UserProfileForm from '../../modules/account/components/user-profile-form'
 import useMembershipRequired from '../../modules/membership/use-membership-required'
-import { getLogTraceObject } from '../../utils'
 import {
   fetchHeaderDataInDefaultPageLayout,
   type HeadersData,

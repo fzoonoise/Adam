@@ -1,7 +1,7 @@
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
 import { pickDisplaySection } from '@/modules/list-article/list-article-data'
 import type { ArticleListItemData } from '@/modules/list-article/list-article-types'
-import { transformTimeDataIntoDotFormat } from '@/utils'
+import { transformTimeDataIntoDotFormat } from '@/utils/time'
 
 import type { MisoLayout, MisoProduct } from './search-types'
 

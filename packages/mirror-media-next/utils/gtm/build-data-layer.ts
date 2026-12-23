@@ -11,7 +11,7 @@ import type {
   SearchDataLayer,
   SingleCatDataLayer,
   StoryDataLayer,
-} from '@/types/dataLayer'
+} from '@/utils/gtm/data-layer'
 import { getEventCategoryFromPathname } from '@/utils/gtm/page-type'
 
 dayjs.extend(utc)

@@ -28,7 +28,7 @@ import {
 } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
 import { getSectionAndTopicFromDefaultHeaderData } from '@/utils/data-process'
-import { getLogTraceObject, transformTimeData } from '@/utils/index'
+import { getLogTraceObject } from '@/utils/log/trace'
 import {
   getOrderBindingSecret,
   isOrderBoundToRequest,
@@ -37,6 +37,7 @@ import {
 } from '@/utils/newebpay.mjs'
 import { normalizeError } from '@/utils/normalize-error'
 import { processSettledResult } from '@/utils/response-processor'
+import { transformTimeData } from '@/utils/time'
 
 const REQUEST_BODY_LIMIT_BYTES = 1024 * 1024
 

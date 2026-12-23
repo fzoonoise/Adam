@@ -1,9 +1,7 @@
+import { getClientSideOnlyError, isServer } from '@/utils/log/environment'
+import { transformTimeDataIntoSlashFormat } from '@/utils/time'
+
 import type { parseUserBehaviorLog } from '../../api/logging.schema'
-import {
-  getClientSideOnlyError,
-  isServer,
-  transformTimeDataIntoSlashFormat,
-} from '../../index'
 import {
   detectIsInApp,
   getBrowserInfo,

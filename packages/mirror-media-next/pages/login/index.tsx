@@ -1,9 +1,10 @@
 import type { GetServerSideProps } from 'next'
 
+import { getLogTraceObject } from '@/utils/log/trace'
+
 import LayoutFull from '../../components/shared/layout-full'
 import { isInAppBrowser } from '../../modules/authentication/authentication-utils'
 import LoginPageContent from '../../modules/authentication/components/login-page-content'
-import { getLogTraceObject } from '../../utils'
 import {
   fetchHeaderDataInDefaultPageLayout,
   type HeadersData,

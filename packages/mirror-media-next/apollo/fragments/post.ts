@@ -1,4 +1,5 @@
-import type { Draft as DraftData } from '../../type/draft-js'
+import type { RawDraftContentState as DraftData } from 'draft-js'
+
 import { graphql } from '../__generated__/content'
 import type { Topic as QueryTopic } from '../query/topics'
 

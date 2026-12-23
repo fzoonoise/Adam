@@ -10,10 +10,10 @@ import PodcastList from '@/modules/podcast/components/podcast-list'
 import PodcastModal from '@/modules/podcast/components/podcast-modal'
 import { fetchPodcastList } from '@/modules/podcast/podcast-data'
 import type { Podcast } from '@/modules/podcast/podcast-types'
-import { getLogTraceObject } from '@/utils'
 import type { ShellHeaderData } from '@/utils/api'
 import { fetchShellHeaderData } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
+import { getLogTraceObject } from '@/utils/log/trace'
 import { processSettledResult } from '@/utils/response-processor'
 
 type PodcastPageProps = {

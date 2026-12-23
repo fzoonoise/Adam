@@ -33,16 +33,14 @@ export type StoryPost = StoryPostQueryResult & {
   faqs_algo: FaqsAlgo | null
 }
 
-export type RelatedStory = Omit<Related, 'heroImage'> & {
-  id: string
-  slug: string
-  title: string
-  // MISO-sourced items only carry a resized `original` URL, so this is
-  // looser than the GraphQL `HeroImage` shape GSSP-sourced items provide.
+export type RelatedStory = Pick<Related, 'isMesoRecommend'> & {
+  id: string | null
+  slug: string | null
+  title: string | null
   heroImage: {
     id?: string
-    resized?: Partial<Resized>
-    resizedWebp?: Partial<Resized>
+    resized?: Partial<Record<keyof Resized, string | null>> | null
+    resizedWebp?: Partial<Record<keyof Resized, string | null>> | null
   } | null
   url: string
   type: 'story' | 'external'

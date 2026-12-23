@@ -1,4 +1,7 @@
-import { PRIVACY_POLICY_URL, SERVICE_RULE_URL } from '@/constants/url'
+import {
+  PRIVACY_POLICY_URL,
+  SERVICE_RULE_URL,
+} from '@/modules/authentication/legal-urls'
 
 import StyledLink from './styled-link'
 

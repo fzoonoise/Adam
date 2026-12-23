@@ -1,8 +1,9 @@
 import type { GetServerSideProps } from 'next'
 
+import { getLogTraceObject } from '@/utils/log/trace'
+
 import LayoutFull from '../../components/shared/layout-full'
 import RecoverPasswordForm from '../../modules/authentication/components/recover-password-form'
-import { getLogTraceObject } from '../../utils'
 import {
   fetchHeaderDataInDefaultPageLayout,
   type HeadersData,

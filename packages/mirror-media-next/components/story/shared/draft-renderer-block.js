@@ -10,7 +10,7 @@ const { DraftRenderer, hasContentInRawContentBlock, removeEmptyContentBlock } =
  */
 
 /**
- * @typedef {import('../../../type/draft-js').Draft} RawContentBlock
+ * @typedef {import('draft-js').RawDraftContentState} RawContentBlock
  */
 
 /**

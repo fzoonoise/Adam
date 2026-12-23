@@ -1,6 +1,21 @@
 import { MISO_ENDPOINTS } from '../../config/index.mjs'
-import type { RelatedStoriesResponse } from '../../type/miso'
 import { buildMisoUrl, formatStoryId, misoFetch } from '../../utils/miso'
+
+type RelatedStoriesResponse = {
+  message: string
+  data: {
+    took: number
+    miso_id: string
+    products: {
+      product_id: string
+      title?: string
+      url?: string
+      cover_image?: string
+      _boosted?: boolean
+      _order_by: unknown[]
+    }[]
+  }
+}
 
 export async function getRelatedStories(
   storySlug: string,

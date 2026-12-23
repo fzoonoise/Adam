@@ -1,11 +1,12 @@
 import type { GetServerSideProps } from 'next'
 
+import { getLogTraceObject } from '@/utils/log/trace'
+
 import FormWrapper from '../../components/common/form-wrapper'
 import LayoutFull from '../../components/shared/layout-full'
 import { Typography } from '../../components/ui/typography'
 import MainForm from '../../modules/authentication/components/update-password-form'
 import useMembershipRequired from '../../modules/membership/use-membership-required'
-import { getLogTraceObject } from '../../utils'
 import {
   fetchHeaderDataInDefaultPageLayout,
   type HeadersData,

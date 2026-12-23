@@ -2,7 +2,7 @@ import {
   type EventCategory,
   PAGE_TYPE_TO_EVENT_CATEGORY,
   type PageType,
-} from '@/types/dataLayer'
+} from '@/utils/gtm/data-layer'
 
 /**
  * 用 Next.js `router.pathname`（如 /story/[slug]）對出 PageType。

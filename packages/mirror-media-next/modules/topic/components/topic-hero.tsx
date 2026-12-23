@@ -6,7 +6,7 @@ import type {
   TopicPageTopic,
   TopicSlideshowImage,
 } from '@/modules/topic/topic-types'
-import { isSiteUrl } from '@/utils'
+import { isSiteUrl } from '@/utils/url'
 
 import { TopicSlideshow } from './topic-slideshow'
 

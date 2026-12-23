@@ -1,14 +1,14 @@
 import Image from 'next/legacy/image'
 
 import InfiniteScrollList from '@/components/infinite-scroll-list'
+import {
+  fetchPostsByCategorySlug,
+  fetchPremiumPostsByCategorySlug,
+} from '@/modules/category/category-queries'
 import { ArticleList } from '@/modules/list-article/components/article-list'
 import { toArticleListItemData } from '@/modules/list-article/list-article-data'
 import type { ArticleListItemData } from '@/modules/list-article/list-article-types'
 import LoadingPage from '@/public/images-next/loading_page.gif'
-import {
-  fetchPostsByCategorySlug,
-  fetchPremiumPostsByCategorySlug,
-} from '@/utils/api/category'
 import type { StoryList } from '@/utils/gtm/story-list'
 
 import { fetchNewsCategoryPostsJSON } from '../category-data'

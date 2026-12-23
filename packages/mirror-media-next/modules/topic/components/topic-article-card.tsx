@@ -6,7 +6,7 @@ import { Typography } from '@/components/ui/typography'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
 import { toTopicImageSet } from '@/modules/topic/topic-data'
 import type { TopicArticle } from '@/modules/topic/topic-types'
-import { transformTimeData } from '@/utils'
+import { transformTimeData } from '@/utils/time'
 
 import { TopicSectionBadge } from './topic-card-grid'
 

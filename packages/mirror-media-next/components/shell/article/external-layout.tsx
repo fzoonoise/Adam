@@ -4,11 +4,12 @@ import { CircleDollarSignIcon } from 'lucide-react'
 
 import { Badge, Link, Typography } from '@/components/ui'
 import { SITE_BASE_PATH, SITE_URL } from '@/config/index.mjs'
+import { getCreditsHtml } from '@/modules/external/credits'
 import type {
   ExternalPost,
   ExternalRelatedStory,
 } from '@/modules/external/external-types'
-import { getCreditsHtml, getExternalSectionTitle } from '@/utils/external'
+import { getExternalSectionTitle } from '@/modules/external/section-title'
 
 import { CopyLinkButton } from './copy-link-button'
 import ExternalArticleContent from './external-article-content'

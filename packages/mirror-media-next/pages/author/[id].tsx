@@ -10,6 +10,10 @@ import { ENV } from '@/config/index.mjs'
 import { SITE_DESCRIPTION } from '@/constants'
 import { useDisplayAd } from '@/hooks/useDisplayAd'
 import { ListAsideColumn } from '@/modules/aside/components/list-aside-column'
+import {
+  fetchAuthorByAuthorId,
+  fetchPostsByAuthorId,
+} from '@/modules/author/author-queries'
 import AuthorArticles from '@/modules/author/components/author-articles'
 import { ItemListJsonLd } from '@/modules/list-article/components/item-list-json-ld'
 import { ListPageMain } from '@/modules/list-article/components/list-page-main'
@@ -18,13 +22,12 @@ import {
   toArticleListItemData,
 } from '@/modules/list-article/list-article-data'
 import type { ArticleListItemData } from '@/modules/list-article/list-article-types'
-import { getLogTraceObject } from '@/utils'
 import type { ShellHeaderData } from '@/utils/api'
 import { fetchShellHeaderData } from '@/utils/api'
-import { fetchAuthorByAuthorId, fetchPostsByAuthorId } from '@/utils/api/author'
 import { setPageCache } from '@/utils/cache-setting'
 import { getPostsAndPostscountFromGqlData } from '@/utils/data-process'
 import { buildSingleCatDataLayer } from '@/utils/gtm/build-data-layer'
+import { getLogTraceObject } from '@/utils/log/trace'
 import { processSettledResult } from '@/utils/response-processor'
 
 const GPTAd = dynamic(() => import('@/components/ads/gpt/gpt-ad'), {

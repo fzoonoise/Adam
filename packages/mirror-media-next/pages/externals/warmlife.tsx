@@ -13,14 +13,14 @@ import { Z_INDEX } from '@/constants'
 import { useDisplayAd } from '@/hooks/useDisplayAd'
 import WarmlifeArticles from '@/modules/externals/components/warmlife-articles'
 import type { ExternalListItemSource } from '@/modules/externals/externals-data'
-import { getLogTraceObject } from '@/utils'
-import { getPageKeyByPartnerShowOnIndex } from '@/utils/ad'
-import { fetchShellHeaderData, type ShellHeaderData } from '@/utils/api'
 import {
   fetchExternalsWhichPartnerIsNotShowOnIndex,
   warmlifeFilter,
-} from '@/utils/api/externals'
+} from '@/modules/externals/externals-queries'
+import { getPageKeyByPartnerShowOnIndex } from '@/utils/ad'
+import { fetchShellHeaderData, type ShellHeaderData } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
+import { getLogTraceObject } from '@/utils/log/trace'
 import { processSettledResult } from '@/utils/response-processor'
 
 const GPTAd = dynamic(() => import('@/components/ads/gpt/gpt-ad'), {

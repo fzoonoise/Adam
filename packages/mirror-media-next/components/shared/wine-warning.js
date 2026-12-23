@@ -1,8 +1,9 @@
 import Image from 'next/image'
 import styled from 'styled-components'
 
+import { getCategoryOfWineSlug } from '@/utils/wine-category'
+
 import { Z_INDEX } from '../../constants'
-import { getCategoryOfWineSlug } from '../../utils/index'
 
 const Wrapper = styled.div`
   display: flex;

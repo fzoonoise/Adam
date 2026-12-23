@@ -1,8 +1,6 @@
-import {
-  getClientSideOnlyError,
-  isServer,
-  transformTimeDataIntoSlashFormat,
-} from '../../index'
+import { getClientSideOnlyError, isServer } from '@/utils/log/environment'
+import { transformTimeDataIntoSlashFormat } from '@/utils/time'
+
 import {
   detectIsInApp,
   getBrowserInfo,

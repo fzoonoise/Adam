@@ -5,10 +5,12 @@
 
 import type { GetServerSideProps } from 'next'
 
+import { getSearchParamFromApiKeyUrl } from '@/modules/authentication/email'
+import { getLogTraceObject } from '@/utils/log/trace'
+
 import LayoutFull from '../../components/shared/layout-full'
 import BodyEmailVerification from '../../modules/authentication/components/email-verification'
 import BodyPasswordReset from '../../modules/authentication/components/password-reset'
-import { getLogTraceObject, getSearchParamFromApiKeyUrl } from '../../utils'
 import {
   fetchHeaderDataInDefaultPageLayout,
   type HeadersData,

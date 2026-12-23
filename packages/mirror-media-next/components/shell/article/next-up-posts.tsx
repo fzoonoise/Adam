@@ -15,7 +15,6 @@ import { Typography } from '@/components/ui'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
 import useMediaQuery from '@/hooks/use-media-query'
 import { useDisplayAd } from '@/hooks/useDisplayAd'
-import type { ExternalRelatedStory } from '@/modules/external/external-types'
 
 import NextResponsiveImage from './next-responsive-image'
 
@@ -23,7 +22,14 @@ export function NextUpPosts({
   items,
   hiddenAdvertised = false,
 }: {
-  items: ExternalRelatedStory[]
+  items: {
+    id: string | null
+    slug: string | null
+    title: string | null
+    type: 'story' | 'external'
+    isMesoRecommend?: boolean
+    heroImage: { resized?: { original?: string | null } | null } | null
+  }[]
   hiddenAdvertised?: boolean
 }) {
   const {

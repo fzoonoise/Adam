@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import type { FetchPostsQuery } from '@/apollo/__generated__/content/graphql'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
-import { getArticleHref } from '@/utils'
+import { getArticleHref } from '@/utils/url'
 import { extractYouTubeId } from '@/utils/youtube'
 import { logZodMonitorFailure, monitorZodSafeParse } from '@/utils/zod-monitor'
 

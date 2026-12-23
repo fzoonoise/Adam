@@ -49,7 +49,7 @@ const styleSheetManagerProps = {
  * @param {Object} props
  * @param {React.ElementType} props.Component
  * @param {Object} props.pageProps
- * @param {import('../types/dataLayer').DataLayerPayload} [props.pageProps.dataLayer]
+ * @param {import('../utils/gtm/data-layer').DataLayerPayload} [props.pageProps.dataLayer]
  * @returns {React.ReactElement}
  */
 function MyApp({ Component, pageProps }) {

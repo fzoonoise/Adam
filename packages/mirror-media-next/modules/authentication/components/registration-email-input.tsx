@@ -1,7 +1,7 @@
 import type { ChangeEventHandler } from 'react'
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux'
-import { isCompanyEmail, isValidEmail } from '@/utils'
+import { isCompanyEmail, isValidEmail } from '@/modules/authentication/email'
 
 import { InputState } from '../authentication-form'
 import { loginActions, loginEmail } from '../authentication-state'

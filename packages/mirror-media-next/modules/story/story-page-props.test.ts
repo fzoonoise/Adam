@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import {
   getInitialRelatedStories,
   serializeStoryPostDataForClient,
-} from './story-page-props.mjs'
+} from './story-page-props.ts'
 
 const currentDir = dirname(fileURLToPath(import.meta.url))
 
@@ -61,16 +61,22 @@ const postData = {
 
 const clientPostData = serializeStoryPostDataForClient(postData)
 
-assert.equal(clientPostData.__typename, undefined)
-assert.equal(clientPostData.trimmedContent, undefined)
-assert.equal(clientPostData.relateds, undefined)
-assert.equal(clientPostData.relatedsOne, undefined)
-assert.equal(clientPostData.relatedsTwo, undefined)
-assert.equal(clientPostData.relatedsInInputOrder, undefined)
+assert.equal(Reflect.get(clientPostData, '__typename'), undefined)
+assert.equal(Reflect.get(clientPostData, 'trimmedContent'), undefined)
+assert.deepEqual(
+  clientPostData.relateds.map(({ slug, title }) => ({ slug, title })),
+  [{ slug: 'related-three', title: 'Related three' }]
+)
+assert.equal(Reflect.get(clientPostData, 'relatedsOne'), undefined)
+assert.equal(Reflect.get(clientPostData, 'relatedsTwo'), undefined)
+assert.equal(Reflect.get(clientPostData, 'relatedsInInputOrder'), undefined)
 assert.equal(
-  serializeStoryPostDataForClient({
-    trimmedContent: { blocks: [{ text: 'trimmed content' }], entityMap: {} },
-  }).trimmedContent,
+  Reflect.get(
+    serializeStoryPostDataForClient({
+      trimmedContent: { blocks: [{ text: 'trimmed content' }], entityMap: {} },
+    }),
+    'trimmedContent'
+  ),
   undefined
 )
 
@@ -108,16 +114,15 @@ assert.deepEqual(
     },
   ]
 )
-assert.equal(initialRelatedStories[0].brief, undefined)
-assert.equal(initialRelatedStories[0].heroImage.__typename, undefined)
-assert.equal(initialRelatedStories[0].heroImage.resized.w800, undefined)
-assert.equal(
-  initialRelatedStories[0].heroImage.resized.w1600.endsWith('.jpg'),
-  true
-)
-assert.equal(initialRelatedStories[0].heroImage.resizedWebp.w480, undefined)
+const firstImage = initialRelatedStories[0].heroImage
+assert.ok(firstImage?.resized?.w1600 && firstImage.resizedWebp)
+assert.equal(Reflect.get(initialRelatedStories[0], 'brief'), undefined)
+assert.equal(Reflect.get(firstImage, '__typename'), undefined)
+assert.equal(firstImage.resized.w800, undefined)
+assert.equal(firstImage.resized.w1600.endsWith('.jpg'), true)
+assert.equal(firstImage.resizedWebp.w480, undefined)
 
-const assertNoUndefinedValues = (value) => {
+const assertNoUndefinedValues = (value: unknown) => {
   if (Array.isArray(value)) {
     value.forEach(assertNoUndefinedValues)
     return
@@ -137,19 +142,19 @@ assertNoUndefinedValues(clientPostData)
 assertNoUndefinedValues(initialRelatedStories)
 
 const postQuerySource = readFileSync(
-  join(currentDir, '../apollo/query/posts.ts'),
+  join(currentDir, '../../apollo/query/posts.ts'),
   'utf8'
 )
 const storyCodegenDocumentSource = readFileSync(
-  join(currentDir, '../apollo/codegen-documents/story.graphql'),
+  join(currentDir, '../../apollo/codegen-documents/story.graphql'),
   'utf8'
 )
 const postFragmentSource = readFileSync(
-  join(currentDir, '../apollo/fragments/post.ts'),
+  join(currentDir, '../../apollo/fragments/post.ts'),
   'utf8'
 )
 const cacheSettingSource = readFileSync(
-  join(currentDir, './cache-setting.ts'),
+  join(currentDir, '../../utils/cache-setting.ts'),
   'utf8'
 )
 

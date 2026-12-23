@@ -1,8 +1,8 @@
 import type { GetServerSideProps } from 'next'
 
 import { ACCESS_SUBSCRIBE_FEATURE_TOGGLE } from '@/config/index.mjs'
-import { getLogTraceObject } from '@/utils'
 import { setPageCache } from '@/utils/cache-setting'
+import { getLogTraceObject } from '@/utils/log/trace'
 
 export default function SubscribeInfo() {
   return <main className="min-h-[70vh]">subscribe info page</main>

@@ -15,10 +15,10 @@ import {
   TOPIC_INDEX_FETCH_PAGE_SIZE,
   TOPIC_INDEX_RENDER_PAGE_SIZE,
 } from '@/modules/topic/topic-types'
-import { getLogTraceObject } from '@/utils'
 import type { ShellHeaderData } from '@/utils/api'
 import { fetchShellHeaderData } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
+import { getLogTraceObject } from '@/utils/log/trace'
 import { processSettledResult } from '@/utils/response-processor'
 
 const GPTAd = dynamic(() => import('@/components/ads/gpt/gpt-ad'), {

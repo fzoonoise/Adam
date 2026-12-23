@@ -6,7 +6,7 @@ import { Typography } from '@/components/ui/typography'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
 import DownloadIcon from '@/public/images-next/magazine-download-icon.svg'
 import ReadingIcon from '@/public/images-next/magazine-online.svg'
-import { transformTimeDataIntoSlashFormat } from '@/utils'
+import { transformTimeDataIntoSlashFormat } from '@/utils/time'
 
 import {
   getMagazineHrefFromSlug,

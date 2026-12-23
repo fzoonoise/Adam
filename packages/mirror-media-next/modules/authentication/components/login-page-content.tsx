@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { FirebaseError } from 'firebase/app'
 import { getAdditionalUserInfo, getRedirectResult } from 'firebase/auth'
 
-import { FirebaseAuthError } from '@/constants/firebase'
 import { useReferrer } from '@/context/referrer'
 import { auth } from '@/firebase'
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux'
+import { FirebaseAuthError } from '@/modules/authentication/firebase-errors'
 import { useMembership } from '@/modules/membership/membership-context'
 import { normalizeError } from '@/utils/normalize-error'
 

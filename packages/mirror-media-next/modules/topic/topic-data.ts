@@ -7,9 +7,10 @@ import {
 } from '@/apollo/query/topics'
 import { SITE_URL, STORY_GQL_ENDPOINT } from '@/config/index.mjs'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
-import { sortArrayWithOtherArrayId, toTaipeiISOString } from '@/utils'
-import { parseUrl } from '@/utils/topic'
+import { sortArrayWithOtherArrayId } from '@/modules/topic/sort-by-id'
+import { toTaipeiISOString } from '@/utils/time'
 
+import { parseUrl } from './parse-url'
 import type {
   ResolveTopicPageLayoutInput,
   TopicArticle,

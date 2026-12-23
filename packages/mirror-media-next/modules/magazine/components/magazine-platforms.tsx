@@ -1,7 +1,7 @@
 import Image from 'next/image'
 
 import { Link } from '@/components/ui/link'
-import { MAGAZINE_PLATFORM_LINKS } from '@/constants/magazine-platform-links'
+import { MAGAZINE_PLATFORM_LINKS } from '@/modules/magazine/magazine-platform-links'
 
 export default function MagazinePlatforms() {
   const kono = MAGAZINE_PLATFORM_LINKS[4]

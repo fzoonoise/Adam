@@ -5,7 +5,7 @@ import { Typography } from '@/components/ui/typography'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
 import { getTopicIndexCardImages } from '@/modules/topic/topic-data'
 import type { TopicIndexItem } from '@/modules/topic/topic-types'
-import { transformTimeData } from '@/utils'
+import { transformTimeData } from '@/utils/time'
 
 type TopicIndexCardProps = {
   item: TopicIndexItem

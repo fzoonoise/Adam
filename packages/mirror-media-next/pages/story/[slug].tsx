@@ -29,28 +29,28 @@ import { GoogleNewsFollow } from '@/modules/aside/components/google-news-follow'
 import { LatestArticles } from '@/modules/aside/components/latest-articles'
 import { PopularArticles } from '@/modules/aside/components/popular-articles'
 import { fetchStoryPost } from '@/modules/story/story-data'
-import type { RelatedStory, StoryPost } from '@/modules/story/story-types'
-import { useLoadMoreRelatedStories } from '@/modules/story/use-load-more-related-stories'
-import Skeleton from '@/public/images-next/skeleton.png'
-import type { StoryDataLayer } from '@/types/dataLayer'
 import {
   convertDraftToText,
   getActiveOrderSection,
-  getCategoryOfWineSlug,
-  getLogTraceObject,
   getResizedUrl,
-} from '@/utils'
+} from '@/modules/story/story-metadata'
+import type { ClientStoryPost } from '@/modules/story/story-page-props'
+import {
+  getInitialRelatedStories,
+  serializeStoryPostDataForClient,
+} from '@/modules/story/story-page-props'
+import type { RelatedStory } from '@/modules/story/story-types'
+import { useLoadMoreRelatedStories } from '@/modules/story/use-load-more-related-stories'
+import Skeleton from '@/public/images-next/skeleton.png'
 import { getSectionGPTPageKey } from '@/utils/ad'
 import type { ShellHeaderData } from '@/utils/api'
 import { fetchShellHeaderData } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
 import { buildStoryDataLayer } from '@/utils/gtm/build-data-layer'
+import type { StoryDataLayer } from '@/utils/gtm/data-layer'
 import { logGqlError } from '@/utils/log/shared'
-import { handleStoryPageRedirect } from '@/utils/story'
-import {
-  getInitialRelatedStories,
-  serializeStoryPostDataForClient,
-} from '@/utils/story-page-props.mjs'
+import { getLogTraceObject } from '@/utils/log/trace'
+import { getCategoryOfWineSlug } from '@/utils/wine-category'
 
 const { hasContentInRawContentBlock } = MirrorMedia
 
@@ -84,7 +84,7 @@ const DableAd = dynamic(() => import('@/components/common/dable-ad'), {
 })
 
 type StoryPageProps = {
-  postData: StoryPost
+  postData: ClientStoryPost
   initialRelatedStories: RelatedStory[]
   headerData: ShellHeaderData
   jsonLdData: object[]
@@ -325,6 +325,37 @@ export default function Story({
       <JsonLdsScript jsonLdData={jsonLdData} />
     </>
   )
+}
+
+const handleStoryPageRedirect = (redirect: string) => {
+  if (redirect && redirect.trim()) {
+    const redirectHref = redirect.trim()
+    if (
+      redirectHref.startsWith('https://') ||
+      redirectHref.startsWith('http://')
+    ) {
+      return {
+        redirect: {
+          destination: `${redirectHref} `,
+          permanent: false,
+        },
+      }
+    } else if (redirectHref.startsWith('www.')) {
+      return {
+        redirect: {
+          destination: `https://${redirectHref}`,
+          permanent: false,
+        },
+      }
+    } else {
+      return {
+        redirect: {
+          destination: `/story/${redirectHref} `,
+          permanent: false,
+        },
+      }
+    }
+  }
 }
 
 export const getServerSideProps: GetServerSideProps<

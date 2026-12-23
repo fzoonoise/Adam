@@ -31,8 +31,7 @@ declare module '@mirrormedia/newebpay-node' {
 
 declare module '@mirrormedia/lilith-draft-renderer/lib/website/mirrormedia' {
   import type { ComponentType, ReactNode } from 'react'
-
-  import type { Draft } from '@/type/draft-js'
+  import type { RawDraftContentState as Draft } from 'draft-js'
 
   // Only the props and draft-js methods `AnnotationBlock` actually reads.
   type AnnotationBlockProps = {

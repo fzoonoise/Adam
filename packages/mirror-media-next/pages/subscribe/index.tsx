@@ -5,7 +5,6 @@ import type { GetServerSideProps } from 'next'
 import Layout from '@/components/shared/layout'
 import { ACCESS_SUBSCRIBE_FEATURE_TOGGLE } from '@/config/index.mjs'
 import SubscriptionPageContent from '@/modules/subscription/components/subscription-page-content'
-import { getLogTraceObject } from '@/utils'
 import {
   fetchHeaderDataInDefaultPageLayout,
   type HeadersData,
@@ -14,6 +13,7 @@ import {
 } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
 import { getSectionAndTopicFromDefaultHeaderData } from '@/utils/data-process'
+import { getLogTraceObject } from '@/utils/log/trace'
 import { processSettledResult } from '@/utils/response-processor'
 
 type SubscribePageProps = Record<string, unknown> & {

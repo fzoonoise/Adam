@@ -17,8 +17,8 @@ import { Link } from '@/components/ui/link'
 import { useReferrer } from '@/context/referrer'
 import { useAppDispatch } from '@/hooks/useRedux'
 import { loginActions } from '@/modules/authentication/authentication-state'
+import { getLoginHref } from '@/modules/membership/login-href'
 import { logout, useMembership } from '@/modules/membership/membership-context'
-import { getLoginHref } from '@/utils'
 
 function MemberMenu() {
   const { isLoggedIn } = useMembership()

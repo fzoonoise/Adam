@@ -2,7 +2,7 @@ import { cn } from '@/components/cn'
 import { buttonVariants } from '@/components/ui/button'
 import { Link } from '@/components/ui/link'
 import { Typography } from '@/components/ui/typography'
-import { getNumberWithCommas } from '@/utils'
+import { getNumberWithCommas } from '@/utils/format-number'
 
 import type { OrderData } from '../paper-magazine-types'
 

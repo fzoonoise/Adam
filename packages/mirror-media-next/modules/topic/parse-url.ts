@@ -2,11 +2,8 @@
  * Extract the first `url(...)` from CMS custom CSS.
  * Used as a truthy check for "style already has a background image",
  * and as a fallback image URL for SEO / topic index cards.
- *
- * @param {string} css custom css set for topic
- * @returns {string | undefined}
  */
-export function parseUrl(css) {
+export function parseUrl(css?: string | null) {
   if (!css) {
     return
   }

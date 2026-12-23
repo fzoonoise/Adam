@@ -2,7 +2,6 @@ import type { GetServerSideProps } from 'next'
 
 import Layout from '@/components/shared/layout'
 import MagazinePageContent from '@/modules/magazine/components/magazine-page-content'
-import { getLogTraceObject } from '@/utils'
 import {
   fetchHeaderDataInDefaultPageLayout,
   type HeadersData,
@@ -11,6 +10,7 @@ import {
 } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
 import { getSectionAndTopicFromDefaultHeaderData } from '@/utils/data-process'
+import { getLogTraceObject } from '@/utils/log/trace'
 import { processSettledResult } from '@/utils/response-processor'
 import redirectToLoginWhileUnauthed from '@/utils/server-side-only/redirect-to-login-while-unauthed'
 

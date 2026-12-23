@@ -1,6 +1,6 @@
 import type { FetchExternalsQuery } from '@/apollo/__generated__/content/graphql'
+import { getExternalSectionTitle } from '@/modules/external/section-title'
 import type { ArticleListItemData } from '@/modules/list-article/list-article-types'
-import { getExternalSectionTitle } from '@/utils/external'
 
 type ExternalListItemSource = NonNullable<
   FetchExternalsQuery['externals']

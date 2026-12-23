@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { useRouter } from 'next/router'
 
-import { getLoginHref } from '@/utils'
+import { getLoginHref } from '@/modules/membership/login-href'
 
 import { useMembership } from './membership-context'
 import type { MemberInfo } from './membership-types'

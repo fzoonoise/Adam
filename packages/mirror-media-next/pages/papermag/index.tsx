@@ -7,7 +7,6 @@ import CheckoutSteps from '@/modules/commerce/checkout-steps'
 import PaperMagazineNotice from '@/modules/paper-magazine/components/paper-magazine-notice'
 import PlanSelection from '@/modules/paper-magazine/components/plan-selection'
 import type { Announcement } from '@/modules/paper-magazine/paper-magazine-types'
-import { getLogTraceObject } from '@/utils'
 import {
   fetchAnnouncementsByScope,
   fetchHeaderDataInDefaultPageLayout,
@@ -17,6 +16,7 @@ import {
 } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
 import { getSectionAndTopicFromDefaultHeaderData } from '@/utils/data-process'
+import { getLogTraceObject } from '@/utils/log/trace'
 import { processSettledResult } from '@/utils/response-processor'
 
 type PaperMagazinePageProps = Record<string, unknown> & {

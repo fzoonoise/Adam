@@ -1,4 +1,5 @@
-import type { Draft } from '../../type/draft-js'
+import type { RawDraftContentState as Draft } from 'draft-js'
+
 import { graphql } from '../__generated__/content'
 import { FetchTopicsDocument as fetchStoryTopics } from '../__generated__/story/graphql'
 import type { Photo, SlideshowImage } from '../fragments/photo'

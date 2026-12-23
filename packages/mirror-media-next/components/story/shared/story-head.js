@@ -1,15 +1,16 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 
-import { SITE_URL } from '../../../config/index.mjs'
 import {
   getActiveOrderCategory,
   getActiveOrderSection,
   hasUtmOrFbParamsInAsPath,
-} from '../../../utils'
-import { STORY_LIST_BOOTSTRAP_SCRIPT } from '../../../utils/gtm/story-list'
+} from '@/modules/story/story-metadata'
 // import Script from 'next/script'
-import { toTaipeiISOString } from '../../../utils/index'
+import { toTaipeiISOString } from '@/utils/time'
+
+import { SITE_URL } from '../../../config/index.mjs'
+import { STORY_LIST_BOOTSTRAP_SCRIPT } from '../../../utils/gtm/story-list'
 import DevGptAd from '../dev-gpt-ad'
 
 /**
@@ -19,7 +20,7 @@ import DevGptAd from '../dev-gpt-ad'
  */
 
 /**
- * @typedef {import('../../../modules/story/story-types').StoryPost} PostData
+ * @typedef {import('../../../modules/story/story-page-props').ClientStoryPost} PostData
  */
 
 /**

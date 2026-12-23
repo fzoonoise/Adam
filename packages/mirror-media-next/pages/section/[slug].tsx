@@ -17,7 +17,6 @@ import {
 } from '@/modules/list-article/list-article-data'
 import type { ArticleListItemData } from '@/modules/list-article/list-article-types'
 import SectionArticles from '@/modules/section/components/section-articles'
-import { getLogTraceObject } from '@/utils'
 import { getSectionGPTPageKey } from '@/utils/ad'
 import type { ShellHeaderData } from '@/utils/api'
 import { fetchShellHeaderData } from '@/utils/api'
@@ -28,6 +27,7 @@ import {
 import { setPageCache } from '@/utils/cache-setting'
 import { getPostsAndPostscountFromGqlData } from '@/utils/data-process'
 import { buildSingleCatDataLayer } from '@/utils/gtm/build-data-layer'
+import { getLogTraceObject } from '@/utils/log/trace'
 import { processSettledResult } from '@/utils/response-processor'
 
 const GPTAd = dynamic(() => import('@/components/ads/gpt/gpt-ad'), {

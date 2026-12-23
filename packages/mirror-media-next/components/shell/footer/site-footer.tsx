@@ -15,7 +15,7 @@ import {
   LINE_LINK,
   MESH_LINK,
 } from '@/constants'
-import { isInternalUrl, isSiteUrl } from '@/utils'
+import { isInternalUrl, isSiteUrl } from '@/utils/url'
 
 const {
   AI_GUIDANCE,

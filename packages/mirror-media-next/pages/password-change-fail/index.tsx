@@ -2,10 +2,11 @@ import type { MouseEventHandler } from 'react'
 import type { GetServerSideProps } from 'next'
 import { useRouter } from 'next/router'
 
+import { getLogTraceObject } from '@/utils/log/trace'
+
 import LayoutFull from '../../components/shared/layout-full'
 import { ENV } from '../../config/index.mjs'
 import GenericFailed from '../../modules/authentication/components/generic-failed'
-import { getLogTraceObject } from '../../utils'
 import {
   fetchHeaderDataInDefaultPageLayout,
   type HeadersData,

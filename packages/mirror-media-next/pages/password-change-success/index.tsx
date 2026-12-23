@@ -1,9 +1,10 @@
 import type { GetServerSideProps } from 'next'
 
+import { getLogTraceObject } from '@/utils/log/trace'
+
 import LayoutFull from '../../components/shared/layout-full'
 import { ENV } from '../../config/index.mjs'
 import PasswordChangeSuccessContent from '../../modules/authentication/components/password-change-success'
-import { getLogTraceObject } from '../../utils'
 import {
   fetchHeaderDataInDefaultPageLayout,
   type HeadersData,

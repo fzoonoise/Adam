@@ -4,7 +4,7 @@ import type { RawDraftContentState } from 'draft-js'
 
 import { cn } from '@/components/cn'
 import { Link, Typography } from '@/components/ui'
-import { isInternalUrl, isSiteUrl } from '@/utils'
+import { isInternalUrl, isSiteUrl } from '@/utils/url'
 
 import { EmbeddedCode } from './blocks-components/embedded-code'
 import { LilithAtomicBlock } from './blocks-components/lilith-atomic-block'

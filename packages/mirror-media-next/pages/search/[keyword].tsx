@@ -8,11 +8,11 @@ import { ListAsideColumn } from '@/modules/aside/components/list-aside-column'
 import { ListPageMain } from '@/modules/list-article/components/list-page-main'
 import type { SearchMeta } from '@/modules/search/search-api'
 import { fetchSearchMeta } from '@/modules/search/search-api'
-import { getLogTraceObject } from '@/utils'
 import type { ShellHeaderData } from '@/utils/api'
 import { fetchShellHeaderData } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
 import { buildSearchDataLayer } from '@/utils/gtm/build-data-layer'
+import { getLogTraceObject } from '@/utils/log/trace'
 
 const MisoSearch = dynamic(
   () => import('@/modules/search/components/miso-search'),

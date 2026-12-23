@@ -1,11 +1,11 @@
 import { sendGTMEvent } from '@next/third-parties/google'
 
+import { compactDataLayer } from '@/utils/gtm/build-data-layer'
 import {
   DATA_LAYER_DIMENSION_KEYS,
   type InteractionEvent,
   type ResolvedDataLayerPayload,
-} from '@/types/dataLayer'
-import { compactDataLayer } from '@/utils/gtm/build-data-layer'
+} from '@/utils/gtm/data-layer'
 import { takeStoryListForPageView } from '@/utils/gtm/story-list'
 
 /**

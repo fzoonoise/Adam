@@ -8,20 +8,18 @@ import { Link } from '@/components/ui/link'
 import { Typography } from '@/components/ui/typography'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
 import { useDisplayAd } from '@/hooks/useDisplayAd'
+import { getExternalSectionTitle } from '@/modules/external/section-title'
+import { fetchExternalsWhichPartnerIsNotShowOnIndex } from '@/modules/externals/externals-queries'
 import LoadingPage from '@/public/images-next/loading_page.gif'
-import { transformTimeDataIntoDotFormat } from '@/utils'
 import {
   getMicroAdUnitId,
   getPageKeyByPartnerShowOnIndex,
   needInsertMicroAdAfter,
 } from '@/utils/ad'
-import { fetchExternalsWhichPartnerIsNotShowOnIndex } from '@/utils/api/externals'
-import {
-  getExternalPartnerColor,
-  getExternalSectionTitle,
-} from '@/utils/external'
+import { transformTimeDataIntoDotFormat } from '@/utils/time'
 
 import type { ExternalListItemSource } from '../externals-data'
+import { getExternalPartnerColor } from '../partner-color'
 
 const GPTAd = dynamic(() => import('@/components/ads/gpt/gpt-ad'), {
   ssr: false,

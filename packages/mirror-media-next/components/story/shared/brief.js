@@ -7,7 +7,7 @@ import DraftRenderBlock from './draft-renderer-block'
  */
 
 /**
- * @typedef {import('../../../type/draft-js').Draft} Brief
+ * @typedef {import('draft-js').RawDraftContentState} Brief
  */
 
 const BriefContainer = styled.div`

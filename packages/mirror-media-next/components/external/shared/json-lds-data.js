@@ -1,10 +1,11 @@
+import { toTaipeiISOString } from '@/utils/time'
+
 import { SITE_URL } from '../../../config/index.mjs'
 import {
   DEFAULT_OG_IMAGE_URL,
   SITE_DESCRIPTION,
   SITE_TITLE,
 } from '../../../constants'
-import { toTaipeiISOString } from '../../../utils/index'
 
 /**
  * @typedef {import('../../../modules/external/external-types').ExternalPost} ExternalPost
