@@ -3,8 +3,8 @@ import type { MouseEventHandler } from 'react'
 import FormWrapper from '@/components/common/form-wrapper'
 import { Typography } from '@/components/ui/typography'
 
-import DefaultButton from './default-button'
-import StyledLink from './styled-link'
+import DefaultButton from './form/default-button'
+import StyledLink from './form/styled-link'
 
 type GenericFailedProps = {
   primaryText: string

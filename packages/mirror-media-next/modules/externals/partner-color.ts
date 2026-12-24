@@ -1,4 +1,4 @@
-import type { PartnerLike } from '@/modules/external/section-title'
+import type { PartnerLike } from '@/modules/external/partner-label'
 import { theme } from '@/styles/theme'
 
 export function getExternalPartnerColor(partner: PartnerLike) {
@@ -6,7 +6,7 @@ export function getExternalPartnerColor(partner: PartnerLike) {
     return undefined
   }
 
-  // Match the News or Life label selected by getExternalSectionTitle.
+  // Match the News or Life label selected by getPartnerLabel.
   if (partner.showOnIndex) {
     return theme.color.sectionsColor.news
   } else {

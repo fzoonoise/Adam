@@ -13,7 +13,7 @@ import {
   needInsertMicroAdAfter,
 } from '@/modules/ads/ad'
 import { useDisplayAd } from '@/modules/ads/use-display-ad'
-import { getExternalSectionTitle } from '@/modules/external/section-title'
+import { getPartnerLabel } from '@/modules/external/partner-label'
 import { fetchExternalsWhichPartnerIsNotShowOnIndex } from '@/modules/externals/externals-queries'
 import LoadingPage from '@/public/images-next/loading_page.gif'
 import { transformTimeDataIntoDotFormat } from '@/utils/time'
@@ -56,7 +56,7 @@ function WarmlifeCard({ item }: { item: ExternalListItemSource }) {
               backgroundColor: getExternalPartnerColor(item.partner) || 'black',
             }}
           >
-            {getExternalSectionTitle(item.partner)}
+            {getPartnerLabel(item.partner)}
           </span>
         )}
       </div>

@@ -122,12 +122,18 @@ packages/mirror-media-next/
 │   │   ├── authentication-state.ts     # Redux login form state
 │   │   ├── authentication-actions.ts   # Firebase and Israfel member actions
 │   │   ├── authentication-form.ts
-│   │   ├── authentication-utils.ts
 │   │   ├── authentication-redirect.ts  # Same-origin post-login destination
-│   │   ├── password-policy.ts          # Login and new-password validation and hints
-│   │   ├── use-clipboard.tsx           # In-app browser sign-in hint and copy confirmation
-│   │   ├── use-authentication-redirect.ts
-│   │   └── components/                 # Login, password and email-action UI
+│   │   ├── authentication-styles.ts
+│   │   ├── browser-detection.ts         # Mobile OS and in-app browsers
+│   │   ├── constants/                   # Firebase errors and legal URLs
+│   │   ├── hooks/                       # Redirect and clipboard hooks
+│   │   ├── email-action-params.ts      # Email action query parameters
+│   │   ├── validation/                 # Password policy and email checks
+│   │   └── components/                  # Email verification and generic failure
+│   │       ├── login/
+│   │       ├── registration/
+│   │       ├── password/
+│   │       └── form/                    # Controls shared across authentication flows
 │   ├── commerce/
 │   │   └── checkout-steps.tsx          # Checkout steps shared by subscription and paper magazine
 │   ├── ads/                            # Ad policy, units, vendor scripts and slot lifecycle
@@ -140,12 +146,11 @@ packages/mirror-media-next/
 │   │   ├── article-types.ts
 │   │   └── components/
 │   ├── external/                       # External article content, embeds and structured data
+│   │   ├── data/                        # External articles and related stories
 │   │   └── components/
 │   ├── homepage/
 │   │   ├── homepage-types.ts           # Homepage-owned view-model types
-│   │   ├── homepage-data.ts            # Server data aggregation
-│   │   ├── homepage-client-data.ts     # Browser load-more boundary
-│   │   ├── homepage-static-json.schema.ts
+│   │   ├── data/                        # Server aggregation, browser pagination and JSON schema
 │   │   └── components/                 # Homepage-owned UI
 │   ├── magazine/                       # Digital magazine
 │   │   ├── magazine-types.ts           # Types derived from GraphQL codegen
@@ -176,9 +181,17 @@ packages/mirror-media-next/
 │   │   ├── subscription-data.ts
 │   │   └── components/
 │   ├── story/                          # Story layout, blocks, metadata and structured data
+│   │   ├── data/                        # Queries, page data shaping and related stories
+│   │   ├── seo/                         # Metadata and structured data
 │   │   └── components/
 │   ├── miso/                           # Search and detail-page SDK loading, product views
-│   ├── topic/                          # Topic lists and promoted topic data and carousel
+│   ├── promote-topic/                  # Site-wide topic promotion
+│   │   ├── fetch-promote-topics.ts     # Load, validate and order promoted topics
+│   │   └── components/                 # Floating carousel, cards and styles
+│   ├── topic/                          # Topic index and detail pages
+│   │   ├── topic-data.ts
+│   │   ├── topic-types.ts
+│   │   └── components/
 │   ├── tracking/                       # Comscore and user behavior events
 │   ├── wine-warning/                   # Wine category matching and warning banner
 │   └── <other capabilities>/           # aside, author, category, externals, list-article, search, section, tag
@@ -249,7 +262,7 @@ P7 已建立七個有實際 consumers（使用端）的 capability modules（能
 
 全站腳本由 `pages/_app.js` 在會員狀態提供者內組裝。`modules/ads/ad-scripts.tsx` 依會員狀態載入 GPT 與 AviviD。`modules/tracking/` 的流量上報獨立運作，文章頁自行掛載含作者資訊的 `UserBehaviorLogger`，全站入口在該頁略過同一元件。搜尋和兩種詳情頁共用 `modules/miso/miso-script.tsx`，詳情頁另由 `miso-pageview.tsx` 上報。
 
-`components/common/infinite-scroll.tsx` 管理分頁與捲動觀察。列表模組提供取資料函式及呈現方式，資料來源切換時用 `key` 重新掛載以重設頁碼。專題推廣的資料與輪播歸 `modules/topic/`。酒類分類判斷與警語歸 `modules/wine-warning/`，各頁決定掛載位置。
+`components/common/infinite-scroll.tsx` 管理分頁與捲動觀察。列表模組提供取資料函式及呈現方式，資料來源切換時用 `key` 重新掛載以重設頁碼。酒類分類、專題名單判斷與警語歸 `modules/wine-warning/`，各頁決定掛載位置。
 
 `components/shell/` 中僅 `header/site-header.tsx` 可從 `modules/ads/use-display-ad.ts` 讀取 `useDisplayAd`，並以 `ssr: false` 動態載入 `modules/ads/gpt/gpt-ad.tsx` 的 `GPTAd`。頁首只呈現 `global` 的 `RWD_LOGO` 版位，依填充回呼更新畫面，並在非正式環境顯示預覽。會員免廣告政策、版位設定與供應商腳本的初始化及清理由 `modules/ads/` 管理。
 
@@ -299,10 +312,11 @@ Route 與 capability 是不同分類軸：route 是 framework／runtime entry（
 ### 資料與執行環境
 
 - 作者、分類、標籤及外稿列表的查詢分別在 `modules/{author,category,tag,externals}/` 下的 `<capability>-queries.ts`。頁面負責首批資料與路由政策，列表元件使用相同的查詢分頁。
-- `modules/external/` 負責外稿詳情與合作媒體分類名稱。`modules/externals/` 負責列表與暖流分類顏色，可使用詳情模組的 `section-title.ts`。詳情模組不可反向依賴列表。
+- `modules/external/` 負責外稿詳情與合作媒體分類名稱。`modules/externals/` 負責列表與暖流分類顏色，可使用詳情模組的 `partner-label.ts`。詳情模組不可反向依賴列表。
 - `modules/article/` 負責文章與外稿詳情頁共用的日期、分享、嵌入、訂閱邀請及延伸閱讀元件。`article-types.ts` 只定義呈現所需欄位。共用模組不得依賴 `pages/`、`components/shell/`、`modules/story/` 或 `modules/external/`。列表元件仍由 `modules/list-article/` 管理。
-- 文章專用版面、內容區塊及成年提示位於 `modules/story/components/`。外稿版面、嵌入碼與正文樣式位於 `modules/external/components/`。兩者分別在模組內的 `json-lds-data.ts` 產生結構化資料，由頁面使用 `modules/article/components/json-lds-script.tsx` 輸出。
-- `modules/story/story-page-props.ts` 負責文章傳給瀏覽器的資料裁切與相關文章排序。文章轉址由 `pages/story/[slug].tsx` 決定。
+- 文章專用版面、內容區塊及成年提示位於 `modules/story/components/`。外稿版面、嵌入碼與正文樣式位於 `modules/external/components/`。兩者分別由 `modules/story/seo/json-lds-data.ts` 和 `modules/external/json-lds-data.ts` 產生結構化資料，由頁面使用 `modules/article/components/json-lds-script.tsx` 輸出。
+- `modules/story/data/story-page-props.ts` 負責文章傳給瀏覽器的資料裁切與相關文章排序。文章轉址由 `pages/story/[slug].tsx` 決定。
+- `utils/image.ts` 的 `toImageSet()` 只過濾缺少網址的圖片尺寸，供文章與列表共用。列表欄位轉換和頻道選擇仍歸 `modules/list-article/`。
 - 時間格式、網址判斷與追蹤記錄分別由 `utils/time.ts`、`utils/url.ts`、`utils/log/trace.ts` 提供，直接匯入所需檔案。
 - `config/index.mjs` 與 `config/firebase.mjs` 由建置工具和應用程式共用。變更匯出時同步更新同名 `.d.mts`，核對四個環境與預覽模式的型別及可選欄位。
 
@@ -310,7 +324,10 @@ Route 與 capability 是不同分類軸：route 是 framework／runtime entry（
 
 - Page 依 URL 拆分並保留 route policy；module 依 business capability（業務能力）與共同生命週期拆分，兩者不做一對一鏡像。
 - 建立 module 時必須能指出穩定的業務責任、明確 owner／public contract，並在不 import route policy 的情況下成立；名稱不得只描述暫時 URL、畫面位置、元件尺寸或檔案種類。
-- Module 預設扁平放 `<capability>-types.ts`、`<capability>-data.ts` 與單一 logic／hook；只有同類檔案形成真實集合時才建立 `components/`、`hooks/` 或 `data/`。
+- 判斷模組歸屬時，先看使用目的、資料來源、狀態和通常一起變更的範圍。共用資料實體或連到同一頁面，仍可有各自獨立的功能。例如 `modules/topic/` 管理專題列表與詳情，`modules/promote-topic/` 從 `promote-topics.json` 取得推廣清單，管理浮動輪播與關閉狀態。全站入口負責掛載，停用推廣不影響專題瀏覽。
+- 小模組先將單一型別檔、資料檔或操作放在根目錄，例如 `modules/podcast/podcast-data.ts`。同類檔案經常一起修改或查找時，再建立 `data/`、`hooks/`、`validation/`、`constants/` 或 `types/`。資料夾名稱不代表執行環境，伺服器與瀏覽器的相依限制仍分別適用。
+- 元件多時按使用流程分組。登入、註冊、密碼管理分別放在 `modules/authentication/components/{login,registration,password}/`，流程共用的表單控制項放在同層的 `form/`。與特定元件一起變動的樣式就近放置，例如 `modules/promote-topic/components/`。廣告依供應商分組。
+- 查詢文件、片段及生成設定沿用 `apollo/`。模組的查詢封裝可以留在單一 `<capability>-queries.ts`，有多個相關檔案才考慮 `queries/`。優先使用描述用途的檔名，直接匯入來源檔，避免用 `utils/` 或 `index.ts` 集中轉出無關功能。
 - Capability component 可知道領域型別與行為；`components/common/` 與 `components/ui/` 不可知道 business entity（業務實體），也不可用 slots（插槽）或泛型 props 隱藏原本清楚的領域耦合。
 - 手寫型別與 validation schema（驗證結構）跟隨其 owner；route-only 型別留在 route，capability 型別留在 module，generated output（生成產物）維持 generator-owned boundary（生成器所有權邊界）。
 - 不建立空目錄、`.gitkeep`、props-only page facade 或雙軌新舊實作。
@@ -330,7 +347,7 @@ Route 與 capability 是不同分類軸：route 是 framework／runtime entry（
 ### Shared roots and styling（共用根目錄與樣式）
 
 - Root `hooks/`／`utils/` 只保留跨能力、符合執行環境的內容；capability-specific code（能力專屬程式）放回最近 module。
-- 業務型別放在所屬的 `modules/<capability>/`，`types/` 只保留外部套件的環境型別宣告。
+- 業務型別放在所屬的 `modules/<capability>/`，專案根目錄的 `types/` 只保留外部套件的環境型別宣告。
 - Tailwind current breakpoints（現行斷點）為 `sm: 640px`、`md: 768px`、`lg: 1024px`、`xl: 1280px`、`2xl: 1536px`；舊版視覺一致性使用 `legacy-*`。
 - Tailwind `@source` 只在真實 module component 開始產生 classes 時加入。
 
@@ -341,7 +358,7 @@ pnpm lint
 pnpm typecheck
 NO_NEW_JS_BASE_REF=upstream/dev pnpm check:no-new-js
 pnpm codegen:check
-node --test modules/story/story-page-props.test.ts utils/gtm/story-list.test.ts utils/weekly-api-server-url.test.ts modules/paper-magazine/newebpay.test.ts
+node --test modules/story/data/story-page-props.test.ts utils/gtm/story-list.test.ts utils/weekly-api-server-url.test.ts modules/paper-magazine/newebpay.test.ts
 pnpm build
 ```
 

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 
-import type { ExternalPost, ExternalRelatedStory } from './external-types'
 import {
   fetchAdditionalExternalRelatedStories,
   initializeExternalRelatedStories,
-} from './related-stories-client'
+} from './data/related-stories-client'
+import type { ExternalPost, ExternalRelatedStory } from './external-types'
 
 /**
  * Loads additional MISO-recommended related stories once the page has

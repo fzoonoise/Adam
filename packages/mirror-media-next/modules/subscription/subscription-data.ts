@@ -1,6 +1,6 @@
 import type { SubscriptionNotice } from './subscription-types'
 
-const PRIZE_LIST = {
+const SUBSCRIPTION_PRICES = {
   yearly: 1800,
   monthly: 35,
   oneTime: 10,
@@ -12,14 +12,14 @@ const PREMIUM_FEATURES = [
   '會員專區零廣告純淨閱覽',
   '專區好文不分頁流暢閱讀',
   '免費閱讀數位版動態雜誌',
-  `月方案定價 $99 元，限時優惠 $${PRIZE_LIST.monthly} 元`,
-  `年方案定價 $1,188 元，限時優惠 $${PRIZE_LIST.yearly} 元`,
+  `月方案定價 $99 元，限時優惠 $${SUBSCRIPTION_PRICES.monthly} 元`,
+  `年方案定價 $1,188 元，限時優惠 $${SUBSCRIPTION_PRICES.yearly} 元`,
 ] as const
 
 const BASIC_FEATURES = [
   '支持鏡週刊報導精神',
   '好文解鎖 隨心所欲',
-  `$${PRIZE_LIST.oneTime} 元可享單篇好文 14 天無限瀏覽`,
+  `$${SUBSCRIPTION_PRICES.oneTime} 元可享單篇好文 14 天無限瀏覽`,
 ] as const
 
 const SUBSCRIPTION_NOTICES: SubscriptionNotice[] = [
@@ -58,4 +58,9 @@ const SUBSCRIPTION_NOTICES: SubscriptionNotice[] = [
   },
 ]
 
-export { BASIC_FEATURES, PREMIUM_FEATURES, PRIZE_LIST, SUBSCRIPTION_NOTICES }
+export {
+  BASIC_FEATURES,
+  PREMIUM_FEATURES,
+  SUBSCRIPTION_NOTICES,
+  SUBSCRIPTION_PRICES,
+}

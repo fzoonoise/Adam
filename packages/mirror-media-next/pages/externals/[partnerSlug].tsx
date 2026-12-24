@@ -14,7 +14,7 @@ import GPTMbStAd from '@/modules/ads/gpt/gpt-mb-st-ad'
 import { GPT_Placeholder } from '@/modules/ads/gpt/gpt-placeholder'
 import { useDisplayAd } from '@/modules/ads/use-display-ad'
 import { ListAsideColumn } from '@/modules/aside/components/list-aside-column'
-import { getExternalSectionTitle } from '@/modules/external/section-title'
+import { getPartnerLabel } from '@/modules/external/partner-label'
 import PartnerArticles from '@/modules/externals/components/partner-articles'
 import { toExternalListItemData } from '@/modules/externals/externals-data'
 import { fetchExternalsByPartnerSlug } from '@/modules/externals/externals-queries'
@@ -67,7 +67,7 @@ export default function ExternalPartnerPage({
    * 而落回 `other`，跟上面 `gptPageKey` 算出來的不一致。
    */
   const section = {
-    name: getExternalSectionTitle(partner) ?? '',
+    name: getPartnerLabel(partner) ?? '',
     slug: partner.showOnIndex ? 'news' : 'life',
   }
 

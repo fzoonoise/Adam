@@ -26,18 +26,18 @@ import { PopularArticles } from '@/modules/aside/components/popular-articles'
 import ArticleQuestions from '@/modules/story/components/article-questions'
 import { ArticleSummary } from '@/modules/story/components/post-summary'
 import StoryHead from '@/modules/story/components/story-head'
-import { generateJsonLdsData } from '@/modules/story/json-lds-data'
-import { fetchStoryPost } from '@/modules/story/story-data'
+import { fetchStoryPost } from '@/modules/story/data/story-data'
+import type { ClientStoryPost } from '@/modules/story/data/story-page-props'
+import {
+  getInitialRelatedStories,
+  serializeStoryPostDataForClient,
+} from '@/modules/story/data/story-page-props'
+import { generateJsonLdsData } from '@/modules/story/seo/json-lds-data'
 import {
   convertDraftToText,
   getActiveOrderSection,
   getResizedUrl,
-} from '@/modules/story/story-metadata'
-import type { ClientStoryPost } from '@/modules/story/story-page-props'
-import {
-  getInitialRelatedStories,
-  serializeStoryPostDataForClient,
-} from '@/modules/story/story-page-props'
+} from '@/modules/story/seo/story-metadata'
 import type { RelatedStory } from '@/modules/story/story-types'
 import { useLoadMoreRelatedStories } from '@/modules/story/use-load-more-related-stories'
 import UserBehaviorLogger from '@/modules/tracking/user-behavior-logger'

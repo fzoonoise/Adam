@@ -1,5 +1,5 @@
 import type { FetchExternalsQuery } from '@/apollo/__generated__/content/graphql'
-import { getExternalSectionTitle } from '@/modules/external/section-title'
+import { getPartnerLabel } from '@/modules/external/partner-label'
 import type { ArticleListItemData } from '@/modules/list-article/list-article-types'
 
 type ExternalListItemSource = NonNullable<
@@ -17,7 +17,7 @@ type ExternalListItemSource = NonNullable<
  * - `heroImage`：external 只有一個 `thumb` URL，post 有整組尺寸和 webp。這裡填成單一 `original`
  *
  * - `sections`：external 沒有 section，badge 的文字由 partner 決定
- *   （`getExternalSectionTitle`：showOnIndex 為真是「時事」，否則是「生活」）。
+ *   （`getPartnerLabel`：showOnIndex 為真是「時事」，否則是「生活」）。
  */
 function toExternalListItemData(
   external: ExternalListItemSource
@@ -29,9 +29,7 @@ function toExternalListItemData(
       : null,
     id: external.id,
     publishedDate: external.publishedDate ?? '',
-    sections: [
-      { name: getExternalSectionTitle(external.partner) ?? '', slug: null },
-    ],
+    sections: [{ name: getPartnerLabel(external.partner) ?? '', slug: null }],
     slug: external.slug ?? '',
     title: external.title ?? '',
     // 讓列表列的連結指向 `/external/<slug>` 而不是 `/story/<slug>`。

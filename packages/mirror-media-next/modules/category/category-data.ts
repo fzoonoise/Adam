@@ -5,9 +5,9 @@ import {
   URL_STATIC_NEWS_CATEGORY_INFO,
   URL_STATIC_NEWS_CATEGORY_POSTS,
 } from '@/config/index.mjs'
-import { toImageSet } from '@/modules/list-article/list-article-data'
 import type { ArticleListItemData } from '@/modules/list-article/list-article-types'
 import { fetchStaticJsonByUrl } from '@/utils/api'
+import { toImageSet } from '@/utils/image'
 import { logZodMonitorFailure, monitorZodSafeParse } from '@/utils/zod-monitor'
 
 import type { CategorySummary } from './category-types'

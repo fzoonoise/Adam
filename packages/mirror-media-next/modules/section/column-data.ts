@@ -1,9 +1,9 @@
 import { z } from 'zod'
 
 import { URL_STATIC_COLUMN_SECTION_POSTS } from '@/config/index.mjs'
-import { toImageSet } from '@/modules/list-article/list-article-data'
 import type { ArticleListItemData } from '@/modules/list-article/list-article-types'
 import { fetchStaticJsonByUrl } from '@/utils/api'
+import { toImageSet } from '@/utils/image'
 import { logZodMonitorFailure, monitorZodSafeParse } from '@/utils/zod-monitor'
 
 const imageSetSchema = z.record(z.string()).nullish()

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { fetchAdditionalRelatedStories } from './related-stories-client'
+import { fetchAdditionalRelatedStories } from './data/related-stories-client'
 import type { RelatedStory } from './story-types'
 
 const RELATED_STORIES_TARGET_COUNT = 10

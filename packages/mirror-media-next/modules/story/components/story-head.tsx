@@ -7,11 +7,11 @@ import {
   getActiveOrderCategory,
   getActiveOrderSection,
   hasUtmOrFbParamsInAsPath,
-} from '@/modules/story/story-metadata'
+} from '@/modules/story/seo/story-metadata'
 import { STORY_LIST_BOOTSTRAP_SCRIPT } from '@/utils/gtm/story-list'
 import { toTaipeiISOString } from '@/utils/time'
 
-import type { ClientStoryPost } from '../story-page-props'
+import type { ClientStoryPost } from '../data/story-page-props'
 
 const generateMetaData = (postData: ClientStoryPost) => {
   const {

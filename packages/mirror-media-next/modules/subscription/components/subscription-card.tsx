@@ -7,7 +7,7 @@ import RecommendedPlanRibbon from '@/public/images-next/subscription/recommended
 import {
   BASIC_FEATURES,
   PREMIUM_FEATURES,
-  PRIZE_LIST,
+  SUBSCRIPTION_PRICES,
 } from '../subscription-data'
 
 import PlanActionLink from './plan-action-link'
@@ -88,13 +88,13 @@ function PremiumSubscriptionCard({
       <div className="mt-6 grid gap-3">
         <PlanActionLink
           href="/subscribe/info?plan=yearly"
-          subtitle={`優惠 ${PRIZE_LIST.yearly} 元`}
+          subtitle={`優惠 ${SUBSCRIPTION_PRICES.yearly} 元`}
           title="訂購年方案"
         />
         {!shouldHideMonthlyButton && (
           <PlanActionLink
             href="/subscribe/info?plan=monthly"
-            subtitle={`優惠 ${PRIZE_LIST.monthly} 元`}
+            subtitle={`優惠 ${SUBSCRIPTION_PRICES.monthly} 元`}
             title="訂購月方案"
             tone="second"
           />

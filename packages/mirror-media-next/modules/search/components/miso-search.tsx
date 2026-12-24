@@ -4,13 +4,13 @@ import { useRouter } from 'next/router'
 import { MISO_API_KEY } from '@/config/index.mjs'
 import MisoScript from '@/modules/miso/miso-script'
 
-import type { MisoAnswerEvent, MisoWindow, MisoWorkflow } from '../search-types'
 import {
   insertSortElement,
   renderItems,
   renderList,
   renderProduct,
-} from '../search-utils'
+} from '../search-result-renderer'
+import type { MisoAnswerEvent, MisoWindow, MisoWorkflow } from '../search-types'
 
 type MisoSearchProps = {
   searchTerms: string

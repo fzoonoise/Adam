@@ -15,8 +15,8 @@ import {
   type ElementVariantProps,
   ThemeElement,
 } from '@/modules/article/components/theme-element'
-import { toImageSet } from '@/modules/list-article/list-article-data'
 import { RelatedStory, StoryPost } from '@/modules/story/story-types'
+import { toImageSet } from '@/utils/image'
 
 import { Blocks, renderTextWithLinks } from './blocks'
 import { RelativePostLink } from './relative-post-link'

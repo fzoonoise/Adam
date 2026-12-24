@@ -6,7 +6,7 @@ import { ChevronLeft } from 'lucide-react'
 import { Typography } from '@/components/ui'
 import { SITE_BASE_PATH } from '@/config/index.mjs'
 import { ThemeElement } from '@/modules/article/components/theme-element'
-import { generateFaqJsonLd } from '@/modules/story/story-json-ld'
+import { generateFaqJsonLd } from '@/modules/story/seo/faq-json-ld'
 import type { StoryPost } from '@/modules/story/story-types'
 
 export default function ArticleQuestions({

@@ -5,7 +5,7 @@ import { fetchShellHeaderData, type ShellHeaderData } from '@/utils/api'
 import { getLogTraceObject } from '@/utils/log/trace'
 
 import { ENV } from '../../config/index.mjs'
-import PasswordChangeSuccessContent from '../../modules/authentication/components/password-change-success'
+import PasswordChangeSuccessContent from '../../modules/authentication/components/password/password-change-success'
 import { setPageCache } from '../../utils/cache-setting'
 
 type PasswordChangeSuccessPageProps = {

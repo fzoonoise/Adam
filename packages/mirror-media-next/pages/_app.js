@@ -30,7 +30,7 @@ import { pushDataLayer } from '../utils/gtm/push-data-layer'
 import { rememberStoryListFromEvent } from '../utils/gtm/story-list'
 
 const PromoteTopic = dynamic(
-  () => import('../modules/topic/components/promote-topic'),
+  () => import('../modules/promote-topic/components/promote-topic'),
   {
     ssr: false,
   }

@@ -2,7 +2,7 @@ import { cn } from '@/components/cn'
 import { buttonVariants } from '@/components/ui/button'
 import { Link } from '@/components/ui/link'
 import { Typography } from '@/components/ui/typography'
-import { PRIZE_LIST } from '@/modules/subscription/subscription-data'
+import { SUBSCRIPTION_PRICES } from '@/modules/subscription/subscription-data'
 
 export default function JoinPremiumMember() {
   return (
@@ -22,7 +22,7 @@ export default function JoinPremiumMember() {
             className="mb-3 text-center text-mm-neutral-500"
             variant="body2"
           >
-            {`每期 $${PRIZE_LIST.monthly} 元，即時享受所有文章的無限閱讀，零限制探索知識的邊界。`}
+            {`每期 $${SUBSCRIPTION_PRICES.monthly} 元，即時享受所有文章的無限閱讀，零限制探索知識的邊界。`}
           </Typography>
           <Link
             className={cn(

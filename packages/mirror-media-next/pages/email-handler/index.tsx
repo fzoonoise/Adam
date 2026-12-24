@@ -6,12 +6,12 @@
 import type { GetServerSideProps } from 'next'
 
 import { PageShell } from '@/components/shell/page-shell'
-import { getSearchParamFromApiKeyUrl } from '@/modules/authentication/email'
+import { getSearchParamFromApiKeyUrl } from '@/modules/authentication/email-action-params'
 import { fetchShellHeaderData, type ShellHeaderData } from '@/utils/api'
 import { getLogTraceObject } from '@/utils/log/trace'
 
 import BodyEmailVerification from '../../modules/authentication/components/email-verification'
-import BodyPasswordReset from '../../modules/authentication/components/password-reset'
+import BodyPasswordReset from '../../modules/authentication/components/password/password-reset'
 import { setPageCache } from '../../utils/cache-setting'
 
 const RESET_PASSWORD = 'resetPassword'

@@ -4,8 +4,8 @@ import { PageShell } from '@/components/shell/page-shell'
 import { fetchShellHeaderData, type ShellHeaderData } from '@/utils/api'
 import { getLogTraceObject } from '@/utils/log/trace'
 
-import { isInAppBrowser } from '../../modules/authentication/authentication-utils'
-import LoginPageContent from '../../modules/authentication/components/login-page-content'
+import { isInAppBrowser } from '../../modules/authentication/browser-detection'
+import LoginPageContent from '../../modules/authentication/components/login/login-page-content'
 import { setPageCache } from '../../utils/cache-setting'
 import redirectToDestinationWhileAuthed from '../../utils/server-side-only/redirect-to-destination-while-authed'
 

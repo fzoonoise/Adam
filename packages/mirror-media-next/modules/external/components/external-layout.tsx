@@ -9,12 +9,12 @@ import { IconLink } from '@/modules/article/components/icon-link'
 import { PublicDate } from '@/modules/article/components/public-date'
 import { SubscribeInviteBanner } from '@/modules/article/components/subscribe-invite-banner'
 import { ThemeElement } from '@/modules/article/components/theme-element'
-import { getCreditsHtml } from '@/modules/external/credits'
+import { getCreditsHtml } from '@/modules/external/components/credits'
 import type {
   ExternalPost,
   ExternalRelatedStory,
 } from '@/modules/external/external-types'
-import { getExternalSectionTitle } from '@/modules/external/section-title'
+import { getPartnerLabel } from '@/modules/external/partner-label'
 
 import ExternalArticleContent from './external-article-content'
 
@@ -84,7 +84,7 @@ export function ExternalLayout(props: ExternalLayoutProps) {
 
   const canonicalUrl = `https://${SITE_URL}/external/${slug}`
 
-  const sectionTitle = getExternalSectionTitle(partner)
+  const partnerLabel = getPartnerLabel(partner)
   const seenTagSlugs = new Set<string | null | undefined>()
   const displayTags = [...(tags ?? []), ...(tags_algo ?? [])].filter((tag) => {
     if (seenTagSlugs.has(tag?.slug)) return false
@@ -126,7 +126,7 @@ export function ExternalLayout(props: ExternalLayoutProps) {
               首頁
             </Typography>
           </Link>
-          {sectionTitle && (
+          {partnerLabel && (
             <>
               <span className="text-mm-base-500">／</span>
               <Link
@@ -138,7 +138,7 @@ export function ExternalLayout(props: ExternalLayoutProps) {
                   variant="subtitle"
                   className="text-mm-base-700"
                 >
-                  {sectionTitle}
+                  {partnerLabel}
                 </Typography>
               </Link>
             </>

@@ -1,26 +1,9 @@
 import type { FetchPostsQuery } from '@/apollo/__generated__/content/graphql'
+import { toImageSet } from '@/utils/image'
 
 import type { ArticleListItemData } from './list-article-types'
 
 type ArticleListItemSource = NonNullable<FetchPostsQuery['posts']>[number]
-
-/**
- * 每個尺寸都可能是 null，但 `@readr-media/react-image` 的 `images` 只收 string，
- * 所以沒有 url 的尺寸在這裡濾掉。靜態 JSON 還會用空字串表示沒有那個尺寸。
- */
-function toImageSet(
-  sizes: Record<string, string | null> | null | undefined
-): Record<string, string> | null {
-  if (!sizes) {
-    return null
-  }
-  return Object.fromEntries(
-    Object.entries(sizes).filter(
-      (entry): entry is [string, string] =>
-        typeof entry[1] === 'string' && entry[1] !== ''
-    )
-  )
-}
 
 /**
  * 只有一筆就用那筆。多筆時用第一個 slug 不是 `marketing` 的；
@@ -63,5 +46,5 @@ function toArticleListItemData(
   }
 }
 
-export { pickDisplaySection, toArticleListItemData, toImageSet }
+export { pickDisplaySection, toArticleListItemData }
 export type { ArticleListItemSource }

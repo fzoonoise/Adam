@@ -4,7 +4,7 @@ import { PageShell } from '@/components/shell/page-shell'
 import { fetchShellHeaderData, type ShellHeaderData } from '@/utils/api'
 import { getLogTraceObject } from '@/utils/log/trace'
 
-import RecoverPasswordForm from '../../modules/authentication/components/recover-password-form'
+import RecoverPasswordForm from '../../modules/authentication/components/password/recover-password-form'
 import { setPageCache } from '../../utils/cache-setting'
 import redirectToDestinationWhileAuthed from '../../utils/server-side-only/redirect-to-destination-while-authed'
 

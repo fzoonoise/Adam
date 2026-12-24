@@ -8,6 +8,7 @@ import {
 import { SITE_URL, STORY_GQL_ENDPOINT } from '@/config/index.mjs'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
 import { sortArrayWithOtherArrayId } from '@/modules/topic/sort-by-id'
+import { toImageSet } from '@/utils/image'
 import { toTaipeiISOString } from '@/utils/time'
 
 import { parseUrl } from './parse-url'
@@ -27,7 +28,7 @@ import type {
   TopicSlideshowImage,
   TopicTag,
 } from './topic-types'
-import { TOPIC_RENDER_PAGE_SIZE, WINE_TOPIC_SLUGS } from './topic-types'
+import { TOPIC_RENDER_PAGE_SIZE } from './topic-types'
 
 type RawTopicPost = {
   brief?: unknown
@@ -122,10 +123,6 @@ export function resolveTopicPageLayout({
   return hasMoreFeaturedPosts(featuredPostsCount, initialPostsLength)
     ? 'list-featured'
     : 'list'
-}
-
-export function isWineTopic(slug: string) {
-  return WINE_TOPIC_SLUGS.some((wineSlug) => wineSlug === slug)
 }
 
 function parseCmsTagOrders(style: string | null) {
@@ -230,18 +227,8 @@ export function getTopicHeroBackgroundUrl(topic: {
 export function toTopicImageSet(
   resized?: TopicResizedImages | null
 ): Record<string, string> | null {
-  if (!resized) {
-    return null
-  }
-
-  const images: Record<string, string> = {}
-  for (const [key, value] of Object.entries(resized)) {
-    if (typeof value === 'string' && value.length > 0) {
-      images[key] = value
-    }
-  }
-
-  return Object.keys(images).length > 0 ? images : null
+  const images = toImageSet(resized)
+  return images && Object.keys(images).length > 0 ? images : null
 }
 
 export function getTopicIndexCardImages(item: TopicIndexItem) {

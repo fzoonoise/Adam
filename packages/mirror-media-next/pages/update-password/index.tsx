@@ -6,7 +6,7 @@ import { getLogTraceObject } from '@/utils/log/trace'
 
 import FormWrapper from '../../components/common/form-wrapper'
 import { Typography } from '../../components/ui/typography'
-import MainForm from '../../modules/authentication/components/update-password-form'
+import MainForm from '../../modules/authentication/components/password/update-password-form'
 import useMembershipRequired from '../../modules/membership/use-membership-required'
 import { setPageCache } from '../../utils/cache-setting'
 import redirectToLoginWhileUnauthed from '../../utils/server-side-only/redirect-to-login-while-unauthed'

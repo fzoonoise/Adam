@@ -15,7 +15,7 @@ import {
 } from '@/modules/ads/compass-fit/compass-fit-config'
 import { useDisplayAd } from '@/modules/ads/use-display-ad'
 
-import { fetchMoreHomepageNews } from '../homepage-client-data'
+import { fetchMoreHomepageNews } from '../data/homepage-client-data'
 import { HOMEPAGE_DESKTOP_MEDIA_QUERY } from '../homepage-constants'
 import type { HomepageArticle } from '../homepage-types'
 
