@@ -1,7 +1,7 @@
 import type { HTMLAttributes } from 'react'
-import dayjs from 'dayjs'
 
 import { Typography } from '@/components/ui'
+import { transformTimeDataIntoSlashFormat } from '@/utils/time'
 
 import type { ArticleDates } from '../article-types'
 
@@ -9,10 +9,10 @@ type Props = ArticleDates & HTMLAttributes<HTMLDivElement>
 
 export function PublicDate({ publishedDate, updatedAt, ...props }: Props) {
   if (publishedDate) {
-    const publishedDateStr = dayjs(publishedDate).format('YYYY/MM/DD HH:mm')
+    const publishedDateStr = transformTimeDataIntoSlashFormat(publishedDate)
 
     if (updatedAt) {
-      const updatedAtStr = dayjs(updatedAt).format('YYYY/MM/DD HH:mm')
+      const updatedAtStr = transformTimeDataIntoSlashFormat(updatedAt)
 
       return (
         <div {...props}>
