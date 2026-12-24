@@ -21,7 +21,7 @@ const tsRecommendedRules = Object.assign(
   ...tseslint.configs.recommended.map((config) => config.rules ?? {})
 )
 const routePolicyRestriction = {
-  group: ['@/pages/**', '../../pages/**', '../../../pages/**'],
+  regex: '^(@/|(\\.\\./)+)pages(/|$)',
   message: 'Capability modules must not import route-owned policy from pages/.',
 }
 
