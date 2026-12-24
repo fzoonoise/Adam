@@ -55,7 +55,7 @@ const GPTAdRoot = ({
   device,
   onSlotRequested,
   onSlotRenderEnded,
-  className,
+  className = '',
 }: GPTAdProps) => {
   const [adSize, setAdSize] = useState<googletag.SingleSizeArray[] | undefined>(
     []
