@@ -3,9 +3,9 @@ import Script from 'next/script'
 import { Accordion } from '@base-ui/react'
 import { ChevronLeft } from 'lucide-react'
 
-import { ThemeElement } from '@/components/shell/article/theme-element'
 import { Typography } from '@/components/ui'
 import { SITE_BASE_PATH } from '@/config/index.mjs'
+import { ThemeElement } from '@/modules/article/components/theme-element'
 import { generateFaqJsonLd } from '@/modules/story/story-json-ld'
 import type { StoryPost } from '@/modules/story/story-types'
 

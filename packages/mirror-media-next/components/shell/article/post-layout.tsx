@@ -7,16 +7,19 @@ import { CircleDollarSignIcon } from 'lucide-react'
 import { Badge, Link, Typography } from '@/components/ui'
 import { SITE_BASE_PATH, SITE_URL } from '@/config/index.mjs'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
+import { CopyLinkButton } from '@/modules/article/components/copy-link-button'
+import { IconLink } from '@/modules/article/components/icon-link'
+import { PublicDate } from '@/modules/article/components/public-date'
+import { SubscribeInviteBanner } from '@/modules/article/components/subscribe-invite-banner'
+import {
+  type ElementVariantProps,
+  ThemeElement,
+} from '@/modules/article/components/theme-element'
 import { toImageSet } from '@/modules/list-article/list-article-data'
 import { RelatedStory, StoryPost } from '@/modules/story/story-types'
 
 import { Blocks, renderTextWithLinks } from './blocks'
-import { CopyLinkButton } from './copy-link-button'
-import { IconLink } from './icon-link'
-import { PublicDate } from './public-date'
 import { RelativePostLink } from './relative-post-link'
-import { SubscribeInviteBanner } from './subscribe-invite-banner'
-import { type ElementVariantProps, ThemeElement } from './theme-element'
 
 /** 手機文中廣告只接在第 1、第 5 段有文字的內文後面。 */
 const MB_AD_AFTER_TEXT_PARAGRAPH = {

@@ -4,6 +4,11 @@ import { CircleDollarSignIcon } from 'lucide-react'
 
 import { Badge, Link, Typography } from '@/components/ui'
 import { SITE_BASE_PATH, SITE_URL } from '@/config/index.mjs'
+import { CopyLinkButton } from '@/modules/article/components/copy-link-button'
+import { IconLink } from '@/modules/article/components/icon-link'
+import { PublicDate } from '@/modules/article/components/public-date'
+import { SubscribeInviteBanner } from '@/modules/article/components/subscribe-invite-banner'
+import { ThemeElement } from '@/modules/article/components/theme-element'
 import { getCreditsHtml } from '@/modules/external/credits'
 import type {
   ExternalPost,
@@ -11,12 +16,7 @@ import type {
 } from '@/modules/external/external-types'
 import { getExternalSectionTitle } from '@/modules/external/section-title'
 
-import { CopyLinkButton } from './copy-link-button'
 import ExternalArticleContent from './external-article-content'
-import { IconLink } from './icon-link'
-import { PublicDate } from './public-date'
-import { SubscribeInviteBanner } from './subscribe-invite-banner'
-import { ThemeElement } from './theme-element'
 
 type ExternalLayoutProps = Pick<
   ExternalPost,

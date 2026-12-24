@@ -3,8 +3,7 @@ import { ChevronDown } from 'lucide-react'
 
 import { cn } from '@/components/cn'
 import { Typography } from '@/components/ui'
-
-import { ThemeElement } from './theme-element'
+import { ThemeElement } from '@/modules/article/components/theme-element'
 
 type ArticleSummaryProps = {
   items: string[]

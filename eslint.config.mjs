@@ -204,6 +204,29 @@ export default [
     },
   },
   {
+    files: ['packages/mirror-media-next/modules/article/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex:
+                '^(@/|(\\.\\./)+)(pages|components/shell|modules/(story|external))(/|$)',
+              message:
+                'Shared article components must be independent of routes, the shell and detail modules.',
+            },
+            {
+              regex: '^(\\.\\./)+(story|external)(/|$)',
+              message:
+                'Shared article components must not import sibling detail modules.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['packages/mirror-media-next/modules/external/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [

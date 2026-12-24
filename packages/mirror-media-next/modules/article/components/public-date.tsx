@@ -2,10 +2,10 @@ import type { HTMLAttributes } from 'react'
 import dayjs from 'dayjs'
 
 import { Typography } from '@/components/ui'
-import type { StoryPost } from '@/modules/story/story-types'
 
-type Props = Partial<Pick<StoryPost, 'publishedDate' | 'updatedAt'>> &
-  HTMLAttributes<HTMLDivElement>
+import type { ArticleDates } from '../article-types'
+
+type Props = ArticleDates & HTMLAttributes<HTMLDivElement>
 
 export function PublicDate({ publishedDate, updatedAt, ...props }: Props) {
   if (publishedDate) {

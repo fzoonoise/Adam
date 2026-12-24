@@ -1,8 +1,8 @@
 import ExternalEmbedCodeBlock from '@/components/external/external-embed-code-block'
 import ArticleRightArrow from '@/components/shared/article-right-arrow'
+import { EmbeddedCode } from '@/modules/article/components/embedded-code'
 import type { ExternalRelatedStory } from '@/modules/external/external-types'
 
-import { EmbeddedCode } from './blocks-components/embedded-code'
 import styles from './external-article-content.module.css'
 
 // Threads 官方 embed 是 blockquote + embed.js。External 常只留下 blockquote，

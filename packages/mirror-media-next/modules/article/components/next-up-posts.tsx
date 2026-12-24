@@ -10,26 +10,21 @@ import {
 import { PrismAdSlot } from '@/components/ads/prism/prism-ad-slot'
 import { PRISM_ARTICLE_FURTHER_PLACEMENT } from '@/components/ads/prism/prism-config'
 import { cn } from '@/components/cn'
-import { ThemeElement } from '@/components/shell/article/theme-element'
 import { Typography } from '@/components/ui'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
 import useMediaQuery from '@/hooks/use-media-query'
 import { useDisplayAd } from '@/hooks/useDisplayAd'
 
+import type { NextUpPost } from '../article-types'
+
 import NextResponsiveImage from './next-responsive-image'
+import { ThemeElement } from './theme-element'
 
 export function NextUpPosts({
   items,
   hiddenAdvertised = false,
 }: {
-  items: {
-    id: string | null
-    slug: string | null
-    title: string | null
-    type: 'story' | 'external'
-    isMesoRecommend?: boolean
-    heroImage: { resized?: { original?: string | null } | null } | null
-  }[]
+  items: NextUpPost[]
   hiddenAdvertised?: boolean
 }) {
   const {
