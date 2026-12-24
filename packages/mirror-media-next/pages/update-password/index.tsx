@@ -1,29 +1,18 @@
 import type { GetServerSideProps } from 'next'
 
+import { PageShell } from '@/components/shell/page-shell'
+import { fetchShellHeaderData, type ShellHeaderData } from '@/utils/api'
 import { getLogTraceObject } from '@/utils/log/trace'
 
 import FormWrapper from '../../components/common/form-wrapper'
-import LayoutFull from '../../components/shared/layout-full'
 import { Typography } from '../../components/ui/typography'
 import MainForm from '../../modules/authentication/components/update-password-form'
 import useMembershipRequired from '../../modules/membership/use-membership-required'
-import {
-  fetchHeaderDataInDefaultPageLayout,
-  type HeadersData,
-  type ShellFlashNews,
-  type Topics,
-} from '../../utils/api'
 import { setPageCache } from '../../utils/cache-setting'
-import { getSectionAndTopicFromDefaultHeaderData } from '../../utils/data-process'
-import { processSettledResult } from '../../utils/response-processor'
 import redirectToLoginWhileUnauthed from '../../utils/server-side-only/redirect-to-login-while-unauthed'
 
 type UpdatePasswordPageProps = Record<string, unknown> & {
-  headerData: {
-    flashNewsData: ShellFlashNews[]
-    sectionsData: HeadersData
-    topicsData: Topics
-  }
+  headerData: ShellHeaderData
 }
 
 export default function UpdatePassword({
@@ -32,7 +21,11 @@ export default function UpdatePassword({
   useMembershipRequired()
 
   return (
-    <LayoutFull header={{ type: 'default', data: headerData }}>
+    <PageShell
+      head={{ robotsMetaContent: 'noindex, nofollow' }}
+      headerData={headerData}
+      withIdleTimeout={false}
+    >
       <div className="grow bg-white md:bg-mm-neutral-100">
         <main className="flex flex-col items-center">
           <FormWrapper>
@@ -47,7 +40,7 @@ export default function UpdatePassword({
           </FormWrapper>
         </main>
       </div>
-    </LayoutFull>
+    </PageShell>
   )
 }
 
@@ -59,9 +52,6 @@ export const getServerSideProps: GetServerSideProps<UpdatePasswordPageProps> =
   }) => {
     setPageCache(res, { cachePolicy: 'no-store' }, req.url)
 
-    const globalLogFields: Record<string, unknown> = {
-      ...getLogTraceObject(req),
-    }
     const signInProvider = user?.firebase?.sign_in_provider
 
     if (signInProvider !== 'password') {
@@ -70,22 +60,13 @@ export const getServerSideProps: GetServerSideProps<UpdatePasswordPageProps> =
       }
     }
 
-    const responses = await Promise.allSettled([
-      fetchHeaderDataInDefaultPageLayout(),
-    ])
-    const [sectionsData, topicsData, flashNewsData] = processSettledResult<
-      Awaited<ReturnType<typeof fetchHeaderDataInDefaultPageLayout>>,
-      ReturnType<typeof getSectionAndTopicFromDefaultHeaderData>
-    >(
-      responses[0],
-      getSectionAndTopicFromDefaultHeaderData,
-      'Error occurs while getting header data in update password page',
-      globalLogFields
-    )
+    const headerData = await fetchShellHeaderData({
+      logFields: getLogTraceObject(req),
+    })
 
     return {
       props: {
-        headerData: { flashNewsData, sectionsData, topicsData },
+        headerData,
       },
     }
   })

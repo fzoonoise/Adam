@@ -102,7 +102,6 @@ function createShellNavigation(
   sections: HeadersDataSection[],
   sectionPosts: ShellSectionPosts = {}
 ): ShellNavigationItem[] {
-  // Both data paths converge here, so order is applied once.
   return [...sections]
     .filter((section) => section.slug !== 'member')
     .sort((a, b) => a.order - b.order)

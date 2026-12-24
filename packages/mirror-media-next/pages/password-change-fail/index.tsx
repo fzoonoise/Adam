@@ -2,20 +2,13 @@ import type { MouseEventHandler } from 'react'
 import type { GetServerSideProps } from 'next'
 import { useRouter } from 'next/router'
 
+import { PageShell } from '@/components/shell/page-shell'
+import { fetchShellHeaderData, type ShellHeaderData } from '@/utils/api'
 import { getLogTraceObject } from '@/utils/log/trace'
 
-import LayoutFull from '../../components/shared/layout-full'
 import { ENV } from '../../config/index.mjs'
 import GenericFailed from '../../modules/authentication/components/generic-failed'
-import {
-  fetchHeaderDataInDefaultPageLayout,
-  type HeadersData,
-  type ShellFlashNews,
-  type Topics,
-} from '../../utils/api'
 import { setPageCache } from '../../utils/cache-setting'
-import { getSectionAndTopicFromDefaultHeaderData } from '../../utils/data-process'
-import { processSettledResult } from '../../utils/response-processor'
 
 const FROM_TYPE = {
   RECOVER_PASSWORD: '/recover-password',
@@ -23,11 +16,7 @@ const FROM_TYPE = {
 } as const
 
 type PasswordChangeFailPageProps = {
-  headerData: {
-    flashNewsData: ShellFlashNews[]
-    sectionsData: HeadersData
-    topicsData: Topics
-  }
+  headerData: ShellHeaderData
 }
 
 export default function PasswordChangeFail({
@@ -52,11 +41,15 @@ export default function PasswordChangeFail({
   }
 
   return (
-    <LayoutFull header={{ type: 'default', data: headerData }}>
+    <PageShell
+      head={{ robotsMetaContent: 'noindex, nofollow' }}
+      headerData={headerData}
+      withIdleTimeout={false}
+    >
       <div className="grow bg-white md:bg-mm-neutral-100">
         <GenericFailed primaryText="請回上一頁重試" onBack={onBack} />
       </div>
-    </LayoutFull>
+    </PageShell>
   )
 }
 
@@ -69,25 +62,13 @@ export const getServerSideProps: GetServerSideProps<
     setPageCache(res, { cachePolicy: 'no-store' }, req.url)
   }
 
-  const globalLogFields: Record<string, unknown> = {
-    ...getLogTraceObject(req),
-  }
-  const responses = await Promise.allSettled([
-    fetchHeaderDataInDefaultPageLayout(),
-  ])
-  const [sectionsData, topicsData, flashNewsData] = processSettledResult<
-    Awaited<ReturnType<typeof fetchHeaderDataInDefaultPageLayout>>,
-    ReturnType<typeof getSectionAndTopicFromDefaultHeaderData>
-  >(
-    responses[0],
-    getSectionAndTopicFromDefaultHeaderData,
-    'Error occurs while getting header data in password change failed page',
-    globalLogFields
-  )
+  const headerData = await fetchShellHeaderData({
+    logFields: getLogTraceObject(req),
+  })
 
   return {
     props: {
-      headerData: { flashNewsData, sectionsData, topicsData },
+      headerData,
     },
   }
 }

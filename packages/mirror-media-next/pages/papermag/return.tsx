@@ -7,7 +7,7 @@ import errors from '@twreporter/errors'
 
 import client from '@/apollo/apollo-client'
 import { fetchAllMemberByOrderNo } from '@/apollo/query/magazine-orders'
-import Layout from '@/components/shared/layout'
+import { PageShell } from '@/components/shell/page-shell'
 import { NEWEBPAY_PAPERMAG_IV, NEWEBPAY_PAPERMAG_KEY } from '@/config/index.mjs'
 import CheckoutSteps from '@/modules/commerce/checkout-steps'
 import {
@@ -26,17 +26,10 @@ import {
   newebPayReturnSchema,
 } from '@/modules/paper-magazine/paper-magazine-data'
 import type { OrderData } from '@/modules/paper-magazine/paper-magazine-types'
-import {
-  fetchHeaderDataInDefaultPageLayout,
-  type HeadersData,
-  type ShellFlashNews,
-  type Topics,
-} from '@/utils/api'
+import { fetchShellHeaderData, type ShellHeaderData } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
-import { getSectionAndTopicFromDefaultHeaderData } from '@/utils/data-process'
 import { getLogTraceObject } from '@/utils/log/trace'
 import { normalizeError } from '@/utils/normalize-error'
-import { processSettledResult } from '@/utils/response-processor'
 import { transformTimeData } from '@/utils/time'
 
 const REQUEST_BODY_LIMIT_BYTES = 1024 * 1024
@@ -103,27 +96,20 @@ function parseRequestBody(req: IncomingMessage): Promise<unknown> {
 }
 
 type ReturnPageProps = Record<string, unknown> & {
-  flashNewsData: ShellFlashNews[]
-  sectionsData: HeadersData
-  topicsData: Topics
+  headerData: ShellHeaderData
   orderData: OrderData | null
   orderSucceeded: boolean
 }
 
 export default function ReturnPage({
-  flashNewsData = [],
-  sectionsData = [],
-  topicsData = [],
+  headerData,
   orderData,
   orderSucceeded,
 }: ReturnPageProps) {
   return (
-    <Layout
+    <PageShell
       head={{ title: '紙本雜誌訂閱結果', robotsMetaContent: 'noindex' }}
-      header={{
-        type: 'default',
-        data: { flashNewsData, sectionsData, topicsData },
-      }}
+      headerData={headerData}
     >
       <main>
         <CheckoutSteps activeStep={3} />
@@ -136,7 +122,7 @@ export default function ReturnPage({
           )}
         </div>
       </main>
-    </Layout>
+    </PageShell>
   )
 }
 
@@ -147,22 +133,9 @@ export const getServerSideProps: GetServerSideProps<ReturnPageProps> = async ({
 }) => {
   setPageCache(res, { cachePolicy: 'no-store' }, req.url)
   const globalLogFields = { ...getLogTraceObject(req) }
-  const responses = await Promise.allSettled([
-    fetchHeaderDataInDefaultPageLayout(),
-  ])
-  const [sectionsData, topicsData, flashNewsData] = processSettledResult<
-    Awaited<ReturnType<typeof fetchHeaderDataInDefaultPageLayout>>,
-    ReturnType<typeof getSectionAndTopicFromDefaultHeaderData>
-  >(
-    responses[0],
-    getSectionAndTopicFromDefaultHeaderData,
-    'Error occurs while getting header data in papermag/return page',
-    globalLogFields
-  )
+  const headerData = await fetchShellHeaderData({ logFields: globalLogFields })
   const failedProps = {
-    flashNewsData,
-    sectionsData,
-    topicsData,
+    headerData,
     orderData: null,
     orderSucceeded: false,
   }
@@ -268,9 +241,7 @@ export const getServerSideProps: GetServerSideProps<ReturnPageProps> = async ({
     }
     return {
       props: {
-        flashNewsData,
-        sectionsData,
-        topicsData,
+        headerData,
         orderData,
         orderSucceeded: true,
       },

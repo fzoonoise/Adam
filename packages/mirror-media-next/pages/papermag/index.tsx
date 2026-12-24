@@ -1,6 +1,6 @@
 import type { GetServerSideProps } from 'next'
 
-import Layout from '@/components/shared/layout'
+import { PageShell } from '@/components/shell/page-shell'
 import { Typography } from '@/components/ui/typography'
 import { ANNOUNCEMENT_SCOPE } from '@/constants/announcement'
 import CheckoutSteps from '@/modules/commerce/checkout-steps'
@@ -9,37 +9,24 @@ import PlanSelection from '@/modules/paper-magazine/components/plan-selection'
 import type { Announcement } from '@/modules/paper-magazine/paper-magazine-types'
 import {
   fetchAnnouncementsByScope,
-  fetchHeaderDataInDefaultPageLayout,
-  type HeadersData,
-  type ShellFlashNews,
-  type Topics,
+  fetchShellHeaderData,
+  type ShellHeaderData,
 } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
-import { getSectionAndTopicFromDefaultHeaderData } from '@/utils/data-process'
 import { getLogTraceObject } from '@/utils/log/trace'
 import { processSettledResult } from '@/utils/response-processor'
 
 type PaperMagazinePageProps = Record<string, unknown> & {
   announcements: Announcement[]
-  flashNewsData: ShellFlashNews[]
-  sectionsData: HeadersData
-  topicsData: Topics
+  headerData: ShellHeaderData
 }
 
 export default function PaperMagazine({
   announcements = [],
-  flashNewsData = [],
-  sectionsData = [],
-  topicsData = [],
+  headerData,
 }: PaperMagazinePageProps) {
   return (
-    <Layout
-      head={{ title: '訂閱紙本雜誌' }}
-      header={{
-        type: 'default',
-        data: { flashNewsData, sectionsData, topicsData },
-      }}
-    >
+    <PageShell head={{ title: '訂閱紙本雜誌' }} headerData={headerData}>
       <main className="min-h-[65vh]">
         <CheckoutSteps activeStep={1} />
         <div className="bg-mm-neutral-100">
@@ -70,7 +57,7 @@ export default function PaperMagazine({
         </div>
         <PaperMagazineNotice />
       </main>
-    </Layout>
+    </PageShell>
   )
 }
 
@@ -78,21 +65,12 @@ export const getServerSideProps: GetServerSideProps<
   PaperMagazinePageProps
 > = async ({ req, res }) => {
   setPageCache(res, { cachePolicy: 'no-store' }, req.url)
-  const globalLogFields = { ...getLogTraceObject(req) }
-  const [headerResponse, announcementResponse] = await Promise.allSettled([
-    fetchHeaderDataInDefaultPageLayout(),
-    fetchAnnouncementsByScope([ANNOUNCEMENT_SCOPE.PAPER_MAG]),
+  const [headerData, [announcementResponse]] = await Promise.all([
+    fetchShellHeaderData({ logFields: getLogTraceObject(req) }),
+    Promise.allSettled([
+      fetchAnnouncementsByScope([ANNOUNCEMENT_SCOPE.PAPER_MAG]),
+    ]),
   ])
-
-  const [sectionsData, topicsData, flashNewsData] = processSettledResult<
-    Awaited<ReturnType<typeof fetchHeaderDataInDefaultPageLayout>>,
-    ReturnType<typeof getSectionAndTopicFromDefaultHeaderData>
-  >(
-    headerResponse,
-    getSectionAndTopicFromDefaultHeaderData,
-    'Error occurs while getting header data in papermag page',
-    globalLogFields
-  )
   const announcements = processSettledResult<
     Awaited<ReturnType<typeof fetchAnnouncementsByScope>>,
     Announcement[]
@@ -106,6 +84,6 @@ export const getServerSideProps: GetServerSideProps<
   )
 
   return {
-    props: { sectionsData, topicsData, flashNewsData, announcements },
+    props: { headerData, announcements },
   }
 }

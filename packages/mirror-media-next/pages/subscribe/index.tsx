@@ -2,41 +2,22 @@
 
 import type { GetServerSideProps } from 'next'
 
-import Layout from '@/components/shared/layout'
+import { PageShell } from '@/components/shell/page-shell'
 import { ACCESS_SUBSCRIBE_FEATURE_TOGGLE } from '@/config/index.mjs'
 import SubscriptionPageContent from '@/modules/subscription/components/subscription-page-content'
-import {
-  fetchHeaderDataInDefaultPageLayout,
-  type HeadersData,
-  type ShellFlashNews,
-  type Topics,
-} from '@/utils/api'
+import { fetchShellHeaderData, type ShellHeaderData } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
-import { getSectionAndTopicFromDefaultHeaderData } from '@/utils/data-process'
 import { getLogTraceObject } from '@/utils/log/trace'
-import { processSettledResult } from '@/utils/response-processor'
 
 type SubscribePageProps = Record<string, unknown> & {
-  flashNewsData: ShellFlashNews[]
-  sectionsData: HeadersData
-  topicsData: Topics
+  headerData: ShellHeaderData
 }
 
-export default function Subscribe({
-  flashNewsData = [],
-  sectionsData = [],
-  topicsData = [],
-}: SubscribePageProps) {
+export default function Subscribe({ headerData }: SubscribePageProps) {
   return (
-    <Layout
-      head={{ title: '會員方案選擇' }}
-      header={{
-        type: 'default',
-        data: { flashNewsData, sectionsData, topicsData },
-      }}
-    >
+    <PageShell head={{ title: '會員方案選擇' }} headerData={headerData}>
       <SubscriptionPageContent />
-    </Layout>
+    </PageShell>
   )
 }
 
@@ -54,20 +35,11 @@ export const getServerSideProps: GetServerSideProps<
     }
   }
 
-  const responses = await Promise.allSettled([
-    fetchHeaderDataInDefaultPageLayout(),
-  ])
-  const [sectionsData, topicsData, flashNewsData] = processSettledResult<
-    Awaited<ReturnType<typeof fetchHeaderDataInDefaultPageLayout>>,
-    ReturnType<typeof getSectionAndTopicFromDefaultHeaderData>
-  >(
-    responses[0],
-    getSectionAndTopicFromDefaultHeaderData,
-    'Error occurs while getting header data in subscribe page',
-    { ...getLogTraceObject(req) }
-  )
+  const headerData = await fetchShellHeaderData({
+    logFields: getLogTraceObject(req),
+  })
 
   return {
-    props: { sectionsData, topicsData, flashNewsData },
+    props: { headerData },
   }
 }

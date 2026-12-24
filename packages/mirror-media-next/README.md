@@ -259,16 +259,15 @@ P7 已建立七個有實際 consumers（使用端）的 capability modules（能
 
 ### Ownership and placement（所有權與放置規則）
 
-| 位置                                                     | 責任                                                                                    |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `pages/**`                                               | Next.js route exports、GSSP、cache／redirect／404、SEO 與頁面組合                       |
-| `modules/<capability>/`                                  | 能力擁有的 types、data、logic、components 與 hooks；預設保持扁平                        |
-| `components/ui/**`                                       | 採 shadcn conventions（shadcn 慣例）的無領域、低階基礎元件                              |
-| `components/common/**`                                   | 無領域且經不相關 consumers 證明可重用的 composed UI（組合式介面）／controller（控制器） |
-| `components/shell/**`                                    | Layout、Header、Footer 等 application shell（應用外殼）                                 |
-| `components/shared/**`、`components/<legacy-feature>/**` | Legacy compatibility（舊版相容）路徑；不新增 ownership，consumer 歸零後刪除             |
-| `utils/**`、`hooks/**`                                   | 真正跨能力且符合執行環境的共用工具／hooks；單一能力內容回到最近 module                  |
-| `types/**`                                               | 只放外部套件的環境型別宣告                                                              |
+| 位置                    | 責任                                                                                    |
+| ----------------------- | --------------------------------------------------------------------------------------- |
+| `pages/**`              | Next.js route exports、GSSP、cache／redirect／404、SEO 與頁面組合                       |
+| `modules/<capability>/` | 能力擁有的 types、data、logic、components 與 hooks；預設保持扁平                        |
+| `components/ui/**`      | 採 shadcn conventions（shadcn 慣例）的無領域、低階基礎元件                              |
+| `components/common/**`  | 無領域且經不相關 consumers 證明可重用的 composed UI（組合式介面）／controller（控制器） |
+| `components/shell/**`   | Layout、Header、Footer 等 application shell（應用外殼）                                 |
+| `utils/**`、`hooks/**`  | 真正跨能力且符合執行環境的共用工具／hooks；單一能力內容回到最近 module                  |
+| `types/**`              | 只放外部套件的環境型別宣告                                                              |
 
 `components/ui/` 以 shadcn UI 為主。由 shadcn 衍生／客製，以及專案依相同慣例撰寫的低階 primitives 都可放在這裡；元件不得包含 route 或 business behavior（業務行為）。
 
@@ -278,7 +277,7 @@ P7 已建立七個有實際 consumers（使用端）的 capability modules（能
 - 頁面 metadata 透過 `head` prop 傳入。`CustomHead` 預設可被索引；帳號流程與 404／500 要設 `noindex`。
 - 只有需要保留原畫面的頁面才使用 `withFooter={false}` 或 `withIdleTimeout={false}`。
 - `pages/500.tsx` 是獨立於 `PageShell` 的靜態錯誤頁，顯示錯誤畫面時不需要資料請求。
-- `components/shared/layout.js`、`layout-full.js` 與 `LegacyLayoutAdapter` 是讓既有 JavaScript routes 接到 `PageShell` 的相容層，使用端遷移完後刪除。
+- 登入、個資、信件處理及密碼流程明確傳入 `withIdleTimeout={false}` 與 `robotsMetaContent: 'noindex, nofollow'`，登入另設 `skipCanonical: true`。雜誌閱讀頁用 `withFooter={false}`，閱讀器在 `PageShell` 內取得固定頁首的偏移量。
 
 ### Component placement guide（元件放置指南）
 
@@ -321,7 +320,7 @@ Route 與 capability 是不同分類軸：route 是 framework／runtime entry（
 
 `modules/**` 不得匯入 `pages/**`，以及 `modules/membership/` 不得依賴 `modules/account/` 或 `modules/authentication/`，這兩條與外稿詳情不得反向依賴外稿列表的規則由 `eslint.config.mjs` 強制；以下其餘邊界靠 code review 維持。
 
-- `pages/**` 可組合 modules、shell、common、design-system UI 與遷移中的 Legacy components，但不可依賴另一個 page 的 route policy。
+- `pages/**` 可組合業務模組、全站外框、共用元件與設計系統元件，但不可依賴另一個 page 的 route policy。
 - Module components／hooks 可依賴同 module、核准的其他 capability public contract、common、design-system UI 與 browser-safe utilities。
 - `components/common/**` 與 `components/ui/**` 不得反向依賴 modules、pages 或 shell。
 - Shell 可以呈現 capability 提供的公開狀態與操作，但不接管其資料生命週期或 route policy；是否允許特定 direct module import 必須另以 dependency contract 核准，不能只由放置位置推定。

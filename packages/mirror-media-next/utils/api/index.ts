@@ -39,12 +39,6 @@ export type HeadersDataSection = {
   slug: string
   name: string
   categories: CategoryInHeadersDataSection[]
-  /**
-   * Optional menu-feed enrichment from `menu_sections_latest.json`.
-   * Legacy headers ignore this field; the shell selects two posts while
-   * homepage categories can reuse the full feed.
-   */
-  posts?: ShellSectionPost[]
 }
 
 export type HeadersDataCategory = {
@@ -179,51 +173,9 @@ const errorLogger = (
   throw annotatingAxiosError
 }
 
-const fetchHeaderDataInDefaultPageLayout = async () => {
-  let sectionsData: HeadersData = []
-  let topicsData: Topics = []
-  let sectionPostsData: ShellSectionPosts = {}
-  let flashNewsData: ShellFlashNews[] = []
-
-  try {
-    const responses = await Promise.allSettled([
-      fetchStaticJsonByUrl<HeadersStaticJsonResponse>(
-        URL_STATIC_HEADER_HEADERS
-      ),
-      fetchStaticJsonByUrl<TopicsStaticJsonResponse>(URL_STATIC_TOPICS),
-      fetchShellSectionPosts({ onError: 'empty' }),
-      fetchShellFlashNews(),
-    ])
-
-    const sectionsResult =
-      responses[0].status === 'fulfilled' ? responses[0].value.data : undefined
-    sectionsData = Array.isArray(sectionsResult?.headers)
-      ? sectionsResult.headers
-      : []
-
-    const topicsResult =
-      responses[1].status === 'fulfilled' ? responses[1].value.data : undefined
-    topicsData = Array.isArray(topicsResult?.topics) ? topicsResult.topics : []
-
-    sectionPostsData =
-      responses[2].status === 'fulfilled' ? responses[2].value : {}
-    flashNewsData =
-      responses[3].status === 'fulfilled' ? responses[3].value : []
-    sectionsData = sectionsData.map((item) =>
-      item.type === 'section'
-        ? { ...item, posts: sectionPostsData[item.slug] ?? [] }
-        : item
-    )
-
-    return { flashNewsData, sectionsData, topicsData }
-  } catch (err) {
-    errorLogger(err)
-  }
-}
-
 /**
- * The header sections file the legacy header also reads. It is the canonical
- * one for navigation: it carries all ten sections in the order the design
+ * The header sections file is the canonical source for navigation.
+ * It carries all ten sections in the order the design
  * shows, each with its own categories. The plain sections file is a smaller,
  * differently ordered set and is not interchangeable with it.
  *
@@ -265,12 +217,10 @@ const fetchShellFlashNews = async (): Promise<ShellFlashNews[]> => {
  */
 type FetchShellSectionPostsOptions = {
   logFields?: Record<string, unknown>
-  onError?: 'empty' | 'throw'
 }
 
 const fetchShellSectionPosts = async ({
   logFields,
-  onError = 'throw',
 }: FetchShellSectionPostsOptions = {}): Promise<ShellSectionPosts> => {
   try {
     const response = await fetchStaticJsonByUrl<MenuSectionsStaticJsonResponse>(
@@ -286,10 +236,6 @@ const fetchShellSectionPosts = async ({
         .map((section) => [section.slug as string, section.posts ?? []])
     )
   } catch (err) {
-    if (onError === 'empty') {
-      return {}
-    }
-
     return errorLogger(err, logFields)
   }
 }
@@ -375,7 +321,6 @@ const fetchAnnouncementsByScope = (scope?: AnnouncementScopeValue[]) => {
 
 export {
   fetchAnnouncementsByScope,
-  fetchHeaderDataInDefaultPageLayout,
   fetchShellFlashNews,
   fetchShellHeaderData,
   fetchShellNavigationData,

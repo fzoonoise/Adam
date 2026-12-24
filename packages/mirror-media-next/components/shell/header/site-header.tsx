@@ -71,9 +71,9 @@ type HeaderAdStatus = 'empty' | 'filled' | 'pending'
 function SiteHeader({
   activeNavigationSlug,
   flashNewsData,
-  navigationData,
+  navigationData = [],
   sectionPostsData,
-  topicsData,
+  topicsData = [],
 }: SiteHeaderProps) {
   const { shouldShowAd } = useDisplayAd()
   const [headerAdStatus, setHeaderAdStatus] =
