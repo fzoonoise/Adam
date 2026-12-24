@@ -59,11 +59,11 @@ export function generateJsonLdsData(
         '@context': 'http://schema.org/',
         '@type': 'Person',
         name: authorName,
-        url: `${SITE_URL}//externals/${partner?.slug}`,
+        url: `https://${SITE_URL}/externals/${partner.slug}`,
         brand: {
           '@type': 'Brand',
           name: SITE_TITLE,
-          url: SITE_URL,
+          url: `https://${SITE_URL}`,
           image: logoUrl,
           logo: logoUrl,
           description: SITE_DESCRIPTION,
