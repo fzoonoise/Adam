@@ -12,10 +12,9 @@ import { HomepageAd } from './homepage-ad'
 import { MoreNews } from './more-news'
 import { PromoVideoCarousel } from './promo-video-carousel'
 
-const FullScreenAds = dynamic(
-  () => import('@/components/ads/full-screen-ads'),
-  { ssr: false }
-)
+const FullScreenAds = dynamic(() => import('@/modules/ads/full-screen-ads'), {
+  ssr: false,
+})
 
 type HomepageProps = {
   data: HomepageViewModel

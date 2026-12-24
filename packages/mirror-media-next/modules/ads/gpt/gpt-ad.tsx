@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import styled from 'styled-components'
 
-import { mediaSize } from '../../../styles/media.js'
+import { mediaSize } from '@/modules/ads/media'
+
 import {
   getAdSlotParam,
   getAdSlotParamByAdUnit,
   getAdWidth,
-} from '../../../utils/gpt-ad.js'
+} from './slot-params'
 
 const Wrapper = styled.div`
   /**
@@ -24,7 +25,7 @@ const Wrapper = styled.div`
   }
 `
 
-const Ad = styled.div`
+const Ad = styled.div<{ width: string }>`
   max-width: 100%;
   text-align: center;
 
@@ -34,34 +35,19 @@ const Ad = styled.div`
     margin-right: auto;
   }
 
-  width: ${
-    /**
-     * @param {Object} props
-     * @param {string} props.width
-     * @returns
-     */
-    ({ width }) => width || 'unset'
-  };
+  width: ${({ width }) => width || 'unset'};
 `
 
-/**
- * @typedef {function(googletag.events.SlotRequestedEvent):void} GoogleTagEventHandler
- * @typedef {function(googletag.events.SlotRenderEndedEvent):void} GoogleTagRenderEndedEventHandler
- *
- * @typedef {object} GPTAdProps
- * @property {string} [pageKey] - key to access GPT_UNITS first layer
- * @property {string} [adKey] - key to access GPT_UNITS second layer, might need to complete with device
- * @property {string} [adUnit]
- * @property {'PC' | 'MB'} [device]
- * @property {GoogleTagEventHandler} [onSlotRequested] - callback when slotRequested event occurs
- * @property {GoogleTagRenderEndedEventHandler} [onSlotRenderEnded] - callback when slotRenderEnded event occurs
- * @property {string} [className] - for styled-component method to add styles
- *
- 
-/** 
- * @param {GPTAdProps} props
- * @returns
- */
+type GPTAdProps = {
+  pageKey?: string
+  adKey?: string
+  adUnit?: string
+  device?: 'PC' | 'MB'
+  onSlotRequested?: (event: googletag.events.SlotRequestedEvent) => void
+  onSlotRenderEnded?: (event: googletag.events.SlotRenderEndedEvent) => void
+  className?: string
+}
+
 const GPTAdRoot = ({
   pageKey,
   adKey,
@@ -70,8 +56,10 @@ const GPTAdRoot = ({
   onSlotRequested,
   onSlotRenderEnded,
   className,
-}) => {
-  const [adSize, setAdSize] = useState([])
+}: GPTAdProps) => {
+  const [adSize, setAdSize] = useState<googletag.SingleSizeArray[] | undefined>(
+    []
+  )
   const [adUnitPath, setAdUnitPath] = useState('')
   const [adWidth, setAdWidth] = useState('')
 
@@ -111,20 +99,24 @@ const GPTAdRoot = ({
   }, [adKey, pageKey, adUnit, device])
 
   useEffect(() => {
-    if (adDivId && adWidth && window.googletag) {
+    if (adDivId && adWidth && adSize && window.googletag) {
       /**
        * Check https://developers.google.com/publisher-tag/guides/get-started?hl=en for the tutorial of the flow.
        */
-      let adSlot
+      let adSlot: googletag.Slot | undefined
 
-      const handleOnSlotRequested = (event) => {
+      const handleOnSlotRequested = (
+        event: googletag.events.SlotRequestedEvent
+      ) => {
         if (event.slot === adSlot) {
-          onSlotRequested(event)
+          onSlotRequested?.(event)
         }
       }
-      const handleOnSlotRenderEnded = (event) => {
+      const handleOnSlotRenderEnded = (
+        event: googletag.events.SlotRenderEndedEvent
+      ) => {
         if (event.slot === adSlot) {
-          onSlotRenderEnded(event)
+          onSlotRenderEnded?.(event)
         }
       }
 
@@ -133,7 +125,8 @@ const GPTAdRoot = ({
 
         adSlot = window.googletag
           .defineSlot(adUnitPath, adSize, adDivId)
-          .addService(window.googletag.pubads())
+          ?.addService(window.googletag.pubads())
+        if (!adSlot) return
         window.googletag.display(adDivId)
 
         // all events, check https://developers.google.com/publisher-tag/reference?hl=en#googletag.events.eventtypemap for all events
@@ -157,7 +150,7 @@ const GPTAdRoot = ({
             : undefined
 
         window.googletag?.cmd?.push(() => {
-          window.googletag?.destroySlots([adSlot])
+          if (adSlot) window.googletag?.destroySlots([adSlot])
           if (onSlotRequested) {
             pubads?.removeEventListener('slotRequested', handleOnSlotRequested)
           }
@@ -179,10 +172,6 @@ const GPTAdRoot = ({
   )
 }
 
-/**
- * @param {GPTAdProps} props
- * @returns
- */
 export default function GptAd({
   pageKey,
   adKey,
@@ -191,7 +180,7 @@ export default function GptAd({
   onSlotRequested,
   onSlotRenderEnded,
   className,
-}) {
+}: GPTAdProps) {
   const [shouldShowAd, setShouldAd] = useState(false)
   const isBuildInAdUnit = pageKey && adKey
   const isCustomAdUnit = adUnit

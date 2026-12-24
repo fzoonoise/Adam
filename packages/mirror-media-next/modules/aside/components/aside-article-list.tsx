@@ -1,13 +1,13 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 
-import { AD_SLOT_LAYOUTS } from '@/components/ads/ad-slot-layouts'
-import { PrismAdSlot } from '@/components/ads/prism/prism-ad-slot'
+import { Typography } from '@/components/ui/typography'
+import { AD_SLOT_LAYOUTS } from '@/modules/ads/ad-slot-layouts'
+import { PrismAdSlot } from '@/modules/ads/prism/prism-ad-slot'
 import {
   PRISM_SIDE_PLACEMENTS,
   type PrismAsidePlacementContext,
-} from '@/components/ads/prism/prism-config'
-import { Typography } from '@/components/ui/typography'
-import { useDisplayAd } from '@/hooks/useDisplayAd'
+} from '@/modules/ads/prism/prism-config'
+import { useDisplayAd } from '@/modules/ads/use-display-ad'
 import type { StoryList } from '@/utils/gtm/story-list'
 
 import type { AsideArticle } from '../aside-types'

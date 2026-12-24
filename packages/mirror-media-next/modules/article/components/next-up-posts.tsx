@@ -1,19 +1,19 @@
 import Link from 'next/link'
 
-import { AD_MEDIA_QUERIES } from '@/components/ads/ad-breakpoints'
-import { AD_SLOT_LAYOUTS } from '@/components/ads/ad-slot-layouts'
-import { CompassFitAd } from '@/components/ads/compass-fit/compass-fit-ad'
-import {
-  COMPASS_FIT_ARTICLE_SLOT_INDEXES,
-  COMPASS_FIT_UNITS,
-} from '@/components/ads/compass-fit/compass-fit-config'
-import { PrismAdSlot } from '@/components/ads/prism/prism-ad-slot'
-import { PRISM_ARTICLE_FURTHER_PLACEMENT } from '@/components/ads/prism/prism-config'
 import { cn } from '@/components/cn'
 import { Typography } from '@/components/ui'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
 import useMediaQuery from '@/hooks/use-media-query'
-import { useDisplayAd } from '@/hooks/useDisplayAd'
+import { AD_MEDIA_QUERIES } from '@/modules/ads/ad-breakpoints'
+import { AD_SLOT_LAYOUTS } from '@/modules/ads/ad-slot-layouts'
+import { CompassFitAd } from '@/modules/ads/compass-fit/compass-fit-ad'
+import {
+  COMPASS_FIT_ARTICLE_SLOT_INDEXES,
+  COMPASS_FIT_UNITS,
+} from '@/modules/ads/compass-fit/compass-fit-config'
+import { PrismAdSlot } from '@/modules/ads/prism/prism-ad-slot'
+import { PRISM_ARTICLE_FURTHER_PLACEMENT } from '@/modules/ads/prism/prism-config'
+import { useDisplayAd } from '@/modules/ads/use-display-ad'
 
 import type { NextUpPost } from '../article-types'
 

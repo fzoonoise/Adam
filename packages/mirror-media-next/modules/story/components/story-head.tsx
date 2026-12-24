@@ -1,8 +1,8 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 
-import DevGptAd from '@/components/story/dev-gpt-ad'
 import { SITE_URL } from '@/config/index.mjs'
+import DevGptAd from '@/modules/ads/gpt/dev-gpt-ad'
 import {
   getActiveOrderCategory,
   getActiveOrderSection,

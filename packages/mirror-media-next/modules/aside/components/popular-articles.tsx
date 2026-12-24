@@ -1,4 +1,4 @@
-import type { PrismAsidePlacementContext } from '@/components/ads/prism/prism-config'
+import type { PrismAsidePlacementContext } from '@/modules/ads/prism/prism-config'
 
 import { fetchPopularArticles } from '../aside-data'
 

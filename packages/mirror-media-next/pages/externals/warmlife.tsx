@@ -3,27 +3,27 @@ import dynamic from 'next/dynamic'
 
 import client from '@/apollo/apollo-client'
 import { fetchExternalCounts } from '@/apollo/query/externals'
-import FullScreenAds from '@/components/ads/full-screen-ads'
-import GPTMbStAd from '@/components/ads/gpt/gpt-mb-st-ad'
-import { GPT_Placeholder } from '@/components/ads/gpt/gpt-placeholder'
 import { PageShell } from '@/components/shell/page-shell'
 import { Typography } from '@/components/ui/typography'
 import { ENV } from '@/config/index.mjs'
 import { Z_INDEX } from '@/constants'
-import { useDisplayAd } from '@/hooks/useDisplayAd'
+import { getPageKeyByPartnerShowOnIndex } from '@/modules/ads/ad'
+import FullScreenAds from '@/modules/ads/full-screen-ads'
+import GPTMbStAd from '@/modules/ads/gpt/gpt-mb-st-ad'
+import { GPT_Placeholder } from '@/modules/ads/gpt/gpt-placeholder'
+import { useDisplayAd } from '@/modules/ads/use-display-ad'
 import WarmlifeArticles from '@/modules/externals/components/warmlife-articles'
 import type { ExternalListItemSource } from '@/modules/externals/externals-data'
 import {
   fetchExternalsWhichPartnerIsNotShowOnIndex,
   warmlifeFilter,
 } from '@/modules/externals/externals-queries'
-import { getPageKeyByPartnerShowOnIndex } from '@/utils/ad'
 import { fetchShellHeaderData, type ShellHeaderData } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
 import { getLogTraceObject } from '@/utils/log/trace'
 import { processSettledResult } from '@/utils/response-processor'
 
-const GPTAd = dynamic(() => import('@/components/ads/gpt/gpt-ad'), {
+const GPTAd = dynamic(() => import('@/modules/ads/gpt/gpt-ad'), {
   ssr: false,
 })
 const RENDER_PAGE_SIZE = 12

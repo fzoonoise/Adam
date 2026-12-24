@@ -1,11 +1,11 @@
 import NextLink from 'next/link'
 
-import { AD_SLOT_LAYOUTS } from '@/components/ads/ad-slot-layouts'
-import { PrismAdSlot } from '@/components/ads/prism/prism-ad-slot'
-import { PRISM_SIDE_PLACEMENTS } from '@/components/ads/prism/prism-config'
 import { cn } from '@/components/cn'
 import { Typography } from '@/components/ui/typography'
-import { useDisplayAd } from '@/hooks/useDisplayAd'
+import { AD_SLOT_LAYOUTS } from '@/modules/ads/ad-slot-layouts'
+import { PrismAdSlot } from '@/modules/ads/prism/prism-ad-slot'
+import { PRISM_SIDE_PLACEMENTS } from '@/modules/ads/prism/prism-config'
+import { useDisplayAd } from '@/modules/ads/use-display-ad'
 import type { StoryList } from '@/utils/gtm/story-list'
 
 import { HOMEPAGE_POPULAR_NEWS_COUNT } from '../homepage-constants'

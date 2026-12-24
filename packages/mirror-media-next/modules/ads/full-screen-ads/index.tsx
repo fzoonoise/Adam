@@ -1,13 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { useDisplayAd } from '../../../hooks/useDisplayAd'
-import GPTAd from '../gpt/gpt-ad'
+import GPTAd from '@/modules/ads/gpt/gpt-ad'
+import { useDisplayAd } from '@/modules/ads/use-display-ad'
 
-import FullScreenAd from './ad-item'
-
-/**
- * @typedef {'default' | 'bottom' | 'modified'| 'unset'} FullScreenAdStyle
- */
+import FullScreenAd, { type FullScreenAdStyle } from './ad-item'
 
 /**
  * 蓋板廣告有四層，分別為：第一層 FS、第二層BT、第三層 AD2、第四層 Innity
@@ -33,14 +29,10 @@ import FullScreenAd from './ad-item'
  * 同 AD2 一樣為不額外帶有樣式的廣告，因此需要先設置修正用樣式
  */
 
-/**
- *
- * @param {Object} props
- * @param {boolean} [props.hiddenAdvertised] - CMS Posts「google廣告違規」
- * @returns {import('react').JSX.Element}
- */
 export default function FullScreenAdsContainer({ hiddenAdvertised = false }) {
-  const [displayedAd, setDisplayedAd] = useState('first')
+  const [displayedAd, setDisplayedAd] = useState<
+    'first' | 'second' | 'third' | 'fourth'
+  >('first')
   const hasAdFirst = displayedAd === 'first'
   const hasAdSecond = displayedAd === 'second'
   const hasAdThird = displayedAd === 'third'
@@ -48,14 +40,14 @@ export default function FullScreenAdsContainer({ hiddenAdvertised = false }) {
 
   const hasAdThirdOrFourth = hasAdThird || hasAdFourth
   const { shouldShowAd } = useDisplayAd(hiddenAdvertised)
-  /** @type {[FullScreenAdStyle,import('react').Dispatch<FullScreenAdStyle>]} */
-  const [fullScreenAdStyle, setFullScreenAdStyle] = useState(
-    /** @type {FullScreenAdStyle} */
-    ('unset')
-  )
+
+  const [fullScreenAdStyle, setFullScreenAdStyle] =
+    useState<FullScreenAdStyle>('unset')
   const [isAdFirstClosedBtnVisible, setIsAdFirstClosedBtnVisible] =
     useState(false)
-  const timerForClosedBtn = useRef(null)
+  const timerForClosedBtn = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  )
   const setTimerForClosedBtn = useCallback(() => {
     timerForClosedBtn.current = setTimeout(() => {
       setIsAdFirstClosedBtnVisible(true)
@@ -87,7 +79,7 @@ export default function FullScreenAdsContainer({ hiddenAdvertised = false }) {
    * 如果沒有內容的話，則設定目前應顯示的廣告為second，並且設置樣式為bottom，設置後將會顯示第二層廣告(MB_BT)的GPT廣告元件。
    */
   const handleOnSlotRenderEndedFirst = useCallback(
-    (event) => {
+    (event: googletag.events.SlotRenderEndedEvent) => {
       const hasAd = !event.isEmpty
       if (hasAd) {
         setDisplayedAd('first')
@@ -106,7 +98,7 @@ export default function FullScreenAdsContainer({ hiddenAdvertised = false }) {
    * 如果沒有內容的話，則設定目前應顯示的廣告為third，並且設置樣式為modified，設置後將會顯示第三層廣告(MB_BT)的GPT廣告元件。
    */
   const handleOnSlotRenderEndedSecond = useCallback(
-    (event) => {
+    (event: googletag.events.SlotRenderEndedEvent) => {
       const hasAd = !event.isEmpty
       if (hasAd) {
         setDisplayedAd('second')

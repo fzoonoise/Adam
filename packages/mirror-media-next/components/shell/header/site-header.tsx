@@ -15,7 +15,7 @@ import {
   shellBrandLinkClass,
 } from '@/components/shell/link-styles'
 import { ENV } from '@/config/index.mjs'
-import { useDisplayAd } from '@/hooks/useDisplayAd'
+import { useDisplayAd } from '@/modules/ads/use-display-ad'
 import type {
   HeadersDataSection,
   ShellFlashNews,
@@ -54,7 +54,7 @@ const DesktopNavigationFlyout = dynamic(() =>
 const MobileMenu = dynamic(() =>
   import('./mobile-menu').then((module) => module.MobileMenu)
 )
-const GPTAd = dynamic(() => import('@/components/ads/gpt/gpt-ad'), {
+const GPTAd = dynamic(() => import('@/modules/ads/gpt/gpt-ad'), {
   ssr: false,
 })
 

@@ -3,11 +3,11 @@ import dynamic from 'next/dynamic'
 
 import { cn } from '@/components/cn'
 import { ENV } from '@/config/index.mjs'
-import { useDisplayAd } from '@/hooks/useDisplayAd'
+import { useDisplayAd } from '@/modules/ads/use-display-ad'
 
 import { HOMEPAGE_DESKTOP_MEDIA_QUERY } from '../homepage-constants'
 
-const GPTAd = dynamic(() => import('@/components/ads/gpt/gpt-ad'), {
+const GPTAd = dynamic(() => import('@/modules/ads/gpt/gpt-ad'), {
   ssr: false,
 })
 

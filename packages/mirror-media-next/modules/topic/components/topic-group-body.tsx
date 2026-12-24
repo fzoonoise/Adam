@@ -1,14 +1,14 @@
 import dynamic from 'next/dynamic'
 
 import { Typography } from '@/components/ui/typography'
-import { useDisplayAd } from '@/hooks/useDisplayAd'
+import { useDisplayAd } from '@/modules/ads/use-display-ad'
 import { getTopicGroupSections } from '@/modules/topic/topic-data'
 import type { TopicPageTopic } from '@/modules/topic/topic-types'
 
 import { TopicArticleCard } from './topic-article-card'
 import { TopicCardGrid } from './topic-card-grid'
 
-const GPTAd = dynamic(() => import('@/components/ads/gpt/gpt-ad'), {
+const GPTAd = dynamic(() => import('@/modules/ads/gpt/gpt-ad'), {
   ssr: false,
 })
 

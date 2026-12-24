@@ -1,5 +1,7 @@
 import styled, { css } from 'styled-components'
 
+import type { MicroAdType } from '../ad'
+
 import MicroAd from './micro-ad'
 
 const typeListing = css`
@@ -439,14 +441,7 @@ const typeStory = css`
   }
 `
 
-/**
- * @typedef {import('../../../utils/ad').MicroAdType} MicroAdType
- */
-/**
- * @param {Object} props
- * @param {MicroAdType} props.type
- */
-const StyledMicroAd = styled(MicroAd)`
+const StyledMicroAd = styled(MicroAd)<{ type: MicroAdType }>`
   ${({ type }) => {
     switch (type) {
       case 'HOME':
@@ -461,12 +456,12 @@ const StyledMicroAd = styled(MicroAd)`
   }}
 `
 
-/**
- * @param {Object} props
- * @param {string} props.unitId
- * @param {MicroAdType} props.microAdType
- * @returns {import('react').JSX.Element}
- */
-export default function MicroAdWithLabel({ unitId, microAdType }) {
+export default function MicroAdWithLabel({
+  unitId,
+  microAdType,
+}: {
+  unitId: string
+  microAdType: MicroAdType
+}) {
   return <StyledMicroAd unitId={unitId} type={microAdType} />
 }

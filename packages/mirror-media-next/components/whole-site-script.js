@@ -1,7 +1,7 @@
-import { useDisplayAd } from '../hooks/useDisplayAd'
+import AvividScript from '@/modules/ads/avivid/avivid-script'
+import GPTScript from '@/modules/ads/gpt/gpt-script'
+import { useDisplayAd } from '@/modules/ads/use-display-ad'
 
-import AvividScript from './ads/avivid/avivid-script'
-import GPTScript from './ads/gpt/gpt-script'
 import ComScoreScript from './comscore-script'
 export default function WholeSiteScript() {
   const { shouldShowAd } = useDisplayAd()

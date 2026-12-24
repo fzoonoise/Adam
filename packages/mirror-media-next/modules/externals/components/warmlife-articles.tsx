@@ -7,25 +7,25 @@ import InfiniteScrollList from '@/components/infinite-scroll-list'
 import { Link } from '@/components/ui/link'
 import { Typography } from '@/components/ui/typography'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
-import { useDisplayAd } from '@/hooks/useDisplayAd'
-import { getExternalSectionTitle } from '@/modules/external/section-title'
-import { fetchExternalsWhichPartnerIsNotShowOnIndex } from '@/modules/externals/externals-queries'
-import LoadingPage from '@/public/images-next/loading_page.gif'
 import {
   getMicroAdUnitId,
   getPageKeyByPartnerShowOnIndex,
   needInsertMicroAdAfter,
-} from '@/utils/ad'
+} from '@/modules/ads/ad'
+import { useDisplayAd } from '@/modules/ads/use-display-ad'
+import { getExternalSectionTitle } from '@/modules/external/section-title'
+import { fetchExternalsWhichPartnerIsNotShowOnIndex } from '@/modules/externals/externals-queries'
+import LoadingPage from '@/public/images-next/loading_page.gif'
 import { transformTimeDataIntoDotFormat } from '@/utils/time'
 
 import type { ExternalListItemSource } from '../externals-data'
 import { getExternalPartnerColor } from '../partner-color'
 
-const GPTAd = dynamic(() => import('@/components/ads/gpt/gpt-ad'), {
+const GPTAd = dynamic(() => import('@/modules/ads/gpt/gpt-ad'), {
   ssr: false,
 })
 const MicroAd = dynamic(
-  () => import('@/components/ads/micro-ad/micro-ad-with-label'),
+  () => import('@/modules/ads/micro-ad/micro-ad-with-label'),
   { ssr: false }
 )
 

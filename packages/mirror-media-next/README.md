@@ -129,6 +129,10 @@ packages/mirror-media-next/
 │   │   └── components/                 # Login, password and email-action UI
 │   ├── commerce/
 │   │   └── checkout-steps.tsx          # Checkout steps shared by subscription and paper magazine
+│   ├── ads/                            # Ad policy, units, vendor scripts and slot lifecycle
+│   │   ├── use-display-ad.ts
+│   │   ├── ad-units.ts
+│   │   └── gpt/                        # Google Publisher Tag slots and sizing
 │   ├── article/                        # Shared story and external article presentation
 │   │   ├── article-types.ts
 │   │   └── components/
@@ -236,6 +240,8 @@ P7 已建立七個有實際 consumers（使用端）的 capability modules（能
 - `modules/subscription/` 持有會員方案、價格、注意事項及方案 UI；價格是 magazine 與 story CTA 可讀取的公開 subscription contract（訂閱契約），route feature toggle（功能開關）與 GSSP 仍由 `pages/subscribe/**` 持有。
 - `modules/paper-magazine/` 持有紙本雜誌方案、訂購表單、NewebPay payload validation（藍新金流酬載驗證）、GraphQL codegen-derived order types（由程式碼生成衍生的訂單型別）與結果 UI。`modules/paper-magazine/newebpay.ts` 僅供伺服器端驗證付款回傳與綁定訂單。`pages/api/papermag.ts` 保留 HTTP policy（政策）及加密付款協調，`pages/papermag/return.tsx` 保留 raw POST parsing（原始請求解析）與 redirect policy（轉導政策）。
 - `modules/commerce/checkout-steps.tsx` 是 subscription 與 paper-magazine 共同使用的商務流程元件；它只呈現訂購階段，不持有任一路由、付款或會員政策。
+
+`components/shell/` 中僅 `header/site-header.tsx` 可從 `modules/ads/use-display-ad.ts` 讀取 `useDisplayAd`，並以 `ssr: false` 動態載入 `modules/ads/gpt/gpt-ad.tsx` 的 `GPTAd`。頁首只呈現 `global` 的 `RWD_LOGO` 版位，依填充回呼更新畫面，並在非正式環境顯示預覽。會員免廣告政策、版位設定與供應商腳本的初始化及清理由 `modules/ads/` 管理。
 
 `components/shell/header/member-menu.tsx` 可讀取 membership context，並使用 `authentication-state.ts` 將登入表單切回起始狀態；這是 shell 呈現登入／登出操作所需的公開狀態操作，不把 session 或表單生命週期移進 shell。
 

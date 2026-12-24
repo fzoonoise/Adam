@@ -6,7 +6,7 @@ import { fetchTopic } from '@/apollo/query/topics'
 import InfiniteScrollList from '@/components/infinite-scroll-list'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
-import { useDisplayAd } from '@/hooks/useDisplayAd'
+import { useDisplayAd } from '@/modules/ads/use-display-ad'
 import {
   fetchTopicByTopicSlug,
   hasMoreFeaturedPosts,
@@ -17,7 +17,7 @@ import type { TopicArticle } from '@/modules/topic/topic-types'
 import { TopicArticleCard } from './topic-article-card'
 import { TopicCardGrid } from './topic-card-grid'
 
-const GPTAd = dynamic(() => import('@/components/ads/gpt/gpt-ad'), {
+const GPTAd = dynamic(() => import('@/modules/ads/gpt/gpt-ad'), {
   ssr: false,
 })
 

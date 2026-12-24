@@ -23,13 +23,13 @@ export default function AvividScript() {
     // Use a document-level observer to catch late third-party insertion, then attach a per-banner observer until the content wrapper stops changing size briefly.
     // This keeps the banner hidden until its size is more stable, reducing the chance of showing it midway through a third-party resize sequence.
     // Track per-node observers and timers so we can stop them as soon as a banner is ready or the page unmounts.
-    const nodeObservers = new WeakMap()
-    const nodeReadyTimers = new WeakMap()
-    const activeObservers = new Set()
-    const activeTimerIds = new Set()
+    const nodeObservers = new WeakMap<HTMLElement, MutationObserver>()
+    const nodeReadyTimers = new WeakMap<HTMLElement, number>()
+    const activeObservers = new Set<MutationObserver>()
+    const activeTimerIds = new Set<number>()
 
     // Read the current banner content size and round it so small sub-pixel changes do not keep the banner hidden forever.
-    const getAvividContentSize = (node) => {
+    const getAvividContentSize = (node: HTMLElement) => {
       const content = node.querySelector(`.${AVIVID_CONTENT_CLASS}`)
       if (!content) return null
 
@@ -43,7 +43,7 @@ export default function AvividScript() {
     }
 
     // Clear any pending stability timer before scheduling a new one for the same banner.
-    const clearReadyTimer = (node) => {
+    const clearReadyTimer = (node: HTMLElement) => {
       const timerId = nodeReadyTimers.get(node)
       if (timerId) {
         clearTimeout(timerId)
@@ -53,7 +53,7 @@ export default function AvividScript() {
     }
 
     // Mark the banner as ready once we decide its size is stable, then stop observing that node.
-    const markAvividReady = (node) => {
+    const markAvividReady = (node: HTMLElement) => {
       if (node.getAttribute(AVIVID_READY_ATTRIBUTE) === 'true') {
         return
       }
@@ -70,7 +70,7 @@ export default function AvividScript() {
     }
 
     // Re-check the banner after a short delay; only reveal it when two consecutive measurements match.
-    const scheduleReadyCheck = (node) => {
+    const scheduleReadyCheck = (node: HTMLElement) => {
       const snapshot = getAvividContentSize(node)
       if (!snapshot) return
 
@@ -99,7 +99,7 @@ export default function AvividScript() {
       activeTimerIds.add(timerId)
     }
 
-    const observeAvividNode = (node) => {
+    const observeAvividNode = (node: Element) => {
       if (!(node instanceof HTMLElement)) return
       if (!node.classList.contains(AVIVID_TARGET_CLASS)) return
       if (nodeObservers.has(node)) return

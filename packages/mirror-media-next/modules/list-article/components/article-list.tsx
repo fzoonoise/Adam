@@ -1,17 +1,17 @@
 import { Fragment } from 'react'
 import dynamic from 'next/dynamic'
 
-import { AD_MEDIA_QUERIES } from '@/components/ads/ad-breakpoints'
-import { AD_SLOT_LAYOUTS } from '@/components/ads/ad-slot-layouts'
-import { CompassFitAd } from '@/components/ads/compass-fit/compass-fit-ad'
+import { cn } from '@/components/cn'
+import useMediaQuery from '@/hooks/use-media-query'
+import { getSectionGPTPageKey } from '@/modules/ads/ad'
+import { AD_MEDIA_QUERIES } from '@/modules/ads/ad-breakpoints'
+import { AD_SLOT_LAYOUTS } from '@/modules/ads/ad-slot-layouts'
+import { CompassFitAd } from '@/modules/ads/compass-fit/compass-fit-ad'
 import {
   COMPASS_FIT_UNITS,
   getCompassFitSlotIndex,
-} from '@/components/ads/compass-fit/compass-fit-config'
-import { cn } from '@/components/cn'
-import useMediaQuery from '@/hooks/use-media-query'
-import { useDisplayAd } from '@/hooks/useDisplayAd'
-import { getSectionGPTPageKey } from '@/utils/ad'
+} from '@/modules/ads/compass-fit/compass-fit-config'
+import { useDisplayAd } from '@/modules/ads/use-display-ad'
 import type { StoryList } from '@/utils/gtm/story-list'
 
 import type {
@@ -22,7 +22,7 @@ import type {
 import { ArticleListItem } from './article-list-item'
 import { LeadArticle } from './lead-article'
 
-const GPTAd = dynamic(() => import('@/components/ads/gpt/gpt-ad'), {
+const GPTAd = dynamic(() => import('@/modules/ads/gpt/gpt-ad'), {
   ssr: false,
 })
 

@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import NextLink from 'next/link'
 
-import { AD_MEDIA_QUERIES } from '@/components/ads/ad-breakpoints'
-import { CompassFitAd } from '@/components/ads/compass-fit/compass-fit-ad'
-import {
-  COMPASS_FIT_HOMEPAGE_ITEM_INDEXES,
-  COMPASS_FIT_UNITS,
-  getHomepageCompassFitSlotIndex,
-} from '@/components/ads/compass-fit/compass-fit-config'
 import { cn } from '@/components/cn'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { Typography } from '@/components/ui/typography'
 import useMediaQuery from '@/hooks/use-media-query'
-import { useDisplayAd } from '@/hooks/useDisplayAd'
+import { AD_MEDIA_QUERIES } from '@/modules/ads/ad-breakpoints'
+import { CompassFitAd } from '@/modules/ads/compass-fit/compass-fit-ad'
+import {
+  COMPASS_FIT_HOMEPAGE_ITEM_INDEXES,
+  COMPASS_FIT_UNITS,
+  getHomepageCompassFitSlotIndex,
+} from '@/modules/ads/compass-fit/compass-fit-config'
+import { useDisplayAd } from '@/modules/ads/use-display-ad'
 
 import { fetchMoreHomepageNews } from '../homepage-client-data'
 import { HOMEPAGE_DESKTOP_MEDIA_QUERY } from '../homepage-constants'

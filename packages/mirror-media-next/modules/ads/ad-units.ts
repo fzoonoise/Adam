@@ -1,4 +1,4 @@
-import { SECTION_IDS } from '.'
+import { SECTION_IDS } from '@/constants'
 
 const MICRO_AD_UNITS = {
   HOME: {
@@ -74,7 +74,12 @@ const {
  *   position.toUpperCase(),
  * ].join('_')
  */
-const GPT_UNITS = {
+type GptUnit = {
+  adUnit: string
+  adSize: googletag.SingleSizeArray[]
+}
+
+const GPT_UNITS: Record<string, Partial<Record<string, GptUnit>>> = {
   // page key: 全站, ros
   global: {
     // ad key

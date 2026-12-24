@@ -1,28 +1,21 @@
-import styled, { css } from 'styled-components'
-
-/**
- * @typedef {string} Width
- * @typedef {string} Height
- * @typedef {string} Margin
- *
- * @typedef {Object} Rwd
- * @property {{width: Width, height: Height, margin: Margin}} mobile
- * @property {{width: Width, height: Height, margin: Margin}} tablet
- * @property {{width: Width, height: Height, margin: Margin}} desktop
- */
+import type { ReactNode } from 'react'
+import styled, { css, type DefaultTheme } from 'styled-components'
 
 // Note: 'mobile+tablet' and 'desktop' were kept for compatibility with
 // commonly used setups and the original pre-refactor configuration.
 // 'mobile' and 'tablet' currently unused, reserved for potential future use
-/** @typedef {'all' | 'mobile' | 'tablet' | 'mobile+tablet' | 'desktop'} DisplayAt */
 
-/**
- * @typedef {Object} PlaceholderStyleProps
- * @property {Rwd} $rwd
- * @property {DisplayAt} $displayAt
- * @property {boolean} $visible
- */
-
+type DisplayAt = 'all' | 'mobile' | 'tablet' | 'mobile+tablet' | 'desktop'
+type PlaceholderStyleProps = {
+  $rwd: typeof DEFAULT_SIZES
+  $displayAt: DisplayAt
+  $visible: boolean
+}
+type VisibilityProps = {
+  children: ReactNode
+  shouldShowAd?: boolean
+  isLogInProcessFinished?: boolean
+}
 const DEFAULT_SIZES = {
   mobile: {
     width: '300px',
@@ -43,9 +36,10 @@ const DEFAULT_SIZES = {
 
 /**
  * Build display CSS by displayAt.
- * @param {PlaceholderStyleProps & { theme: import('../../../styles/theme/media').Theme }} styleProps
  */
-const displayByBreakpoint = (styleProps) => {
+const displayByBreakpoint = (
+  styleProps: PlaceholderStyleProps & { theme: DefaultTheme }
+) => {
   const { $displayAt, $visible, theme } = styleProps
   if (!$visible) {
     return css`
@@ -95,11 +89,7 @@ const displayByBreakpoint = (styleProps) => {
   }
 }
 
-/** @type {import('styled-components').StyledComponent<'div', any, PlaceholderStyleProps>} */
-const Container = styled.div(
-  /**
-   * @param {PlaceholderStyleProps & { theme: import('../../../styles/theme/media').Theme }} styleProps
-   */
+const Container = styled.div<PlaceholderStyleProps>(
   (styleProps) => css`
     position: relative;
     min-width: ${styleProps.$rwd.mobile.width};
@@ -122,11 +112,7 @@ const Container = styled.div(
   `
 )
 
-/** @type {import('styled-components').StyledComponent<'div', any, { $visible: boolean }>} */
-const ContainerAside = styled.div(
-  /**
-   * @param {{ $visible: boolean, theme: import('../../../styles/theme/media').Theme }} styleProps
-   */
+const ContainerAside = styled.div<{ $visible: boolean }>(
   (styleProps) => css`
     display: none;
     position: relative;
@@ -137,22 +123,13 @@ const ContainerAside = styled.div(
   `
 )
 
-/**
- * @param {Object} props
- * @param {Rwd} [props.rwd]
- * @param {import('react').ReactNode} props.children
- * @param {DisplayAt} [props.displayAt='all']
- * @param {boolean} [props.shouldShowAd=true]
- * @param {boolean} [props.isLogInProcessFinished=false]
- * @returns {import('react').JSX.Element}
- */
 function GPT_Placeholder({
   rwd = DEFAULT_SIZES,
   children,
   displayAt = 'all',
   shouldShowAd = true,
   isLogInProcessFinished = false,
-}) {
+}: VisibilityProps & { rwd?: typeof DEFAULT_SIZES; displayAt?: DisplayAt }) {
   const isSlotVisible = shouldShowAd || !isLogInProcessFinished
   return (
     // Using $ as a prefix makes this prop transient (available since styled-components v5.1)
@@ -166,17 +143,12 @@ function GPT_Placeholder({
 
 /**
  * Aside Placeholder
- * @param {Object} props
- * @param {import('react').ReactNode} props.children
- * @param {boolean} [props.shouldShowAd=true]
- * @param {boolean} [props.isLogInProcessFinished=false]
- * @returns {import('react').JSX.Element}
  */
 function GPT_Placeholder_Aside({
   children,
   shouldShowAd = true,
   isLogInProcessFinished = false,
-}) {
+}: VisibilityProps) {
   const isSlotVisible = shouldShowAd || !isLogInProcessFinished
   return <ContainerAside $visible={isSlotVisible}>{children}</ContainerAside>
 }

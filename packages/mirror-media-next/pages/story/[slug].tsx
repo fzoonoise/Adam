@@ -5,19 +5,20 @@ import dynamic from 'next/dynamic'
 import NextImage from 'next/image'
 import MirrorMedia from '@mirrormedia/lilith-draft-renderer/lib/website/mirrormedia'
 
-import FullScreenAds from '@/components/ads/full-screen-ads'
-import GptAd from '@/components/ads/gpt/gpt-ad'
-import GPTFloatingAd from '@/components/ads/gpt/gpt-floating-ad'
-import GPTMbStAd from '@/components/ads/gpt/gpt-mb-st-ad'
-import {
-  GPT_Placeholder,
-  GPT_Placeholder_Aside,
-} from '@/components/ads/gpt/gpt-placeholder'
 import UserBehaviorLogger from '@/components/shared/user-behavior-logger'
 import WineWarning from '@/components/shared/wine-warning'
 import { PageShell } from '@/components/shell/page-shell'
 import { ENV } from '@/config/index.mjs'
-import { useDisplayAd } from '@/hooks/useDisplayAd'
+import { getSectionGPTPageKey } from '@/modules/ads/ad'
+import FullScreenAds from '@/modules/ads/full-screen-ads'
+import GptAd from '@/modules/ads/gpt/gpt-ad'
+import GPTFloatingAd from '@/modules/ads/gpt/gpt-floating-ad'
+import GPTMbStAd from '@/modules/ads/gpt/gpt-mb-st-ad'
+import {
+  GPT_Placeholder,
+  GPT_Placeholder_Aside,
+} from '@/modules/ads/gpt/gpt-placeholder'
+import { useDisplayAd } from '@/modules/ads/use-display-ad'
 import JsonLdsScript from '@/modules/article/components/json-lds-script'
 import { NextUpPosts } from '@/modules/article/components/next-up-posts'
 import { FbPagePlugin } from '@/modules/aside/components/fb-page-plugin'
@@ -42,7 +43,6 @@ import {
 import type { RelatedStory } from '@/modules/story/story-types'
 import { useLoadMoreRelatedStories } from '@/modules/story/use-load-more-related-stories'
 import Skeleton from '@/public/images-next/skeleton.png'
-import { getSectionGPTPageKey } from '@/utils/ad'
 import type { ShellHeaderData } from '@/utils/api'
 import { fetchShellHeaderData } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
@@ -79,7 +79,7 @@ const MisoPageView = dynamic(() => import('@/components/miso-pageview'), {
   ssr: false,
 })
 
-const DableAd = dynamic(() => import('@/components/common/dable-ad'), {
+const DableAd = dynamic(() => import('@/modules/ads/dable-ad'), {
   ssr: false,
 })
 

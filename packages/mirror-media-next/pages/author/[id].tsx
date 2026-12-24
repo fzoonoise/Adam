@@ -1,14 +1,14 @@
 import type { GetServerSideProps } from 'next'
 import dynamic from 'next/dynamic'
 
-import FullScreenAds from '@/components/ads/full-screen-ads'
-import GPTMbStAd from '@/components/ads/gpt/gpt-mb-st-ad'
-import { GPT_Placeholder } from '@/components/ads/gpt/gpt-placeholder'
 import { PageShell } from '@/components/shell/page-shell'
 import { Typography } from '@/components/ui/typography'
 import { ENV } from '@/config/index.mjs'
 import { SITE_DESCRIPTION } from '@/constants'
-import { useDisplayAd } from '@/hooks/useDisplayAd'
+import FullScreenAds from '@/modules/ads/full-screen-ads'
+import GPTMbStAd from '@/modules/ads/gpt/gpt-mb-st-ad'
+import { GPT_Placeholder } from '@/modules/ads/gpt/gpt-placeholder'
+import { useDisplayAd } from '@/modules/ads/use-display-ad'
 import { ListAsideColumn } from '@/modules/aside/components/list-aside-column'
 import {
   fetchAuthorByAuthorId,
@@ -30,7 +30,7 @@ import { buildSingleCatDataLayer } from '@/utils/gtm/build-data-layer'
 import { getLogTraceObject } from '@/utils/log/trace'
 import { processSettledResult } from '@/utils/response-processor'
 
-const GPTAd = dynamic(() => import('@/components/ads/gpt/gpt-ad'), {
+const GPTAd = dynamic(() => import('@/modules/ads/gpt/gpt-ad'), {
   ssr: false,
 })
 

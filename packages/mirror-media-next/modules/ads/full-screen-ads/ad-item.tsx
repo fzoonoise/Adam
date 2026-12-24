@@ -1,12 +1,9 @@
 import { useState } from 'react'
 import styled, { css } from 'styled-components'
 
-import { Z_INDEX } from '../../../constants'
+import { Z_INDEX } from '@/constants'
 
-/**
- * @typedef {'default' | 'bottom' | 'modified'| 'unset'} FullScreenAdStyle
- */
-
+export type FullScreenAdStyle = 'default' | 'bottom' | 'modified' | 'unset'
 const defaultWrapperStyle = css`
   z-index: ${Z_INDEX.top};
   position: fixed;
@@ -83,7 +80,7 @@ const CloseButton = styled.button`
   }
 `
 
-const Wrapper = styled.div`
+const Wrapper = styled.div<{ fullScreenAdStyle: FullScreenAdStyle }>`
   z-index: ${Z_INDEX.top};
   position: fixed;
   top: 0;
@@ -91,45 +88,36 @@ const Wrapper = styled.div`
   ${({ theme }) => theme.breakpoint.xl} {
     display: none;
   }
-  ${
-    /**
-     * @param {Object} param
-     * @param {FullScreenAdStyle} param.fullScreenAdStyle
-     */
-    ({ fullScreenAdStyle }) => {
-      switch (fullScreenAdStyle) {
-        case 'default':
-          return defaultWrapperStyle
-        case 'bottom':
-          return bottomWrapperStyle
-        case 'modified':
-          return modifiedWrapperStyle
-        case 'unset':
-          return css`
-            visibility: hidden;
-            pointer-events: none;
-          `
-        default:
-          return css`
-            visibility: hidden;
-            pointer-events: none;
-          `
-      }
+  ${({ fullScreenAdStyle }) => {
+    switch (fullScreenAdStyle) {
+      case 'default':
+        return defaultWrapperStyle
+      case 'bottom':
+        return bottomWrapperStyle
+      case 'modified':
+        return modifiedWrapperStyle
+      case 'unset':
+        return css`
+          visibility: hidden;
+          pointer-events: none;
+        `
+      default:
+        return css`
+          visibility: hidden;
+          pointer-events: none;
+        `
     }
-  }
+  }}
 `
-/**
- *
- * @param {Object} props
- * @param {boolean} [props.isAdFirstClosedBtnVisible]
- * @param {FullScreenAdStyle } props.fullScreenAdStyle
- * @param {import('react').JSX.Element} props.children
- * @returns {import('react').JSX.Element}
- */
+
 export default function FullScreenAdItem({
   fullScreenAdStyle = 'unset',
   isAdFirstClosedBtnVisible = false,
   children,
+}: {
+  children: React.ReactElement
+  fullScreenAdStyle: FullScreenAdStyle
+  isAdFirstClosedBtnVisible?: boolean
 }) {
   const shouldShowCloseButton =
     isAdFirstClosedBtnVisible &&

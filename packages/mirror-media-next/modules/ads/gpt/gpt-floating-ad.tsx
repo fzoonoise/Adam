@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react'
 import styled from 'styled-components'
 
-import { Z_INDEX } from '../../../constants/index'
-import SvgCloseIcon from '../../../public/images-next/close-black.svg'
+import { Z_INDEX } from '@/constants/index'
+import SvgCloseIcon from '@/public/images-next/close-black.svg'
 
 import GPTAd from './gpt-ad'
 
@@ -27,25 +27,21 @@ const FloatingAdContainer = styled.div`
   }
 `
 
-/**
- * @typedef {function(googletag.events.SlotRequestedEvent):void} GoogleTagEventHandler
- *
- * @param {Object} props
- * @param {string} [props.pageKey]
- * @returns
- */
-export default function GPTFloatingAd({ pageKey }) {
+export default function GPTFloatingAd({ pageKey }: { pageKey?: string }) {
   const [shouldShowAdPcFloating, setShouldShowAdPcFloating] = useState(true)
   const [showBtn, setShowBtn] = useState(false)
 
-  const handleRenderEndedAdPcFloating = useCallback((event) => {
-    const isEmpty = event?.isEmpty
-    if (isEmpty) {
-      setShouldShowAdPcFloating(false)
-    } else {
-      setShowBtn(true)
-    }
-  }, [])
+  const handleRenderEndedAdPcFloating = useCallback(
+    (event: googletag.events.SlotRenderEndedEvent) => {
+      const isEmpty = event?.isEmpty
+      if (isEmpty) {
+        setShouldShowAdPcFloating(false)
+      } else {
+        setShowBtn(true)
+      }
+    },
+    []
+  )
 
   return (
     <FloatingAdContainer>

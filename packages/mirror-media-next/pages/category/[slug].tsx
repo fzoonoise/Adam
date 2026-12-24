@@ -1,14 +1,15 @@
 import type { GetServerSideProps } from 'next'
 import dynamic from 'next/dynamic'
 
-import FullScreenAds from '@/components/ads/full-screen-ads'
-import GPTMbStAd from '@/components/ads/gpt/gpt-mb-st-ad'
-import { GPT_Placeholder } from '@/components/ads/gpt/gpt-placeholder'
 import WineWarning from '@/components/shared/wine-warning'
 import { PageShell } from '@/components/shell/page-shell'
 import { Typography } from '@/components/ui/typography'
 import { ENV } from '@/config/index.mjs'
-import { useDisplayAd } from '@/hooks/useDisplayAd'
+import { getSectionGPTPageKey } from '@/modules/ads/ad'
+import FullScreenAds from '@/modules/ads/full-screen-ads'
+import GPTMbStAd from '@/modules/ads/gpt/gpt-mb-st-ad'
+import { GPT_Placeholder } from '@/modules/ads/gpt/gpt-placeholder'
+import { useDisplayAd } from '@/modules/ads/use-display-ad'
 import { ListAsideColumn } from '@/modules/aside/components/list-aside-column'
 import {
   fetchNewsCategoryInfo,
@@ -29,7 +30,6 @@ import {
   toArticleListItemData,
 } from '@/modules/list-article/list-article-data'
 import type { ArticleListItemData } from '@/modules/list-article/list-article-types'
-import { getSectionGPTPageKey } from '@/utils/ad'
 import type { ShellHeaderData } from '@/utils/api'
 import { fetchShellHeaderData } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
@@ -40,7 +40,7 @@ import { getLogTraceObject } from '@/utils/log/trace'
 import { processSettledResult } from '@/utils/response-processor'
 import { getCategoryOfWineSlug } from '@/utils/wine-category'
 
-const GPTAd = dynamic(() => import('@/components/ads/gpt/gpt-ad'), {
+const GPTAd = dynamic(() => import('@/modules/ads/gpt/gpt-ad'), {
   ssr: false,
 })
 

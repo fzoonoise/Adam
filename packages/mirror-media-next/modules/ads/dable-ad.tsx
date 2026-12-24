@@ -1,9 +1,10 @@
 import { useEffect, useEffectEvent } from 'react'
 import Script from 'next/script'
 
-import { DABLE_WIDGET_IDS } from '@/constants/ads'
 import useMediaQuery from '@/hooks/use-media-query'
-import { minWidth } from '@/styles/media'
+
+import { DABLE_WIDGET_IDS } from './ad-units'
+import { minWidth } from './media'
 
 type DableAdProps = {
   // programmatically set for desktop or not

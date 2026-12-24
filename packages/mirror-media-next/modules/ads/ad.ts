@@ -1,5 +1,6 @@
-import { MICRO_AD_UNITS, POP_IN_IDS } from '../constants/ads'
-import { SECTION_IDS } from '../constants/index'
+import { SECTION_IDS } from '@/constants/index'
+
+import { MICRO_AD_UNITS, POP_IN_IDS } from './ad-units'
 
 type MicroAdType = 'HOME' | 'LISTING' | 'STORY'
 type Device = 'PC' | 'MB' | 'RWD'

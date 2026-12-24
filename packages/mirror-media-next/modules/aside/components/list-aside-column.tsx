@@ -1,15 +1,15 @@
 import dynamic from 'next/dynamic'
 
-import { GPT_Placeholder_Aside } from '@/components/ads/gpt/gpt-placeholder'
 import { usePinnedAside } from '@/hooks/use-pinned-aside'
-import { useDisplayAd } from '@/hooks/useDisplayAd'
+import { GPT_Placeholder_Aside } from '@/modules/ads/gpt/gpt-placeholder'
+import { useDisplayAd } from '@/modules/ads/use-display-ad'
 
 import { FbPagePlugin } from './fb-page-plugin'
 import { GoogleNewsFollow } from './google-news-follow'
 import { LatestArticles } from './latest-articles'
 import { PopularArticles } from './popular-articles'
 
-const GPTAd = dynamic(() => import('@/components/ads/gpt/gpt-ad'), {
+const GPTAd = dynamic(() => import('@/modules/ads/gpt/gpt-ad'), {
   ssr: false,
 })
 

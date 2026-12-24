@@ -21,7 +21,7 @@ const ignorePaths = [
   '\u002Fmanifest.json',
   // AviviD/Likr push worker, served by prod infra outside this repo.
   // Keep it ignored by this auth SW; non-prod 404 registration errors are
-  // known vendor-handled noise. See components/ads/avivid/avivid-script.js.
+  // known vendor-handled noise. See modules/ads/avivid/avivid-script.tsx.
   '\u002Ffirebase-messaging-sw.js',
   '\u002Fads.txt',
   '\u002Fhodo_adject.php',

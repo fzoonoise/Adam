@@ -1,11 +1,11 @@
 import { useEffect } from 'react'
 import Script from 'next/script'
 
-import useWindowDimensions from '../../hooks/use-window-dimensions'
+import useWindowDimensions from '@/hooks/use-window-dimensions'
 
 export default function DevGptAd() {
   const { width } = useWindowDimensions()
-  const isMobile = width < 1200
+  const isMobile = width !== undefined && width < 1200
   useEffect(() => {
     if (width) {
       if (window.googletag) {
