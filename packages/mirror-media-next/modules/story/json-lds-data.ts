@@ -1,24 +1,14 @@
+import { SITE_URL } from '@/config/index.mjs'
+import { DEFAULT_OG_IMAGE_URL, SITE_DESCRIPTION, SITE_TITLE } from '@/constants'
 import { extractArticleBody } from '@/modules/story/article-body'
 import { toTaipeiISOString } from '@/utils/time'
 
-import { SITE_URL } from '../../../config/index.mjs'
-import {
-  DEFAULT_OG_IMAGE_URL,
-  SITE_DESCRIPTION,
-  SITE_TITLE,
-} from '../../../constants/index'
+import type { StoryPost } from './story-types'
 
-/**
- * @typedef {import('../../../modules/story/story-types').StoryPost} PostData
- */
-
-/**
- *
- * @param {PostData} postData
- * @param {'/story/'} currentPage
- * @returns {Object[]}
- */
-export const generateJsonLdsData = (postData, currentPage) => {
+export function generateJsonLdsData(
+  postData: StoryPost,
+  currentPage: '/story/'
+) {
   const {
     title = '',
     slug = '',
@@ -34,26 +24,26 @@ export const generateJsonLdsData = (postData, currentPage) => {
     content = null,
   } = postData
 
-  const writersWithOrdered =
-    writersInInputOrder && writersInInputOrder.length
-      ? writersInInputOrder
-      : writers
-  const sectionWithOrdered =
-    sectionsInInputOrder && sectionsInInputOrder.length
-      ? sectionsInInputOrder
-      : sections
-
-  const hasWriter = writersWithOrdered && writersWithOrdered.length
-  const hasSection = writersWithOrdered && sectionWithOrdered.length
-  const authorName = hasWriter ? writersWithOrdered[0].name : '鏡週刊'
+  const orderedWriters =
+    (writersInInputOrder?.length ? writersInInputOrder : writers)?.filter(
+      (writer) => writer != null
+    ) ?? []
+  const firstWriter = orderedWriters[0]
+  const section = (
+    sectionsInInputOrder?.length ? sectionsInInputOrder : sections
+  )?.find((item) => item != null)
   const description = og_description || brief?.blocks?.[0]?.text || ''
   const pageUrl = `https://${SITE_URL}${currentPage}${slug}`
   const logoUrl = `https://${SITE_URL}/images-next/logo.png`
+  // The current query selects w1600 only. Preserve the original URL preference if supplied.
+  const og = postData.og_image?.resized
   const imageUrl =
-    postData.og_image?.resized?.original ||
+    (og &&
+      'original' in og &&
+      typeof og.original === 'string' &&
+      og.original) ||
     postData.heroImage?.resized?.original ||
     `https://${SITE_URL}${DEFAULT_OG_IMAGE_URL}`
-  //first NewArticle
   const jsonLdNewsArticle = {
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
@@ -63,10 +53,10 @@ export const generateJsonLdsData = (postData, currentPage) => {
     },
     headline: title,
     image: imageUrl,
-    datePublished: toTaipeiISOString(publishedDate),
-    dateModified: toTaipeiISOString(updatedAt),
-    author: hasWriter
-      ? writersWithOrdered.map((writer) => ({
+    ...(publishedDate && { datePublished: toTaipeiISOString(publishedDate) }),
+    ...(updatedAt && { dateModified: toTaipeiISOString(updatedAt) }),
+    author: firstWriter
+      ? orderedWriters.map((writer) => ({
           '@type': 'Person',
           name: writer.name,
           url: `${SITE_URL}/author/${writer.id}/`,
@@ -87,19 +77,18 @@ export const generateJsonLdsData = (postData, currentPage) => {
     description,
     url: pageUrl,
     thumbnailUrl: imageUrl,
-    articleSection: hasSection ? sectionWithOrdered[0].name : null,
+    articleSection: section?.name ?? null,
     isAccessibleForFree: 'True',
-    keywords: tags?.map((tag) => tag.name),
+    keywords: tags?.filter((tag) => tag != null).map((tag) => tag.name) ?? [],
     articleBody: extractArticleBody(content),
   }
 
-  //second Person
-  const jsonLdPerson = hasWriter
+  const jsonLdPerson = firstWriter
     ? {
         '@context': 'http://schema.org/',
         '@type': 'Person',
-        name: authorName,
-        url: `${SITE_URL}/author/${writers[0].id}/`,
+        name: firstWriter.name,
+        url: `${SITE_URL}/author/${writers?.[0]?.id ?? firstWriter.id}/`,
         brand: {
           '@type': 'Brand',
           name: SITE_TITLE,
@@ -111,7 +100,6 @@ export const generateJsonLdsData = (postData, currentPage) => {
       }
     : undefined
 
-  //third BreadcrumbList
   const jsonLdBreadcrumbList = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -119,11 +107,16 @@ export const generateJsonLdsData = (postData, currentPage) => {
   }
 
   return [jsonLdNewsArticle, jsonLdPerson, jsonLdBreadcrumbList].filter(
-    (jsonLd) => jsonLd
+    (item) => item !== undefined
   )
 
   function getBreadcrumbListElement() {
-    const items = [
+    const items: {
+      '@type': string
+      position: number
+      name: string | null
+      item: string
+    }[] = [
       {
         '@type': 'ListItem',
         position: 1,
@@ -132,12 +125,12 @@ export const generateJsonLdsData = (postData, currentPage) => {
       },
     ]
 
-    if (hasSection) {
+    if (section) {
       items.push({
         '@type': 'ListItem',
         position: items.length + 1,
-        name: sectionWithOrdered[0].name,
-        item: `https://${SITE_URL}/section/${sectionWithOrdered[0].slug}`,
+        name: section.name,
+        item: `https://${SITE_URL}/section/${section.slug}`,
       })
     }
 

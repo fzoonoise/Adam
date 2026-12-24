@@ -132,6 +132,8 @@ packages/mirror-media-next/
 │   ├── article/                        # Shared story and external article presentation
 │   │   ├── article-types.ts
 │   │   └── components/
+│   ├── external/                       # External article content, embeds and structured data
+│   │   └── components/
 │   ├── homepage/
 │   │   ├── homepage-types.ts           # Homepage-owned view-model types
 │   │   ├── homepage-data.ts            # Server data aggregation
@@ -166,7 +168,9 @@ packages/mirror-media-next/
 │   │   ├── subscription-types.ts
 │   │   ├── subscription-data.ts
 │   │   └── components/
-│   └── <other capabilities>/           # aside, author, category, external(s), list-article, search, section, story, tag, topic
+│   ├── story/                          # Story layout, blocks, metadata and structured data
+│   │   └── components/
+│   └── <other capabilities>/           # aside, author, category, externals, list-article, search, section, tag, topic
 ├── components/
 │   ├── ui/                             # Domain-neutral design-system primitives
 │   ├── common/                         # Proven domain-neutral composed UI/controllers
@@ -282,6 +286,7 @@ Route 與 capability 是不同分類軸：route 是 framework／runtime entry（
 - 作者、分類、標籤及外稿列表的查詢分別在 `modules/{author,category,tag,externals}/` 下的 `<capability>-queries.ts`。頁面負責首批資料與路由政策，列表元件使用相同的查詢分頁。
 - `modules/external/` 負責外稿詳情與合作媒體分類名稱。`modules/externals/` 負責列表與暖流分類顏色，可使用詳情模組的 `section-title.ts`。詳情模組不可反向依賴列表。
 - `modules/article/` 負責文章與外稿詳情頁共用的日期、分享、嵌入、訂閱邀請及延伸閱讀元件。`article-types.ts` 只定義呈現所需欄位。共用模組不得依賴 `pages/`、`components/shell/`、`modules/story/` 或 `modules/external/`。列表元件仍由 `modules/list-article/` 管理。
+- 文章專用版面、內容區塊及成年提示位於 `modules/story/components/`。外稿版面、嵌入碼與正文樣式位於 `modules/external/components/`。兩者分別在模組內的 `json-lds-data.ts` 產生結構化資料，由頁面使用 `modules/article/components/json-lds-script.tsx` 輸出。
 - `modules/story/story-page-props.ts` 負責文章傳給瀏覽器的資料裁切與相關文章排序。文章轉址由 `pages/story/[slug].tsx` 決定。
 - 時間格式、網址判斷與追蹤記錄分別由 `utils/time.ts`、`utils/url.ts`、`utils/log/trace.ts` 提供，直接匯入所需檔案。
 - `config/index.mjs` 與 `config/firebase.mjs` 由建置工具和應用程式共用。變更匯出時同步更新同名 `.d.mts`，核對四個環境與預覽模式的型別及可選欄位。

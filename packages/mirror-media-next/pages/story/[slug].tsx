@@ -15,19 +15,19 @@ import {
 } from '@/components/ads/gpt/gpt-placeholder'
 import UserBehaviorLogger from '@/components/shared/user-behavior-logger'
 import WineWarning from '@/components/shared/wine-warning'
-import ArticleQuestions from '@/components/shell/article/article-questions'
-import { ArticleSummary } from '@/components/shell/article/post-summary'
 import { PageShell } from '@/components/shell/page-shell'
-import { generateJsonLdsData } from '@/components/story/shared/json-lds-data'
-import JsonLdsScript from '@/components/story/shared/json-lds-script'
-import StoryHead from '@/components/story/shared/story-head'
 import { ENV } from '@/config/index.mjs'
 import { useDisplayAd } from '@/hooks/useDisplayAd'
+import JsonLdsScript from '@/modules/article/components/json-lds-script'
 import { NextUpPosts } from '@/modules/article/components/next-up-posts'
 import { FbPagePlugin } from '@/modules/aside/components/fb-page-plugin'
 import { GoogleNewsFollow } from '@/modules/aside/components/google-news-follow'
 import { LatestArticles } from '@/modules/aside/components/latest-articles'
 import { PopularArticles } from '@/modules/aside/components/popular-articles'
+import ArticleQuestions from '@/modules/story/components/article-questions'
+import { ArticleSummary } from '@/modules/story/components/post-summary'
+import StoryHead from '@/modules/story/components/story-head'
+import { generateJsonLdsData } from '@/modules/story/json-lds-data'
 import { fetchStoryPost } from '@/modules/story/story-data'
 import {
   convertDraftToText,
@@ -57,10 +57,10 @@ const { hasContentInRawContentBlock } = MirrorMedia
 const classNameForGTM = 'GTM-story-page-view'
 
 const AdultOnlyWarning = dynamic(
-  () => import('@/components/story/shared/adult-only-warning')
+  () => import('@/modules/story/components/adult-only-warning')
 )
 const PostLayout = dynamic(
-  () => import('@/components/shell/article/post-layout'),
+  () => import('@/modules/story/components/post-layout'),
   {
     loading: () => (
       <div className="fixed mx-auto my-0 h-full w-full">
@@ -87,7 +87,7 @@ type StoryPageProps = {
   postData: ClientStoryPost
   initialRelatedStories: RelatedStory[]
   headerData: ShellHeaderData
-  jsonLdData: object[]
+  jsonLdData: ReturnType<typeof generateJsonLdsData>
   dataLayer: StoryDataLayer
 }
 

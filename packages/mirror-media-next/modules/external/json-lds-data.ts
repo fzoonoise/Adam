@@ -1,24 +1,13 @@
+import { SITE_URL } from '@/config/index.mjs'
+import { DEFAULT_OG_IMAGE_URL, SITE_DESCRIPTION, SITE_TITLE } from '@/constants'
 import { toTaipeiISOString } from '@/utils/time'
 
-import { SITE_URL } from '../../../config/index.mjs'
-import {
-  DEFAULT_OG_IMAGE_URL,
-  SITE_DESCRIPTION,
-  SITE_TITLE,
-} from '../../../constants'
+import type { ExternalPost } from './external-types'
 
-/**
- * @typedef {import('../../../modules/external/external-types').ExternalPost} ExternalPost
- * @typedef {'/external/'} CurrentPage
- */
-
-/**
- *
- * @param {ExternalPost} external
- * @param {CurrentPage} currentPage
- * @returns {Object[]}
- */
-const generateJsonLdsData = (external, currentPage) => {
+export function generateJsonLdsData(
+  external: ExternalPost,
+  currentPage: '/external/'
+) {
   const {
     title,
     slug,
@@ -36,7 +25,6 @@ const generateJsonLdsData = (external, currentPage) => {
 
   const authorName = partner?.name ? partner.name : extend_byline || ''
 
-  // first NewArticle
   const jsonLdNewsArticle = {
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
@@ -46,8 +34,8 @@ const generateJsonLdsData = (external, currentPage) => {
     },
     headline: title,
     image: imageUrl,
-    datePublished: toTaipeiISOString(publishedDate),
-    dateModified: toTaipeiISOString(updatedAt),
+    ...(publishedDate && { datePublished: toTaipeiISOString(publishedDate) }),
+    ...(updatedAt && { dateModified: toTaipeiISOString(updatedAt) }),
     author: {
       '@type': 'Organization',
       name: authorName,
@@ -66,7 +54,6 @@ const generateJsonLdsData = (external, currentPage) => {
     isAccessibleForFree: 'True',
   }
 
-  // second Person
   const jsonLdPerson = partner?.slug
     ? {
         '@context': 'http://schema.org/',
@@ -84,7 +71,6 @@ const generateJsonLdsData = (external, currentPage) => {
       }
     : undefined
 
-  // third BreadcrumbList
   const jsonLdBreadcrumbList = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -105,8 +91,6 @@ const generateJsonLdsData = (external, currentPage) => {
   }
 
   return [jsonLdNewsArticle, jsonLdPerson, jsonLdBreadcrumbList].filter(
-    (jLD) => !!jLD
+    (item) => item !== undefined
   )
 }
-
-export default generateJsonLdsData

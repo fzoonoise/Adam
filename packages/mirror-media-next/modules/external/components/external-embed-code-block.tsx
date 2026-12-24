@@ -1,28 +1,10 @@
 'use client'
 
-import React from 'react'
 import { useEffect, useRef } from 'react'
-import styled from 'styled-components'
 
-const EmbedContainer = styled.div`
-  .youtube-wrapper {
-    position: relative;
-    width: 100%;
-    padding-bottom: 56.25%; /* 16:9 */
-    height: 0;
-    overflow: hidden;
-  }
-  .youtube {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-  }
-`
+import styles from './external-article-content.module.css'
 
-function decodeHtmlEntities(text) {
+function decodeHtmlEntities(text: string) {
   // This function should only run on the client.
   if (typeof document === 'undefined') {
     return text
@@ -32,11 +14,11 @@ function decodeHtmlEntities(text) {
   return textarea.value
 }
 
-function addYoutubeClassToIframe(html) {
+function addYoutubeClassToIframe(html: string) {
   // 支援 <iframe ...></iframe> 及 <iframe ... />
   return html.replace(
     /<iframe([^>]+src=["'][^"']*(youtube\.com|youtu\.be)[^"']*["'][^>]*)(?:><\/iframe>|\s*\/?>)/gi,
-    (match, p1) => {
+    (_match, p1: string) => {
       let iframeTag
       if (/class=/.test(p1)) {
         iframeTag = `<iframe${p1.replace(
@@ -55,14 +37,9 @@ function addYoutubeClassToIframe(html) {
  * A generic component to render embed code. It correctly handles and executes
  * any <script> tags within the provided code, preserving their original position.
  * It also handles a special case where HTML is encoded inside an iframe's src attribute.
- *
- * @param {Object} props
- * @param {string} props.embedCode - The embed code string, which can be any valid HTML.
- * @returns {React.ReactElement}
  */
 export default function ExternalEmbedCodeBlock({ embedCode = '' }) {
-  const embedRef = useRef(null)
-  console.log('embedCode', embedCode)
+  const embedRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const node = embedRef.current
@@ -78,14 +55,9 @@ export default function ExternalEmbedCodeBlock({ embedCode = '' }) {
     try {
       const parser = new DOMParser()
       const doc = parser.parseFromString(embedCode, 'text/html')
-      const iframe = doc.querySelector('iframe')
-
-      if (
-        iframe &&
-        iframe.hasAttribute('src') &&
-        !iframe.getAttribute('src').trim().startsWith('http')
-      ) {
-        finalHtml = decodeHtmlEntities(iframe.getAttribute('src'))
+      const src = doc.querySelector('iframe')?.getAttribute('src')
+      if (src != null && !src.trim().startsWith('http')) {
+        finalHtml = decodeHtmlEntities(src)
       }
     } catch (e) {
       console.error(
@@ -120,5 +92,5 @@ export default function ExternalEmbedCodeBlock({ embedCode = '' }) {
     })
   }, [embedCode])
 
-  return <EmbedContainer ref={embedRef} />
+  return <div className={styles.embed} ref={embedRef} />
 }

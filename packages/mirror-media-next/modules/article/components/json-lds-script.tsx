@@ -1,11 +1,9 @@
 import { memo } from 'react'
 import Head from 'next/head'
 
-/**
- * @param {Object} props
- * @param {Object[]} props.jsonLdData
- */
-const JsonLdsScript = ({ jsonLdData }) => {
+type Props = { jsonLdData: { '@type': string }[] }
+
+const JsonLdsScript = ({ jsonLdData }: Props) => {
   if (!jsonLdData || jsonLdData.length === 0) {
     return null
   }

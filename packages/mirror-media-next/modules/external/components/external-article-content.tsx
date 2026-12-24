@@ -1,9 +1,9 @@
-import ExternalEmbedCodeBlock from '@/components/external/external-embed-code-block'
-import ArticleRightArrow from '@/components/shared/article-right-arrow'
 import { EmbeddedCode } from '@/modules/article/components/embedded-code'
 import type { ExternalRelatedStory } from '@/modules/external/external-types'
 
+import ArticleRightArrow from './article-right-arrow'
 import styles from './external-article-content.module.css'
+import ExternalEmbedCodeBlock from './external-embed-code-block'
 
 // Threads 官方 embed 是 blockquote + embed.js。External 常只留下 blockquote，
 // 而且包在 <div><div> 裡。整段一起交給 EmbeddedCode，避免把未閉合的 div 留在

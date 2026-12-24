@@ -8,7 +8,6 @@ export const API_TIMEOUT: number
 export const API_TIMEOUT_GRAPHQL: number
 export const COURSE_URL: string
 export const DONATION_PAGE_URL: string
-export const DRAFT_RENDERER_FEATURE_TOGGLE: 'on' | 'off'
 export const ENABLE_NON_PREMIUM_OPEN_ARTICLE_MODE: boolean
 export const ENV: string
 export const FIREBASE_AUTH_DOMAIN: string

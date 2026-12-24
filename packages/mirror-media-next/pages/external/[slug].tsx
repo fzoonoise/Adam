@@ -11,19 +11,19 @@ import {
   GPT_Placeholder_Aside,
 } from '@/components/ads/gpt/gpt-placeholder'
 import DableAd from '@/components/common/dable-ad'
-import generateJsonLdsData from '@/components/external/shared/json-lds-data'
-import JsonLdsScript from '@/components/external/shared/json-lds-script'
-import { ExternalLayout } from '@/components/shell/article/external-layout'
 import { PageShell } from '@/components/shell/page-shell'
 import { ENV } from '@/config/index.mjs'
 import { useDisplayAd } from '@/hooks/useDisplayAd'
+import JsonLdsScript from '@/modules/article/components/json-lds-script'
 import { NextUpPosts } from '@/modules/article/components/next-up-posts'
 import { FbPagePlugin } from '@/modules/aside/components/fb-page-plugin'
 import { GoogleNewsFollow } from '@/modules/aside/components/google-news-follow'
 import { LatestArticles } from '@/modules/aside/components/latest-articles'
 import { PopularArticles } from '@/modules/aside/components/popular-articles'
+import { ExternalLayout } from '@/modules/external/components/external-layout'
 import { fetchExternalPost } from '@/modules/external/external-data'
 import type { ExternalPost } from '@/modules/external/external-types'
+import { generateJsonLdsData } from '@/modules/external/json-lds-data'
 import { useLoadMoreExternalRelatedStories } from '@/modules/external/use-load-more-external-related-stories'
 import { getPageKeyByPartnerShowOnIndex } from '@/utils/ad'
 import type { ShellHeaderData } from '@/utils/api'
@@ -42,7 +42,7 @@ const MisoPageView = dynamic(() => import('@/components/miso-pageview'), {
 type ExternalPageProps = {
   external: ExternalPost
   headerData: ShellHeaderData
-  jsonLdData: object[]
+  jsonLdData: ReturnType<typeof generateJsonLdsData>
   dataLayer: StoryDataLayer
 }
 

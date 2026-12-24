@@ -1,36 +1,19 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 
+import DevGptAd from '@/components/story/dev-gpt-ad'
+import { SITE_URL } from '@/config/index.mjs'
 import {
   getActiveOrderCategory,
   getActiveOrderSection,
   hasUtmOrFbParamsInAsPath,
 } from '@/modules/story/story-metadata'
-// import Script from 'next/script'
+import { STORY_LIST_BOOTSTRAP_SCRIPT } from '@/utils/gtm/story-list'
 import { toTaipeiISOString } from '@/utils/time'
 
-import { SITE_URL } from '../../../config/index.mjs'
-import { STORY_LIST_BOOTSTRAP_SCRIPT } from '../../../utils/gtm/story-list'
-import DevGptAd from '../dev-gpt-ad'
+import type { ClientStoryPost } from '../story-page-props'
 
-/**
- * @typedef {Object} Section
- * @property {string} slug
- * @property {string} name
- */
-
-/**
- * @typedef {import('../../../modules/story/story-page-props').ClientStoryPost} PostData
- */
-
-/**
- * @typedef {import('../../../apollo/fragments/category').Category} Category
- */
-
-/**
- * @param {PostData} postData
- */
-const generateMetaData = (postData) => {
+const generateMetaData = (postData: ClientStoryPost) => {
   const {
     slug = '',
     tags = [],
@@ -46,15 +29,17 @@ const generateMetaData = (postData) => {
   } = postData
 
   const robots = 'index, max-image-preview:large'
-  const nonAmpUrl = `https://${SITE_URL}/story/${slug}`
-  const tagsNameStr = tags.map((tag) => tag.name).join(', ')
+  const canonicalUrl = `https://${SITE_URL}/story/${slug}`
+  const tagsNameStr = (tags ?? [])
+    .flatMap((tag) => (tag?.name ? [tag.name] : []))
+    .join(', ')
   const sectionsWithOrdered = getActiveOrderSection(
     sections,
     sectionsInInputOrder
   )
   const categoriesWithOrdered = getActiveOrderCategory(
-    categories,
-    categoriesInInputOrder
+    categories?.filter((category) => category != null),
+    categoriesInInputOrder?.filter((category) => category != null)
   )
   const section = sectionsWithOrdered?.[0]
   const category = categoriesWithOrdered?.[0]
@@ -63,13 +48,12 @@ const generateMetaData = (postData) => {
     writersInInputOrder && writersInInputOrder.length
       ? writersInInputOrder
       : writers
-  const hasWriter = writersWithOrdered && writersWithOrdered.length
-
-  const authorName = hasWriter ? writersWithOrdered?.[0].name : '鏡週刊'
+  const authorName =
+    writersWithOrdered?.find((writer) => writer != null)?.name ?? '鏡週刊'
   return {
     slug,
     robots,
-    nonAmpUrl,
+    canonicalUrl,
     tagsNameStr,
     section,
     category,
@@ -80,20 +64,14 @@ const generateMetaData = (postData) => {
   }
 }
 
-/**
- *
- * @param {Object} props
- * @param {PostData} props.postData
- * @returns
- */
-export default function StoryHead({ postData }) {
+export default function StoryHead({ postData }: { postData: ClientStoryPost }) {
   const router = useRouter()
   const meta = generateMetaData(postData)
   const hasUtmOrFb = hasUtmOrFbParamsInAsPath(router.asPath)
   const robots = hasUtmOrFb ? 'noindex' : meta.robots
   const {
     slug,
-    nonAmpUrl,
+    canonicalUrl,
     tagsNameStr,
     section,
     category,
@@ -112,10 +90,14 @@ export default function StoryHead({ postData }) {
         />
         <meta name="robots" content={robots} key="robots" />
         {!hasUtmOrFb && (
-          <link rel="canonical" href={nonAmpUrl} key="canonical" />
+          <link rel="canonical" href={canonicalUrl} key="canonical" />
         )}
-        <meta property="dable:item_id" content={slug} key="dable:item_id" />
-        <meta property="og:slug" content={slug} key="og:slug" />
+        <meta
+          property="dable:item_id"
+          content={slug ?? undefined}
+          key="dable:item_id"
+        />
+        <meta property="og:slug" content={slug ?? undefined} key="og:slug" />
         {section?.name && (
           <>
             <meta
