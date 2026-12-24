@@ -360,10 +360,11 @@ pnpm build
 
 Mirror 不是 PWA（漸進式網頁應用程式）。目前 Service Worker 只負責替 same-origin（同來源）的 HTML 與 `/_next/data` SSR（伺服器端渲染）request 注入 Firebase ID token 的 `Authorization: Bearer` header，以保留會員個人化內容：
 
-- Source：`service-worker/index.js`
+- 原始碼位於 `service-worker/index.ts`。`pnpm typecheck` 另外透過 `service-worker/tsconfig.json` 檢查工作執行緒，避免混用網頁和工作執行緒的全域型別。
 - Build output：`public/sw.js`
-- Build command：`pnpm build:sw`；`pnpm build` 會先自動執行
-- Registration：由 `pages/_app.js` 在 production mode（正式模式）手動註冊
+- `pnpm build:sw` 透過 `scripts/build-sw.ts` 內嵌 `NEXT_PUBLIC_ENV` 並打包。`pnpm build` 會先自動執行。
+- `pages/_app.js` 只在正式建置模式註冊 `/sw.js`，預覽環境沿用 `router.basePath` 前綴。
+- 登入時呼叫 `getIdToken()`，有效權杖可重用，需要更新時由 Firebase 處理。未登入或讀取權杖失敗時送出原始請求。
 
 請勿把它改造成 offline cache（離線快取）、precache（預先快取）或 installable PWA（可安裝式 PWA），也不要重新引入 `next-pwa`／Workbox。若要改寫或移除，必須先另外規劃 Pages Router 個人化 SSR authentication flow（身分驗證流程）的替代方案，並驗證登入與 `/_next/data` 的 Authorization header。
 

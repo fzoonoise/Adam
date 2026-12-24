@@ -184,11 +184,10 @@ export default [
     },
   },
   {
-    files: ['packages/mirror-media-next/service-worker/**/*.js'],
+    files: ['packages/mirror-media-next/service-worker/**/*.ts'],
     languageOptions: {
       globals: {
         ...globals.serviceworker,
-        firebase: 'readonly',
       },
     },
   },
