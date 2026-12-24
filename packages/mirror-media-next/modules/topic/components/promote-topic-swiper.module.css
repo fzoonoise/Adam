@@ -1,0 +1,35 @@
+.carousel :global(.swiper) {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 10px;
+  background-color: var(--color-mm-base-500);
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.25);
+}
+
+.carousel :global(.swiper-pagination) {
+  position: absolute;
+  z-index: 2;
+  bottom: 10px !important;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 0;
+}
+
+.carousel :global(.swiper-pagination-bullet) {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  opacity: 1;
+}
+
+.carousel :global(.swiper-pagination-bullet-active) {
+  background-color: #d9d9d9;
+  cursor: default;
+}

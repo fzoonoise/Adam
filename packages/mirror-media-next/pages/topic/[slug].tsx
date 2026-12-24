@@ -1,12 +1,12 @@
 import type { GetServerSideProps } from 'next'
 import Head from 'next/head'
 
-import WineWarning from '@/components/shared/wine-warning'
 import { PageShell } from '@/components/shell/page-shell'
 import { ENV } from '@/config/index.mjs'
 import { TopicPageBody } from '@/modules/topic/components/topic-page-body'
 import { isWineTopic, loadTopicPage } from '@/modules/topic/topic-data'
 import type { TopicPageViewModel } from '@/modules/topic/topic-types'
+import WineWarning from '@/modules/wine-warning/wine-warning'
 import type { ShellHeaderData } from '@/utils/api'
 import { fetchShellHeaderData } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'

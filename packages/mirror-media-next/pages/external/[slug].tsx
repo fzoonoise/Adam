@@ -35,7 +35,7 @@ import { STORY_LIST_BOOTSTRAP_SCRIPT } from '@/utils/gtm/story-list'
 import { getLogTraceObject } from '@/utils/log/trace'
 import { toTaipeiISOString } from '@/utils/time'
 
-const MisoPageView = dynamic(() => import('@/components/miso-pageview'), {
+const MisoPageView = dynamic(() => import('@/modules/miso/miso-pageview'), {
   ssr: false,
 })
 

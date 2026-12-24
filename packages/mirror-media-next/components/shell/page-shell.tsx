@@ -1,8 +1,8 @@
 import type { ComponentProps, ReactNode } from 'react'
 
-import GDPRNotification from '@/components/gdpr'
-import CustomHead from '@/components/shared/custom-head'
-import ErrorBoundary from '@/components/shared/error-boundary'
+import CustomHead from '@/components/shell/custom-head'
+import ErrorBoundary from '@/components/shell/error-boundary'
+import GDPRNotification from '@/components/shell/gdpr'
 
 import { BackToTop } from './back-to-top'
 import { SiteFooter } from './footer/site-footer'

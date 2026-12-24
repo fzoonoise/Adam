@@ -11,13 +11,14 @@ import { StyleSheetManager, ThemeProvider } from 'styled-components'
 
 import client from '../apollo/apollo-client'
 import { CarouselTickerProvider } from '../components/common/carousel-ticker'
-import ErrorBoundary from '../components/shared/error-boundary'
-import ErrorPage from '../components/shared/error-page'
-import UserBehaviorLogger from '../components/shared/user-behavior-logger'
-import WholeSiteScript from '../components/whole-site-script'
+import ErrorBoundary from '../components/shell/error-boundary'
+import ErrorPage from '../components/shell/error-page'
 import { GTM_AUTH, GTM_ID, GTM_PREVIEW } from '../config/index.mjs'
 import { ReferrerProvider } from '../context/referrer'
+import AdScripts from '../modules/ads/ad-scripts'
 import { MembershipProvider } from '../modules/membership/membership-context'
+import ComScoreScript from '../modules/tracking/comscore-script'
+import UserBehaviorLogger from '../modules/tracking/user-behavior-logger'
 import store from '../store'
 import { GlobalStyles } from '../styles/global-styles'
 import { theme } from '../styles/theme'
@@ -28,9 +29,12 @@ import {
 import { pushDataLayer } from '../utils/gtm/push-data-layer'
 import { rememberStoryListFromEvent } from '../utils/gtm/story-list'
 
-const PromoteTopic = dynamic(() => import('../components/promote-topic'), {
-  ssr: false,
-})
+const PromoteTopic = dynamic(
+  () => import('../modules/topic/components/promote-topic'),
+  {
+    ssr: false,
+  }
+)
 
 // styled-components v6 forwards every prop to the DOM (v5 filtered automatically),
 // leaking style-only props and triggering React "unknown prop" warnings. Restore v5
@@ -119,14 +123,9 @@ function MyApp({ Component, pageProps }) {
               <StyleSheetManager {...styleSheetManagerProps}>
                 <ThemeProvider theme={theme}>
                   <CarouselTickerProvider>
-                    {/* some script may need member type to decide render or not,
-             make sure the WholeSiteScript component is placed inside contextProvider or other provider  */}
-                    <WholeSiteScript />
-                    {/* Since user behavior log need member info, make sure the
-              UserBehaviorLogger component is placed inside contextProvider or
-              other provider */}
-                    {/* Story page has its own UserBehaviorLogger.
-              In order to avoiding send log repeatedly, make sure not add UserBehaviorLogger components here when at story page. */}
+                    <AdScripts />
+                    <ComScoreScript />
+                    {/* Story renders its own logger with writer information. */}
                     {!isStoryPage && <UserBehaviorLogger />}
                     {/* Catches errors thrown while rendering the page on the client,
                       which would otherwise surface as a blank "Application error"

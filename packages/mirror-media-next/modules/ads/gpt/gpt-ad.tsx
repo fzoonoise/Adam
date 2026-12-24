@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import styled from 'styled-components'
 
 import { mediaSize } from '@/modules/ads/media'
 
@@ -8,35 +7,6 @@ import {
   getAdSlotParamByAdUnit,
   getAdWidth,
 } from './slot-params'
-
-const Wrapper = styled.div`
-  /**
- * 廣告有時會替換掉原本 <Ad> 元件裡頭的根元素 <div>
- * 因此不限定所指定的元素類型（*）
- * 以確保能選擇到 Wrapper 的直接子元素
- */
-  & > * {
-    display: block;
-    margin-left: auto;
-    margin-right: auto;
-    iframe {
-      display: block;
-    }
-  }
-`
-
-const Ad = styled.div<{ width: string }>`
-  max-width: 100%;
-  text-align: center;
-
-  /* don't use 'align-items: center;' to prevent gpt layout issue */
-  iframe {
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  width: ${({ width }) => width || 'unset'};
-`
 
 type GPTAdProps = {
   pageKey?: string
@@ -166,9 +136,16 @@ const GPTAdRoot = ({
   }, [adDivId, adSize, adUnitPath, adWidth, onSlotRenderEnded, onSlotRequested])
 
   return (
-    <Wrapper className={`${className} gpt-ad`}>
-      <Ad width={adWidth} id={adDivId} />
-    </Wrapper>
+    // GPT may replace the direct child. Keep centering on the wrapper as well.
+    <div
+      className={`${className} gpt-ad [&_iframe]:block [&>*]:mx-auto [&>*]:block`}
+    >
+      <div
+        className="max-w-full text-center [&_iframe]:mx-auto"
+        style={{ width: adWidth || 'unset' }}
+        id={adDivId}
+      />
+    </div>
   )
 }
 

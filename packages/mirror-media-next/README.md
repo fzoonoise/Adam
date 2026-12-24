@@ -125,12 +125,15 @@ packages/mirror-media-next/
 │   │   ├── authentication-utils.ts
 │   │   ├── authentication-redirect.ts  # Same-origin post-login destination
 │   │   ├── password-policy.ts          # Login and new-password validation and hints
+│   │   ├── use-clipboard.tsx           # In-app browser sign-in hint and copy confirmation
 │   │   ├── use-authentication-redirect.ts
 │   │   └── components/                 # Login, password and email-action UI
 │   ├── commerce/
 │   │   └── checkout-steps.tsx          # Checkout steps shared by subscription and paper magazine
 │   ├── ads/                            # Ad policy, units, vendor scripts and slot lifecycle
 │   │   ├── use-display-ad.ts
+│   │   ├── ad-scripts.tsx              # Membership-gated GPT and AviviD scripts
+│   │   ├── dable-ad.tsx                # Dable widget shared by story and external pages
 │   │   ├── ad-units.ts
 │   │   └── gpt/                        # Google Publisher Tag slots and sizing
 │   ├── article/                        # Shared story and external article presentation
@@ -174,12 +177,16 @@ packages/mirror-media-next/
 │   │   └── components/
 │   ├── story/                          # Story layout, blocks, metadata and structured data
 │   │   └── components/
-│   └── <other capabilities>/           # aside, author, category, externals, list-article, search, section, tag, topic
+│   ├── miso/                           # Search and detail-page SDK loading, product views
+│   ├── topic/                          # Topic lists and promoted topic data and carousel
+│   ├── tracking/                       # Comscore and user behavior events
+│   ├── wine-warning/                   # Wine category matching and warning banner
+│   └── <other capabilities>/           # aside, author, category, externals, list-article, search, section, tag
 ├── components/
 │   ├── ui/                             # Domain-neutral design-system primitives
 │   ├── common/                         # Proven domain-neutral composed UI/controllers
 │   │   ├── carousel-ticker.tsx         # Shared carousel cadence and pause coordination
-│   │   ├── dable-ad.tsx                # Dable widget shared by story and external pages
+│   │   ├── infinite-scroll.tsx         # Typed list pagination and intersection observer
 │   │   └── form-wrapper.tsx            # Card shared by login, account, password and email-action flows
 │   └── shell/                          # Application Layout/Header/Footer ownership
 ├── apollo/                             # GraphQL clients, sources, and generated output
@@ -194,7 +201,6 @@ packages/mirror-media-next/
 ├── service-worker/                     # Auth-only service worker source
 ├── store/                              # Redux store infrastructure
 ├── styles/                             # Tailwind source/theme and legacy styling
-├── type/                               # Legacy JSDoc/global types; no new entries
 ├── types/                              # Ambient external module declarations only
 ├── utils/
 │   ├── api/                            # Transitional shared/domain transports
@@ -241,6 +247,10 @@ P7 已建立七個有實際 consumers（使用端）的 capability modules（能
 - `modules/paper-magazine/` 持有紙本雜誌方案、訂購表單、NewebPay payload validation（藍新金流酬載驗證）、GraphQL codegen-derived order types（由程式碼生成衍生的訂單型別）與結果 UI。`modules/paper-magazine/newebpay.ts` 僅供伺服器端驗證付款回傳與綁定訂單。`pages/api/papermag.ts` 保留 HTTP policy（政策）及加密付款協調，`pages/papermag/return.tsx` 保留 raw POST parsing（原始請求解析）與 redirect policy（轉導政策）。
 - `modules/commerce/checkout-steps.tsx` 是 subscription 與 paper-magazine 共同使用的商務流程元件；它只呈現訂購階段，不持有任一路由、付款或會員政策。
 
+全站腳本由 `pages/_app.js` 在會員狀態提供者內組裝。`modules/ads/ad-scripts.tsx` 依會員狀態載入 GPT 與 AviviD。`modules/tracking/` 的流量上報獨立運作，文章頁自行掛載含作者資訊的 `UserBehaviorLogger`，全站入口在該頁略過同一元件。搜尋和兩種詳情頁共用 `modules/miso/miso-script.tsx`，詳情頁另由 `miso-pageview.tsx` 上報。
+
+`components/common/infinite-scroll.tsx` 管理分頁與捲動觀察。列表模組提供取資料函式及呈現方式，資料來源切換時用 `key` 重新掛載以重設頁碼。專題推廣的資料與輪播歸 `modules/topic/`。酒類分類判斷與警語歸 `modules/wine-warning/`，各頁決定掛載位置。
+
 `components/shell/` 中僅 `header/site-header.tsx` 可從 `modules/ads/use-display-ad.ts` 讀取 `useDisplayAd`，並以 `ssr: false` 動態載入 `modules/ads/gpt/gpt-ad.tsx` 的 `GPTAd`。頁首只呈現 `global` 的 `RWD_LOGO` 版位，依填充回呼更新畫面，並在非正式環境顯示預覽。會員免廣告政策、版位設定與供應商腳本的初始化及清理由 `modules/ads/` 管理。
 
 `components/shell/header/member-menu.tsx` 可讀取 membership context，並使用 `authentication-state.ts` 將登入表單切回起始狀態；這是 shell 呈現登入／登出操作所需的公開狀態操作，不把 session 或表單生命週期移進 shell。
@@ -258,7 +268,7 @@ P7 已建立七個有實際 consumers（使用端）的 capability modules（能
 | `components/shell/**`                                    | Layout、Header、Footer 等 application shell（應用外殼）                                 |
 | `components/shared/**`、`components/<legacy-feature>/**` | Legacy compatibility（舊版相容）路徑；不新增 ownership，consumer 歸零後刪除             |
 | `utils/**`、`hooks/**`                                   | 真正跨能力且符合執行環境的共用工具／hooks；單一能力內容回到最近 module                  |
-| `type/**`、`types/**`                                    | `type/` 不再新增；`types/` 只放 ambient declarations（環境宣告）                        |
+| `types/**`                                               | 只放外部套件的環境型別宣告                                                              |
 
 `components/ui/` 以 shadcn UI 為主。由 shadcn 衍生／客製，以及專案依相同慣例撰寫的低階 primitives 都可放在這裡；元件不得包含 route 或 business behavior（業務行為）。
 
@@ -321,7 +331,7 @@ Route 與 capability 是不同分類軸：route 是 framework／runtime entry（
 ### Shared roots and styling（共用根目錄與樣式）
 
 - Root `hooks/`／`utils/` 只保留跨能力、符合執行環境的內容；capability-specific code（能力專屬程式）放回最近 module。
-- `type/` 不再新增；feature-owned types 放最近 module，`types/` 只保留外部套件的 ambient declarations。
+- 業務型別放在所屬的 `modules/<capability>/`，`types/` 只保留外部套件的環境型別宣告。
 - Tailwind current breakpoints（現行斷點）為 `sm: 640px`、`md: 768px`、`lg: 1024px`、`xl: 1280px`、`2xl: 1536px`；舊版視覺一致性使用 `legacy-*`。
 - Tailwind `@source` 只在真實 module component 開始產生 classes 時加入。
 

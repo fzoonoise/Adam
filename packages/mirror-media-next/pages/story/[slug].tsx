@@ -5,8 +5,6 @@ import dynamic from 'next/dynamic'
 import NextImage from 'next/image'
 import MirrorMedia from '@mirrormedia/lilith-draft-renderer/lib/website/mirrormedia'
 
-import UserBehaviorLogger from '@/components/shared/user-behavior-logger'
-import WineWarning from '@/components/shared/wine-warning'
 import { PageShell } from '@/components/shell/page-shell'
 import { ENV } from '@/config/index.mjs'
 import { getSectionGPTPageKey } from '@/modules/ads/ad'
@@ -42,6 +40,9 @@ import {
 } from '@/modules/story/story-page-props'
 import type { RelatedStory } from '@/modules/story/story-types'
 import { useLoadMoreRelatedStories } from '@/modules/story/use-load-more-related-stories'
+import UserBehaviorLogger from '@/modules/tracking/user-behavior-logger'
+import { getCategoryOfWineSlug } from '@/modules/wine-warning/wine-category'
+import WineWarning from '@/modules/wine-warning/wine-warning'
 import Skeleton from '@/public/images-next/skeleton.png'
 import type { ShellHeaderData } from '@/utils/api'
 import { fetchShellHeaderData } from '@/utils/api'
@@ -50,7 +51,6 @@ import { buildStoryDataLayer } from '@/utils/gtm/build-data-layer'
 import type { StoryDataLayer } from '@/utils/gtm/data-layer'
 import { logGqlError } from '@/utils/log/shared'
 import { getLogTraceObject } from '@/utils/log/trace'
-import { getCategoryOfWineSlug } from '@/utils/wine-category'
 
 const { hasContentInRawContentBlock } = MirrorMedia
 
@@ -75,7 +75,7 @@ const PostLayout = dynamic(
     ),
   }
 )
-const MisoPageView = dynamic(() => import('@/components/miso-pageview'), {
+const MisoPageView = dynamic(() => import('@/modules/miso/miso-pageview'), {
   ssr: false,
 })
 

@@ -2,12 +2,8 @@ import { useEffect } from 'react'
 import { useRouter } from 'next/router'
 import Script from 'next/script'
 
-import { useReferrer } from '../context/referrer'
+import { useReferrer } from '@/context/referrer'
 
-/**
- * Component for implement comScore script.
- *
- */
 export default function ComScoreScript() {
   const router = useRouter()
   const getReferrer = useReferrer()
@@ -33,18 +29,24 @@ export default function ComScoreScript() {
           enableDocumentReferrerCollection: false,
         },
       }
-      if (window.COMSCORE) {
-        window.COMSCORE.beacon(pageview)
+      const client = window as Window & {
+        COMSCORE?: { beacon: (data: typeof pageview) => void }
+        _comscore?: (typeof pageview)[]
+      }
+      if (client.COMSCORE) {
+        client.COMSCORE.beacon(pageview)
       } else {
         // beacon.js (lazyOnload) replays this queue once when it loads.
-        ;(window._comscore = window._comscore || []).push(pageview)
+        ;(client._comscore = client._comscore || []).push(pageview)
       }
     }
 
     sendPageview()
 
-    /** @param {string} _url @param {{ shallow: boolean }} options */
-    const handleRouteChangeComplete = (_url, { shallow }) => {
+    const handleRouteChangeComplete = (
+      _url: string,
+      { shallow }: { shallow: boolean }
+    ) => {
       if (shallow) return
       sendPageview()
     }

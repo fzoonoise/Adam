@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 
-import type { PromoteTopicData } from './fetch-promote-topics'
-import { fetchPromoteTopics } from './fetch-promote-topics'
+import type { PromoteTopicData } from '../fetch-promote-topics'
+import { fetchPromoteTopics } from '../fetch-promote-topics'
+
 import PromoteTopicSwiper from './promote-topic-swiper'
 
 export default function PromoteTopic() {

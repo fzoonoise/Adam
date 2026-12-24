@@ -1,21 +1,11 @@
-/**
- * 用於在載入頁面時向 Miso 回報 pageview 的 component。
- * 此元件僅用於 client-side（務必使用 dynamic import），並依據登入狀態與 `firebaseId` 回傳互動資料。
- *
- * @component
- * @param {Object} props - Component props
- * @param {string[] | 'href'} props.productIds
- *
- * @returns {null} 此元件不會渲染任何可見內容，僅用於觸發 Miso 上報邏輯
- */
 import { useEffect, useState } from 'react'
 
-import { MISO_API_KEY } from '../config/index.mjs'
-import { useMembership } from '../modules/membership/membership-context'
+import { MISO_API_KEY } from '@/config/index.mjs'
+import { useMembership } from '@/modules/membership/membership-context'
 
 import MisoScript from './miso-script'
 
-export default function MisoPageView({ productIds }) {
+export default function MisoPageView({ productIds }: { productIds: string }) {
   const { isLogInProcessFinished, firebaseId } = useMembership()
   const [isMisoReady, setIsMisoReady] = useState(false)
 
@@ -25,10 +15,23 @@ export default function MisoPageView({ productIds }) {
     }
 
     // Wait for page to be fully rendered before executing miso code
+    const misoWindow = window as Window & {
+      MisoClient?: new (apiKey: string) => {
+        context: { user_id?: string }
+        api: {
+          interactions: {
+            upload: (data: {
+              type: 'product_detail_page_view'
+              product_ids: string[]
+            }) => void
+          }
+        }
+      }
+      misocmd?: (() => void)[]
+    }
     const executeMiso = () => {
       const uploadPageView = () => {
-        // @ts-ignore: Property 'MisoClient' does not exist on type 'Window & typeof globalThis'.
-        const MisoClient = window.MisoClient
+        const MisoClient = misoWindow.MisoClient
         if (!MisoClient) {
           return
         }
@@ -45,14 +48,12 @@ export default function MisoPageView({ productIds }) {
         }
       }
 
-      // @ts-ignore: Property 'MisoClient' does not exist on type 'Window & typeof globalThis'.
-      if (window.MisoClient) {
+      if (misoWindow.MisoClient) {
         uploadPageView()
         return
       }
 
-      // @ts-ignore: Property 'misocmd' does not exist on type 'Window & typeof globalThis'.
-      const misocmd = window.misocmd || (window.misocmd = [])
+      const misocmd = misoWindow.misocmd || (misoWindow.misocmd = [])
       misocmd.push(uploadPageView)
     }
 

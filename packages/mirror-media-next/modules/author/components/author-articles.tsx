@@ -1,6 +1,6 @@
 import Image from 'next/legacy/image'
 
-import InfiniteScrollList from '@/components/infinite-scroll-list'
+import InfiniteScrollList from '@/components/common/infinite-scroll'
 import { fetchPostsByAuthorId } from '@/modules/author/author-queries'
 import { ArticleList } from '@/modules/list-article/components/article-list'
 import { toArticleListItemData } from '@/modules/list-article/list-article-data'
@@ -63,13 +63,7 @@ export default function AuthorArticles({
       loader={loader}
     >
       {(renderList) => (
-        <ArticleList
-          storyList={storyList}
-          // `InfiniteScrollList` declares its render list as `Object[]`, a
-          // JSDoc type in untyped JavaScript. Correcting it is a separate
-          // change.
-          renderList={renderList as ArticleListItemData[]}
-        />
+        <ArticleList storyList={storyList} renderList={renderList} />
       )}
     </InfiniteScrollList>
   )

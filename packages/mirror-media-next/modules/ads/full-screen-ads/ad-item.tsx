@@ -1,115 +1,20 @@
 import { useState } from 'react'
-import styled, { css } from 'styled-components'
 
 import { Z_INDEX } from '@/constants'
 
 export type FullScreenAdStyle = 'default' | 'bottom' | 'modified' | 'unset'
-const defaultWrapperStyle = css`
-  z-index: ${Z_INDEX.top};
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-  background-color: rgba(0, 0, 0, 0.7);
-
-  .ad-item {
-    position: relative;
-    width: 320px;
-    height: 480px;
-  }
-`
-const bottomWrapperStyle = css`
-  background-color: transparent;
-  position: fixed;
-  top: initial;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: ${Z_INDEX.top};
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-  .ad-item {
-    position: relative;
-    height: 180px;
-  }
-`
-const modifiedWrapperStyle = css`
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  z-index: ${Z_INDEX.top};
-`
-
-const CloseButton = styled.button`
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 32px;
-  height: 32px;
-  padding: 5px;
-  border: 2px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 2px 2px 5px #d3d3d3;
-  background-color: #d3d3d3;
-  &::before,
-  &::after {
-    position: absolute;
-    content: '';
-    top: calc((20px + 5px) / 2);
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: white;
-    border-radius: 2px;
-  }
-  &:before {
-    transform: rotate(45deg);
-  }
-
-  &:after {
-    transform: rotate(-45deg);
-  }
-  &:focus {
-    outline: none;
-  }
-`
-
-const Wrapper = styled.div<{ fullScreenAdStyle: FullScreenAdStyle }>`
-  z-index: ${Z_INDEX.top};
-  position: fixed;
-  top: 0;
-  display: flex;
-  ${({ theme }) => theme.breakpoint.xl} {
-    display: none;
-  }
-  ${({ fullScreenAdStyle }) => {
-    switch (fullScreenAdStyle) {
-      case 'default':
-        return defaultWrapperStyle
-      case 'bottom':
-        return bottomWrapperStyle
-      case 'modified':
-        return modifiedWrapperStyle
-      case 'unset':
-        return css`
-          visibility: hidden;
-          pointer-events: none;
-        `
-      default:
-        return css`
-          visibility: hidden;
-          pointer-events: none;
-        `
-    }
-  }}
-`
-
+const wrappers = {
+  default: 'inset-0 items-center justify-center overflow-hidden bg-black/70',
+  bottom: 'inset-x-0 bottom-0 items-center justify-center overflow-hidden',
+  modified: 'top-0 right-0 bottom-0',
+  unset: 'top-0 invisible pointer-events-none',
+} satisfies Record<FullScreenAdStyle, string>
+const items = {
+  default: 'relative h-[480px] w-[320px]',
+  bottom: 'relative h-[180px]',
+  modified: '',
+  unset: '',
+} satisfies Record<FullScreenAdStyle, string>
 export default function FullScreenAdItem({
   fullScreenAdStyle = 'unset',
   isAdFirstClosedBtnVisible = false,
@@ -129,17 +34,22 @@ export default function FullScreenAdItem({
   return (
     <>
       {isEnabled && (
-        <Wrapper fullScreenAdStyle={fullScreenAdStyle}>
-          <div className="ad-item">
+        <div
+          className={`fixed flex legacy-xl:hidden ${wrappers[fullScreenAdStyle]}`}
+          style={{ zIndex: Z_INDEX.top }}
+        >
+          <div className={`ad-item ${items[fullScreenAdStyle]}`}>
             {children}
             {shouldShowCloseButton && (
-              <CloseButton
+              <button
+                type="button"
+                className="absolute top-[5px] right-[5px] size-8 border-2 border-solid border-white/90 bg-[#d3d3d3] p-[5px] shadow-[2px_2px_5px_#d3d3d3] before:absolute before:inset-x-0 before:top-[12.5px] before:h-0.5 before:rotate-45 before:rounded-[2px] before:bg-white after:absolute after:inset-x-0 after:top-[12.5px] after:h-0.5 after:-rotate-45 after:rounded-[2px] after:bg-white"
                 aria-label="close-advertisement"
                 onClick={closeFullAd}
               />
             )}
           </div>
-        </Wrapper>
+        </div>
       )}
     </>
   )

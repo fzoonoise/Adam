@@ -11,61 +11,27 @@ import {
   TWITTER_SITE_HANDLE,
 } from '../../constants'
 
-/**
- * @typedef {Object} OGProperties
- * @property {string} [locale]
- * @property {string} url
- * @property {string} title
- * @property {string} [ogTitle]
- * @property {string} type
- * @property {string} description
- * @property {string} [ogDescription]
- * @property {string} site_name
- * @property {Object} [image]
- * @property {string} image.type
- * @property {string} image.url
- * @property {string} image.width
- * @property {string} image.height
- * @property {Object} [ogImage]
- * @property {string} ogImage.type
- * @property {string} ogImage.url
- * @property {string} ogImage.width
- * @property {string} ogImage.height
- * @property {string} card
- * @property {string} fbAppId
- * @property {string} fbPageId
- */
-
-/**
- * Create a clean absolute URL based on router.asPath.
- * @param {string} routerAsPath
- * @return {string}
- */
-const createCleanUrl = (routerAsPath) => {
+const createCleanUrl = (routerAsPath: string) => {
   const url = new URL(routerAsPath, 'https://' + SITE_URL)
   url.search = '' //remove query params in url
 
   return url.toString()
 }
 
-/**
- * @typedef {Object} HeadProps
- * @property {string} [title] - head title used to setup title other title related meta
- * @property {string} [ogTitle] - head og:title used to setup og:title meta
- * @property {string} [description] - head description used to setup description related meta
- * @property {string} [ogDescription] - head og:description used to setup og:description meta
- * @property {string} [imageUrl] - image url used to setup image related meta
- * @property {string} [ogImageUrl] - head og:image used to setup og:image meta
- * @property {boolean} [skipCanonical] - flag to indicates whether the canonical should be added here
- * @property {'story' | 'external'} [pageType] - pageType for search result navigation in App
- * @property {string} [pageSlug] - set pageSlug with pageType. This is also for search result navigation in App
- * @property {string | null} [robotsMetaContent] - content for the robots meta tag. Pass null when another Head instance owns the tag.
- */
+export type HeadProps = {
+  title?: string
+  ogTitle?: string
+  description?: string
+  ogDescription?: string
+  imageUrl?: string
+  ogImageUrl?: string
+  skipCanonical?: boolean
+  pageType?: 'story' | 'external'
+  pageSlug?: string
+  // Pass null when another Head instance owns the robots tag.
+  robotsMetaContent?: string | null
+}
 
-/**
- * @param {HeadProps} props
- * @returns
- */
 export default function CustomHead({
   skipCanonical = false,
   title,
@@ -77,13 +43,13 @@ export default function CustomHead({
   pageType,
   pageSlug,
   robotsMetaContent = DEFAULT_ROBOTS_META_CONTENT,
-}) {
+}: HeadProps) {
   const router = useRouter()
   const cleanUrl = createCleanUrl(router.asPath)
   const canonicalLink = skipCanonical ? null : (
     <link rel="canonical" href={cleanUrl} key="canonical" />
   )
-  /** @type {OGProperties} */
+
   const siteInformation = {
     title: title ? `${title} - ${SITE_TITLE}` : SITE_TITLE,
     ogTitle: ogTitle,
@@ -120,8 +86,7 @@ export default function CustomHead({
           as="image"
           href={imageUrl}
           key="image-preload"
-          // eslint-disable-next-line react/no-unknown-property
-          fetchpriority="high"
+          fetchPriority="high"
         />
       )}
       <title key="title">{siteInformation.title}</title>
@@ -134,7 +99,6 @@ export default function CustomHead({
         <meta name="robots" content={robotsMetaContent} key="robots" />
       )}
       <meta name="article-description" content={siteInformation.description} />
-      {/* <OpenGraph properties={siteInformation} /> */}
       <meta name="application-name" content={siteInformation.title} />
       {canonicalLink}
 

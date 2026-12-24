@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/router'
 
-import MisoScript from '@/components/miso-script'
 import { MISO_API_KEY } from '@/config/index.mjs'
+import MisoScript from '@/modules/miso/miso-script'
 
 import type { MisoAnswerEvent, MisoWindow, MisoWorkflow } from '../search-types'
 import {

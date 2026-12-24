@@ -1,28 +1,6 @@
 import { useRef, useState } from 'react'
-import styled from 'styled-components'
 
-import { Z_INDEX } from '../constants'
-
-const Popup = styled.div<{ shouldShowMessage: boolean }>`
-  position: fixed;
-  top: 40px;
-  left: calc((100vw - 100px) / 2);
-  color: #fff;
-  background: rgba(0, 0, 0, 0.87);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 200%;
-  text-align: center;
-  width: 100px;
-  margin: 0 auto;
-  padding: 4px 12px;
-  border-radius: 40px;
-  z-index: ${Z_INDEX.coverHeader};
-  transition: all 0.3s ease-in;
-  visibility: ${({ shouldShowMessage }) =>
-    shouldShowMessage ? 'visible' : 'hidden'};
-  opacity: ${({ shouldShowMessage }) => (shouldShowMessage ? 1 : 0)};
-`
+import { Z_INDEX } from '@/constants'
 
 export default function useClipboard() {
   const allowToWrite = useRef(true)
@@ -51,7 +29,14 @@ export default function useClipboard() {
   }
 
   const getPopup = (text = '已複製連結') => {
-    return <Popup shouldShowMessage={shouldShowMessage}>{text}</Popup>
+    return (
+      <div
+        className={`fixed top-10 left-[calc((100vw-100px)/2)] mx-auto w-[100px] rounded-[40px] bg-black/87 px-3 py-1 text-center text-[14px] leading-[2] font-medium text-white transition-all duration-300 ease-in ${shouldShowMessage ? 'visible opacity-100' : 'invisible opacity-0'}`}
+        style={{ zIndex: Z_INDEX.coverHeader }}
+      >
+        {text}
+      </div>
+    )
   }
 
   return {

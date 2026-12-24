@@ -1,16 +1,17 @@
-import type { ReactNode } from 'react'
-import styled, { css, type DefaultTheme } from 'styled-components'
+import type { CSSProperties, ReactNode } from 'react'
 
 // Note: 'mobile+tablet' and 'desktop' were kept for compatibility with
 // commonly used setups and the original pre-refactor configuration.
 // 'mobile' and 'tablet' currently unused, reserved for potential future use
 
 type DisplayAt = 'all' | 'mobile' | 'tablet' | 'mobile+tablet' | 'desktop'
-type PlaceholderStyleProps = {
-  $rwd: typeof DEFAULT_SIZES
-  $displayAt: DisplayAt
-  $visible: boolean
-}
+const visibility = {
+  all: 'block',
+  mobile: 'block legacy-md:hidden',
+  tablet: 'hidden legacy-md:block legacy-xl:hidden',
+  'mobile+tablet': 'block legacy-xl:hidden',
+  desktop: 'hidden legacy-xl:block',
+} satisfies Record<DisplayAt, string>
 type VisibilityProps = {
   children: ReactNode
   shouldShowAd?: boolean
@@ -34,95 +35,6 @@ const DEFAULT_SIZES = {
   },
 }
 
-/**
- * Build display CSS by displayAt.
- */
-const displayByBreakpoint = (
-  styleProps: PlaceholderStyleProps & { theme: DefaultTheme }
-) => {
-  const { $displayAt, $visible, theme } = styleProps
-  if (!$visible) {
-    return css`
-      display: none;
-    `
-  }
-
-  switch ($displayAt) {
-    case 'mobile': // currently unused, reserved for future use
-      return css`
-        display: block;
-        ${theme.breakpoint.md} {
-          display: none;
-        }
-        ${theme.breakpoint.xl} {
-          display: none;
-        }
-      `
-    case 'tablet': // currently unused, reserved for future use
-      return css`
-        display: none;
-        ${theme.breakpoint.md} {
-          display: block;
-        }
-        ${theme.breakpoint.xl} {
-          display: none;
-        }
-      `
-    case 'mobile+tablet': // common usage & legacy settings
-      return css`
-        display: block;
-        ${theme.breakpoint.xl} {
-          display: none;
-        }
-      `
-    case 'desktop': // common usage & legacy settings
-      return css`
-        display: none;
-        ${theme.breakpoint.xl} {
-          display: block;
-        }
-      `
-    default: // covers 'all' and unexpected values
-      return css`
-        display: block;
-      `
-  }
-}
-
-const Container = styled.div<PlaceholderStyleProps>(
-  (styleProps) => css`
-    position: relative;
-    min-width: ${styleProps.$rwd.mobile.width};
-    min-height: ${styleProps.$rwd.mobile.height};
-    margin: ${styleProps.$rwd.mobile.margin};
-
-    ${styleProps.theme.breakpoint.md} {
-      min-width: ${styleProps.$rwd.tablet.width};
-      min-height: ${styleProps.$rwd.tablet.height};
-      margin: ${styleProps.$rwd.tablet.margin};
-    }
-
-    ${styleProps.theme.breakpoint.xl} {
-      min-width: ${styleProps.$rwd.desktop.width};
-      min-height: ${styleProps.$rwd.desktop.height};
-      margin: ${styleProps.$rwd.desktop.margin};
-    }
-
-    ${displayByBreakpoint(styleProps)}
-  `
-)
-
-const ContainerAside = styled.div<{ $visible: boolean }>(
-  (styleProps) => css`
-    display: none;
-    position: relative;
-    ${styleProps.theme.breakpoint.xl} {
-      min-height: 600px;
-      display: ${styleProps.$visible ? 'block' : 'none'};
-    }
-  `
-)
-
 function GPT_Placeholder({
   rwd = DEFAULT_SIZES,
   children,
@@ -132,12 +44,24 @@ function GPT_Placeholder({
 }: VisibilityProps & { rwd?: typeof DEFAULT_SIZES; displayAt?: DisplayAt }) {
   const isSlotVisible = shouldShowAd || !isLogInProcessFinished
   return (
-    // Using $ as a prefix makes this prop transient (available since styled-components v5.1)
-    // $rwd will be used in styled-components but not passed to DOM
-    // https://styled-components.com/docs/api#transient-props
-    <Container $rwd={rwd} $displayAt={displayAt} $visible={isSlotVisible}>
+    <div
+      className={`relative m-(--mobile-margin) min-h-(--mobile-h) min-w-(--mobile-w) legacy-md:m-(--tablet-margin) legacy-md:min-h-(--tablet-h) legacy-md:min-w-(--tablet-w) legacy-xl:m-(--desktop-margin) legacy-xl:min-h-(--desktop-h) legacy-xl:min-w-(--desktop-w) ${isSlotVisible ? visibility[displayAt] : 'hidden'}`}
+      style={
+        {
+          '--mobile-w': rwd.mobile.width,
+          '--mobile-h': rwd.mobile.height,
+          '--mobile-margin': rwd.mobile.margin,
+          '--tablet-w': rwd.tablet.width,
+          '--tablet-h': rwd.tablet.height,
+          '--tablet-margin': rwd.tablet.margin,
+          '--desktop-w': rwd.desktop.width,
+          '--desktop-h': rwd.desktop.height,
+          '--desktop-margin': rwd.desktop.margin,
+        } as CSSProperties
+      }
+    >
       {children}
-    </Container>
+    </div>
   )
 }
 
@@ -150,7 +74,13 @@ function GPT_Placeholder_Aside({
   isLogInProcessFinished = false,
 }: VisibilityProps) {
   const isSlotVisible = shouldShowAd || !isLogInProcessFinished
-  return <ContainerAside $visible={isSlotVisible}>{children}</ContainerAside>
+  return (
+    <div
+      className={`relative hidden legacy-xl:min-h-[600px] ${isSlotVisible ? 'legacy-xl:block' : ''}`}
+    >
+      {children}
+    </div>
+  )
 }
 
 export { GPT_Placeholder, GPT_Placeholder_Aside }

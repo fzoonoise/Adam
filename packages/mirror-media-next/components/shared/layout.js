@@ -5,7 +5,7 @@ import { LegacyLayoutAdapter } from '../shell/legacy-layout-adapter'
  * @property {'default' | 'default-with-flash-news'} type
  * @property {Object} [data]
  *
- * @typedef {import('./custom-head').HeadProps} Head
+ * @typedef {import('../shell/custom-head').HeadProps} Head
  *
  * @param {Object} props
  * @param {Head} [props.head] - object that CustomHead needs to set the html meta

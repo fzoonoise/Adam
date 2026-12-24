@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic'
 import { useLazyQuery } from '@apollo/client'
 
 import { fetchTopic } from '@/apollo/query/topics'
-import InfiniteScrollList from '@/components/infinite-scroll-list'
+import InfiniteScrollList from '@/components/common/infinite-scroll'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { useDisplayAd } from '@/modules/ads/use-display-ad'
@@ -158,9 +158,7 @@ function TopicNonFeaturedList({
         }
         renderAmount={renderPageSize}
       >
-        {(renderList) => (
-          <TopicArticleGrid articles={renderList as TopicArticle[]} />
-        )}
+        {(renderList) => <TopicArticleGrid articles={renderList} />}
       </InfiniteScrollList>
     </div>
   )

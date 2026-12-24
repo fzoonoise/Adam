@@ -2,7 +2,7 @@ import { Fragment } from 'react'
 import dynamic from 'next/dynamic'
 
 import { cn } from '@/components/cn'
-import InfiniteScrollList from '@/components/infinite-scroll-list'
+import InfiniteScrollList from '@/components/common/infinite-scroll'
 import { Spinner } from '@/components/ui/spinner'
 import { AD_SLOT_LAYOUTS } from '@/modules/ads/ad-slot-layouts'
 import { CompassFitAd } from '@/modules/ads/compass-fit/compass-fit-ad'
@@ -108,9 +108,7 @@ function TopicIndexList({
       }
       renderAmount={renderPageSize}
     >
-      {(renderList) => (
-        <TopicIndexCards items={renderList as TopicIndexItem[]} />
-      )}
+      {(renderList) => <TopicIndexCards items={renderList} />}
     </InfiniteScrollList>
   )
 }

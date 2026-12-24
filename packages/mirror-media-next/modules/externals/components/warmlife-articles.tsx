@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import CustomImage from '@readr-media/react-image'
 
-import InfiniteScrollList from '@/components/infinite-scroll-list'
+import InfiniteScrollList from '@/components/common/infinite-scroll'
 import { Link } from '@/components/ui/link'
 import { Typography } from '@/components/ui/typography'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
@@ -154,10 +154,7 @@ export default function WarmlifeArticles({
       }
       renderAmount={renderPageSize}
     >
-      {(renderList) => (
-        // 共用捲動元件的回呼宣告為 Object[]；此處只會傳入外部文章資料。
-        <WarmlifeList posts={renderList as ExternalListItemSource[]} />
-      )}
+      {(renderList) => <WarmlifeList posts={renderList} />}
     </InfiniteScrollList>
   )
 }

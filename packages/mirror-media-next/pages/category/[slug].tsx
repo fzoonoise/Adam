@@ -1,7 +1,6 @@
 import type { GetServerSideProps } from 'next'
 import dynamic from 'next/dynamic'
 
-import WineWarning from '@/components/shared/wine-warning'
 import { PageShell } from '@/components/shell/page-shell'
 import { Typography } from '@/components/ui/typography'
 import { ENV } from '@/config/index.mjs'
@@ -30,6 +29,8 @@ import {
   toArticleListItemData,
 } from '@/modules/list-article/list-article-data'
 import type { ArticleListItemData } from '@/modules/list-article/list-article-types'
+import { getCategoryOfWineSlug } from '@/modules/wine-warning/wine-category'
+import WineWarning from '@/modules/wine-warning/wine-warning'
 import type { ShellHeaderData } from '@/utils/api'
 import { fetchShellHeaderData } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
@@ -38,7 +39,6 @@ import { buildCategoryDataLayer } from '@/utils/gtm/build-data-layer'
 import { logGqlError } from '@/utils/log/shared'
 import { getLogTraceObject } from '@/utils/log/trace'
 import { processSettledResult } from '@/utils/response-processor'
-import { getCategoryOfWineSlug } from '@/utils/wine-category'
 
 const GPTAd = dynamic(() => import('@/modules/ads/gpt/gpt-ad'), {
   ssr: false,

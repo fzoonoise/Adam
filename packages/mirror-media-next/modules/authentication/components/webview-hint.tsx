@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 
 import FormWrapper from '@/components/common/form-wrapper'
-import useClipboard from '@/hooks/use-clipboard'
 
 import { detectMobileOs } from '../authentication-utils'
+import useClipboard from '../use-clipboard'
 
 import DefaultButton from './default-button'
 import PrimaryButton from './primary-button'
