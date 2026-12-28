@@ -2,98 +2,81 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 import Cors from 'cors'
 import { JWT } from 'google-auth-library'
 import { GoogleSpreadsheet } from 'google-spreadsheet'
+import { z } from 'zod'
 
 import {
+  ENV,
   GOOGLE_SHEETS_CLIENT_EMAIL,
   GOOGLE_SHEETS_PRIVATE_KEY,
-} from '../../config/index.mjs'
-import { runMiddleware } from '../../utils/api-route'
+} from '@/config/index.mjs'
+import { runMiddleware } from '@/utils/api-route'
+import { monitorZodSafeParse } from '@/utils/zod-monitor'
 
-type ErrorWithStatus = {
-  message: string
-  status: number
+// Created for Sandalphon's 2024-318-sticky-notes project to save readers'
+// messages in Google Sheets for the Sunflower Movement's 10th anniversary.
+// Keep the destination in sync with the project's const/sticky-notes.js.
+const sheetId = '1YS35rZCU4AoyiPB9gH0hZ6_dtuvq_FbYVjk_bHFk2xA'
+const sheetTitle = ENV === 'prod' ? 'postin-prod' : 'postin-dev'
+
+const noteSchema = z
+  .object({
+    id: z.string().uuid(),
+    // The form sends a localized timestamp from Date.toLocaleString().
+    time: z.string().min(1).max(100),
+    text: z.string().min(1).max(100),
+    image: z.literal(''),
+    promote: z.literal(''),
+    type: z.literal('user'),
+  })
+  .strict()
+
+const stickyNoteRequestSchema = z.object({
+  googleSheet: z.object({
+    id: z.literal(sheetId),
+    title: z.literal(sheetTitle),
+    row: noteSchema,
+  }),
+})
+
+class MissingWorksheetError extends Error {
+  name = 'MissingWorksheetError'
 }
 
-type GoogleSheetParam = {
-  id: string
-  title: string
-  row: Parameters<GoogleSpreadsheet['sheetsByTitle'][string]['addRow']>[0]
-}
+// Only log known names and numeric status codes, never provider-supplied text.
+const httpStatus = z.number().int().min(100).max(599)
+const errorMetadata = z.object({
+  name: z
+    .enum([
+      'MissingWorksheetError',
+      'AxiosError',
+      'GaxiosError',
+      'TypeError',
+      'Error',
+    ])
+    .catch('Error'),
+  status: httpStatus.optional().catch(undefined),
+  response: z.object({ status: httpStatus }).optional().catch(undefined),
+})
 
-type GoogleSheetRequestBody = {
-  googleSheet?: GoogleSheetParam
-}
-
-function getErrorMessage(error: unknown): string {
-  if (error instanceof Error) {
-    return error.message
+async function submitStickyNote(row: z.infer<typeof noteSchema>) {
+  const auth = new JWT({
+    email: GOOGLE_SHEETS_CLIENT_EMAIL,
+    key: GOOGLE_SHEETS_PRIVATE_KEY,
+    scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+  })
+  const doc = new GoogleSpreadsheet(sheetId, auth)
+  await doc.loadInfo()
+  const sheet = doc.sheetsByTitle[sheetTitle]
+  if (!sheet) {
+    throw new MissingWorksheetError()
   }
-  if (typeof error === 'object' && error !== null && 'message' in error) {
-    return String(error.message)
-  }
-  return String(error)
-}
-
-function isErrorWithStatus(error: unknown): error is ErrorWithStatus {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'message' in error &&
-    typeof error.message === 'string' &&
-    'status' in error &&
-    typeof error.status === 'number'
-  )
-}
-
-function errorWithStatus(message: string, status: number): ErrorWithStatus {
-  const error = new Error(message)
-  const customError = {
-    message: error.message,
-    status,
-  }
-  return customError
+  // Store user input literally, including messages beginning with "=".
+  await sheet.addRow(row, { raw: true })
 }
 
 // Initializing the cors middleware
 // You can read more about the available options here: https://github.com/expressjs/cors#configuration-options
-const cors = Cors({
-  methods: ['POST'],
-})
-
-async function addRowToGoogleSheet(googleSheet?: GoogleSheetParam) {
-  try {
-    if (!googleSheet) {
-      throw new Error('without google sheet param')
-    }
-    const { id, title, row } = googleSheet
-    if (!id) {
-      throw new Error('without google sheet id')
-    }
-    if (!title) {
-      throw new Error('without google sheet title')
-    }
-    if (!row) {
-      throw new Error('without new row data')
-    }
-
-    const serviceAccountAuth = new JWT({
-      email: GOOGLE_SHEETS_CLIENT_EMAIL,
-      key: GOOGLE_SHEETS_PRIVATE_KEY,
-      scopes: ['https://www.googleapis.com/auth/spreadsheets'],
-    })
-
-    const doc = new GoogleSpreadsheet(id, serviceAccountAuth)
-    await doc.loadInfo()
-    const sheet = doc.sheetsByTitle[title]
-    await sheet.addRow(row)
-  } catch (e) {
-    const message = getErrorMessage(e)
-    if (message.startsWith('without')) {
-      throw errorWithStatus(message, 400)
-    }
-    throw errorWithStatus(message, 500)
-  }
-}
+const cors = Cors({ methods: ['POST'] })
 
 /**
  * google sheet api to add row to specific google spreadsheet
@@ -104,49 +87,41 @@ export default async function handler(
   res: NextApiResponse
 ) {
   if (req.method !== 'POST') {
-    res
-      .status(405)
-      .setHeader('Allow', ['HEAD', 'POST'])
-      .send({ error: 'Method Not Allowed' })
-    return
+    res.setHeader('Allow', 'POST')
+    return res.status(405).send({ error: 'Method Not Allowed' })
   }
 
   try {
-    const { googleSheet } = req.body as GoogleSheetRequestBody
-
-    if (
-      process.env.NEXT_PUBLIC_ENV === 'dev' ||
-      process.env.NEXT_PUBLIC_ENV === 'local'
-    ) {
+    if (ENV === 'dev' || ENV === 'local') {
       // only dev and local env support CORS
       await runMiddleware(req, res, cors)
     }
-    await addRowToGoogleSheet(googleSheet)
 
-    console.log(
-      JSON.stringify({
-        severity: 'INFO',
-        message:
-          '[INFO] Adding row to google sheet successed: ' +
-          JSON.stringify(googleSheet),
-      })
-    )
-    res.send({
-      status: 'success',
+    const result = monitorZodSafeParse(stickyNoteRequestSchema, req.body, {
+      boundary: 'api:googlesheet',
+      schemaName: 'stickyNoteRequestSchema',
     })
-  } catch (e) {
-    const message = getErrorMessage(e)
-    const status = isErrorWithStatus(e) && e.status ? e.status : 500
-    const wrappedMessage =
-      '[ERROR] Adding row to google sheet failed: ' + message
+    if (!result.success) {
+      return res.status(400).send({ error: 'Invalid sticky note request' })
+    }
+
+    await submitStickyNote(result.data.googleSheet.row)
     console.log(
+      JSON.stringify({ severity: 'INFO', message: 'Sticky note added' })
+    )
+    return res.send({ status: 'success' })
+  } catch (error) {
+    // Provider errors can contain the request payload.
+    const message = 'Failed to add sticky note'
+    const { data } = errorMetadata.safeParse(error)
+    console.error(
       JSON.stringify({
         severity: 'ERROR',
-        message: wrappedMessage,
+        message,
+        errorName: data?.name ?? 'UnknownError',
+        upstreamStatus: data?.response?.status ?? data?.status,
       })
     )
-    res.status(status).send({
-      error: wrappedMessage,
-    })
+    return res.status(500).send({ error: message })
   }
 }
