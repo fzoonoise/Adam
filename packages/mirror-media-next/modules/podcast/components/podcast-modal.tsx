@@ -55,22 +55,22 @@ export default function PodcastModal({
       <DialogContent
         initialFocus={titleRef}
         portalContainer={portalContainer}
-        className="top-[calc((100dvh-116px)/2)] flex max-h-[min(458px,calc(100dvh-148px))] w-70 flex-col gap-0 overflow-hidden rounded-lg border-0 p-0 legacy-md:top-[calc((100dvh-88px)/2)] legacy-md:h-125 legacy-md:max-h-[min(472px,calc(100dvh-120px))] legacy-md:w-120 [&>button]:right-5"
+        className="top-[calc((100dvh-116px)/2)] flex max-h-[min(458px,calc(100dvh-148px))] w-70 flex-col gap-0 overflow-hidden rounded-lg border-0 p-0 md:top-[calc((100dvh-88px)/2)] md:h-125 md:max-h-[min(472px,calc(100dvh-120px))] md:w-120 [&>button]:right-5"
         overlayClassName="touch-none bg-black/70 supports-backdrop-filter:backdrop-blur-none"
         closeLabel="關閉節目介紹"
       >
-        <div className="min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto overscroll-contain py-7 pr-14 pl-5 legacy-md:pr-16 legacy-md:pl-10">
+        <div className="min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto overscroll-contain py-7 pr-14 pl-5 md:pr-16 md:pl-10">
           <DialogHeader className="pb-3">
             <DialogTitle
               ref={titleRef}
-              className="text-sm leading-[1.8] font-medium text-black legacy-md:text-lg"
+              className="text-sm leading-[1.8] font-medium text-black md:text-lg"
               tabIndex={-1}
             >
               {podcast.title}
             </DialogTitle>
           </DialogHeader>
           <DialogDescription
-            className="space-y-3 text-sm leading-[1.8] font-medium wrap-anywhere text-black legacy-md:text-lg"
+            className="space-y-3 text-sm leading-[1.8] font-medium wrap-anywhere text-black md:text-lg"
             render={<div />}
           >
             {podcast.description

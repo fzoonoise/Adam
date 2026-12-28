@@ -51,7 +51,7 @@ function WarmlifeCard({ item }: { item: ExternalListItemSource }) {
         />
         {item.partner && (
           <span
-            className="absolute bottom-0 left-0 p-2 text-base font-light text-white legacy-md:px-5 legacy-md:py-1 legacy-md:text-lg legacy-md:font-semibold"
+            className="absolute bottom-0 left-0 p-2 text-base font-light text-white md:px-5 md:py-1 md:text-lg md:font-semibold"
             style={{
               backgroundColor: getExternalPartnerColor(item.partner) || 'black',
             }}
@@ -60,10 +60,10 @@ function WarmlifeCard({ item }: { item: ExternalListItemSource }) {
           </span>
         )}
       </div>
-      <div className="mx-5 mt-5 mb-9 legacy-md:mb-5 legacy-xl:mx-2 legacy-xl:mt-2 legacy-xl:mb-10">
+      <div className="mx-5 mt-5 mb-9 md:mb-5 legacy-xl:mx-2 legacy-xl:mt-2 legacy-xl:mb-10">
         <Typography
           as="h2"
-          className="line-clamp-3 text-mm-base-500 legacy-md:h-[3lh]"
+          className="line-clamp-3 text-mm-base-500 md:h-[3lh]"
           variant="h5"
         >
           {item.title}
@@ -71,7 +71,7 @@ function WarmlifeCard({ item }: { item: ExternalListItemSource }) {
         <p className="mt-2 -mb-2 text-sm leading-[14px] text-[#9cb7c6]">
           {transformTimeDataIntoDotFormat(item.publishedDate ?? '')}
         </p>
-        <p className="mt-5 line-clamp-3 text-base text-[#979797] legacy-md:mt-4 legacy-xl:mt-5 legacy-xl:line-clamp-4">
+        <p className="mt-5 line-clamp-3 text-base text-[#979797] md:mt-4 legacy-xl:mt-5 legacy-xl:line-clamp-4">
           {item.brief}
         </p>
       </div>
@@ -83,7 +83,7 @@ function WarmlifeList({ posts }: { posts: ExternalListItemSource[] }) {
   const { shouldShowAd } = useDisplayAd()
   const splitAt = shouldShowAd ? 9 : 12
   const gridClass =
-    'grid grid-cols-[320px] justify-center gap-y-5 legacy-md:grid-cols-[repeat(2,320px)] legacy-md:gap-x-8 legacy-xl:grid-cols-[repeat(4,220px)] legacy-xl:gap-x-12 legacy-xl:gap-y-9'
+    'grid grid-cols-[320px] justify-center gap-y-5 md:grid-cols-[repeat(2,320px)] md:gap-x-8 legacy-xl:grid-cols-[repeat(4,220px)] legacy-xl:gap-x-12 legacy-xl:gap-y-9'
 
   return (
     <>

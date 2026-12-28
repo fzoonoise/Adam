@@ -46,7 +46,7 @@ export default function Warmlife({
 
   return (
     <PageShell head={{ title: '暖流相關報導' }} headerData={headerData}>
-      <main className="mx-auto w-80 max-w-full legacy-md:w-168 legacy-xl:w-256">
+      <main className="mx-auto w-80 max-w-full md:w-168 legacy-xl:w-256">
         <GPT_Placeholder
           shouldShowAd={shouldShowAd}
           isLogInProcessFinished={isLogInProcessFinished}
@@ -57,7 +57,7 @@ export default function Warmlife({
         </GPT_Placeholder>
         <Typography
           as="h1"
-          className="mt-5 mb-4 ml-4 text-mm-base-500 legacy-md:mt-5 legacy-md:mb-6 legacy-md:ml-0 legacy-md:text-mm-h4 legacy-xl:mt-6 legacy-xl:mb-7 legacy-xl:text-mm-h2"
+          className="mt-5 mb-4 ml-4 text-mm-base-500 md:mt-5 md:mb-6 md:ml-0 md:text-mm-h4 legacy-xl:mt-6 legacy-xl:mb-7 legacy-xl:text-mm-h2"
           variant="h6"
         >
           暖流

@@ -42,7 +42,7 @@ export default function PodcastList({
 
   if (podcasts.length === 0) {
     return (
-      <p className="flex h-80 w-full items-center justify-center px-5 text-sm font-semibold text-black legacy-md:h-117.5 legacy-md:text-lg">
+      <p className="flex h-80 w-full items-center justify-center px-5 text-sm font-semibold text-black md:h-117.5 md:text-lg">
         {isFiltered
           ? `目前尚未有《${selectedAuthor}》的 Podcasts，請選擇其他作者`
           : '很抱歉，目前沒有 Podcasts 可以聆聽，請重新整理再試一次'}
@@ -52,7 +52,7 @@ export default function PodcastList({
 
   return (
     <>
-      <ul className="grid gap-y-5 legacy-md:grid-cols-2 legacy-md:gap-7 legacy-xl:grid-cols-4 legacy-xl:gap-x-4 legacy-xl:gap-y-7">
+      <ul className="grid gap-y-5 md:grid-cols-2 md:gap-7 legacy-xl:grid-cols-4 legacy-xl:gap-x-4 legacy-xl:gap-y-7">
         {podcasts.slice(0, visibleCount).map((podcast) => (
           <PodcastCard
             key={podcast.guid}

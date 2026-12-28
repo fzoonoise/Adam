@@ -7,8 +7,8 @@ import type { CSSProperties, ReactNode } from 'react'
 type DisplayAt = 'all' | 'mobile' | 'tablet' | 'mobile+tablet' | 'desktop'
 const visibility = {
   all: 'block',
-  mobile: 'block legacy-md:hidden',
-  tablet: 'hidden legacy-md:block legacy-xl:hidden',
+  mobile: 'block md:hidden',
+  tablet: 'hidden md:block legacy-xl:hidden',
   'mobile+tablet': 'block legacy-xl:hidden',
   desktop: 'hidden legacy-xl:block',
 } satisfies Record<DisplayAt, string>
@@ -45,7 +45,7 @@ function GPT_Placeholder({
   const isSlotVisible = shouldShowAd || !isLogInProcessFinished
   return (
     <div
-      className={`relative m-(--mobile-margin) min-h-(--mobile-h) min-w-(--mobile-w) legacy-md:m-(--tablet-margin) legacy-md:min-h-(--tablet-h) legacy-md:min-w-(--tablet-w) legacy-xl:m-(--desktop-margin) legacy-xl:min-h-(--desktop-h) legacy-xl:min-w-(--desktop-w) ${isSlotVisible ? visibility[displayAt] : 'hidden'}`}
+      className={`relative m-(--mobile-margin) min-h-(--mobile-h) min-w-(--mobile-w) md:m-(--tablet-margin) md:min-h-(--tablet-h) md:min-w-(--tablet-w) legacy-xl:m-(--desktop-margin) legacy-xl:min-h-(--desktop-h) legacy-xl:min-w-(--desktop-w) ${isSlotVisible ? visibility[displayAt] : 'hidden'}`}
       style={
         {
           '--mobile-w': rwd.mobile.width,

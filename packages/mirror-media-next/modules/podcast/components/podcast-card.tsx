@@ -22,9 +22,9 @@ export default function PodcastCard({
   const isSelected = listeningPodcast?.guid === podcast.guid
 
   return (
-    <li className="group relative flex w-full flex-col overflow-hidden bg-mm-neutral-100 legacy-md:min-h-125 legacy-md:w-61 legacy-md:shadow-[0_4px_4px_rgb(0_0_0/0.25)]">
-      <div className="h-7 shrink-0 bg-mm-second-500 legacy-md:h-5" />
-      <div className="relative aspect-square shrink-0 legacy-md:h-61">
+    <li className="group relative flex w-full flex-col overflow-hidden bg-mm-neutral-100 md:min-h-125 md:w-61 md:shadow-[0_4px_4px_rgb(0_0_0/0.25)]">
+      <div className="h-7 shrink-0 bg-mm-second-500 md:h-5" />
+      <div className="relative aspect-square shrink-0 md:h-61">
         <CustomImage
           defaultImage={DEFAULT_OG_IMAGE_URL}
           images={{ original: podcast.heroImage }}
@@ -45,10 +45,10 @@ export default function PodcastCard({
           />
         </div>
       </div>
-      <div className="bg-mm-neutral-100 px-12 py-3 legacy-md:px-3">
+      <div className="bg-mm-neutral-100 px-12 py-3 md:px-3">
         <Typography
           as="h2"
-          className="line-clamp-3 legacy-md:min-h-[3lh]"
+          className="line-clamp-3 md:min-h-[3lh]"
           variant="h5"
         >
           {podcast.title}
@@ -60,7 +60,7 @@ export default function PodcastCard({
           <Badge variant="solid-second">節目介紹</Badge>
         </div>
       </div>
-      <div className="mt-auto px-12 pt-3 pb-2 legacy-md:px-3 legacy-md:pt-7">
+      <div className="mt-auto px-12 pt-3 pb-2 md:px-3 md:pt-7">
         <p className="text-sm leading-5 text-black">主持人</p>
         <p className="text-base leading-6 font-semibold text-black">
           {podcast.author}

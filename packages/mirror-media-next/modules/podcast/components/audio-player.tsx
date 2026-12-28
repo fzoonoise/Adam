@@ -64,7 +64,7 @@ export default function AudioPlayer({
     <section
       data-slot={PODCAST_PLAYER_SLOT}
       aria-label={`Podcast 播放器：${listeningPodcast.title}`}
-      className="fixed bottom-0 left-0 flex h-29 w-full flex-col items-center justify-center bg-black/[0.87] pt-1 text-white legacy-md:h-22"
+      className="fixed bottom-0 left-0 flex h-29 w-full flex-col items-center justify-center bg-black/[0.87] pt-1 text-white md:h-22"
       style={{
         zIndex: isDescriptionOpen
           ? 'var(--mm-z-shell-overlay-content)'
@@ -79,13 +79,13 @@ export default function AudioPlayer({
           這集節目暫時無法播放，請重新整理頁面或檢查您的網路環境
         </p>
       ) : (
-        <div className="h-11 w-69.5 overflow-hidden text-center text-sm legacy-md:h-9 legacy-md:w-139.25">
-          <span className="mt-3.5 inline-block min-w-full animate-podcast-marquee whitespace-nowrap hover:[animation-play-state:paused] legacy-md:mt-2.5">
+        <div className="h-11 w-69.5 overflow-hidden text-center text-sm md:h-9 md:w-139.25">
+          <span className="mt-3.5 inline-block min-w-full animate-podcast-marquee whitespace-nowrap hover:[animation-play-state:paused] md:mt-2.5">
             {listeningPodcast.title}
           </span>
         </div>
       )}
-      <div className="h-13 w-69.5 text-sm legacy-md:w-139.25">
+      <div className="h-13 w-69.5 text-sm md:w-139.25">
         {/* Captions are unavailable from the podcast RSS enclosure payload. */}
         {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
         <audio
@@ -115,7 +115,7 @@ export default function AudioPlayer({
           <span className="whitespace-nowrap">
             {formatTime(currentTime)} / {formatTime(duration)}
           </span>
-          <div className="flex w-34 items-center legacy-md:w-105">
+          <div className="flex w-34 items-center md:w-105">
             <Slider
               aria-label="節目播放進度"
               className="ml-3 flex-1"
@@ -138,7 +138,7 @@ export default function AudioPlayer({
               step={1}
               value={[Math.max(0, Math.min(currentTime, duration))]}
             />
-            <div className="group ml-3 flex flex-row-reverse items-center rounded-[22px] py-2 legacy-md:hover:bg-[#767676] legacy-md:hover:px-3 legacy-md:hover:transition-all legacy-md:hover:duration-300">
+            <div className="group ml-3 flex flex-row-reverse items-center rounded-[22px] py-2 md:hover:bg-[#767676] md:hover:px-3 md:hover:transition-all md:hover:duration-300">
               <Button
                 aria-label={isMuted || volume === 0 ? '取消靜音' : '靜音'}
                 className="size-5.5 rounded-none p-0 text-white hover:bg-transparent"
@@ -169,7 +169,7 @@ export default function AudioPlayer({
               </Button>
               <Slider
                 aria-label="節目音量"
-                className="mr-2 hidden shrink-0 data-[orientation=horizontal]:w-15 legacy-md:group-focus-within:block legacy-md:group-hover:block"
+                className="mr-2 hidden shrink-0 data-[orientation=horizontal]:w-15 md:group-focus-within:block md:group-hover:block"
                 trackClassName="bg-black"
                 rangeClassName="bg-white"
                 thumbClassName="border-0 bg-white hover:ring-0"

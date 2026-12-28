@@ -15,7 +15,15 @@
   --breakpoint-xl: 1280px;
   --breakpoint-2xl: 1536px;
 
-  /* Preserve Bootstrap-era layout thresholds during legacy route migration. */
+  /*
+   * Breakpoints of the old layout, from before the move to Tailwind. The
+   * remaining `legacy-*` classes keep that layout and have not been checked one
+   * by one, so they stay as they are. The full set is kept on purpose, even the
+   * names no class uses now, to show where those few classes come from.
+   * Only `legacy-md` equals its current name, so write `md` instead. The others
+   * differ (`legacy-xl` is 1200px, `xl` is 1280px): replacing them moves the
+   * layout, and GPT ads also switch to desktop at 1200px.
+   */
   --breakpoint-legacy-sm: 576px;
   --breakpoint-legacy-md: 768px;
   --breakpoint-legacy-lg: 992px;
