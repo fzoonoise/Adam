@@ -7,7 +7,7 @@ import type { RawDraftEntity } from 'draft-js'
  * one the legacy story page gets through `DraftRenderer`). It expects
  * draft-js instances rather than raw JSON, so only the methods it and the
  * block renderers call are shimmed. The renderers read `theme.breakpoint.md`
- * from the app-wide theme provided in `pages/_app.js`, which has the same
+ * from the app-wide theme provided in `pages/_app.tsx`, which has the same
  * 768px breakpoint as lilith's own theme.
  */
 export function LilithAtomicBlock({ entity }: { entity: RawDraftEntity }) {

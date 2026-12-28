@@ -1,7 +1,4 @@
-//This file is used to override default Document of Nextjs, and update update the `<html>` and `<body>` tags used to render a page.
-//We also add server-side setting of `styled-components`, which can be rendered at timing of page has visible content but not interactive.
-//For more detail, please visited documentation of [Nextjs](https://nextjs.org/docs/advanced-features/custom-document) and [styled-component](https://styled-components.com/docs/advanced#server-side-rendering)
-
+import type { DocumentContext, DocumentInitialProps } from 'next/document'
 import Document, { Head, Html, Main, NextScript } from 'next/document'
 import Script from 'next/script'
 import { ServerStyleSheet } from 'styled-components'
@@ -12,8 +9,11 @@ import {
   BROWSER_RUNTIME_CONFIG_ELEMENT_ID,
   getBrowserRuntimeConfigJson,
 } from '../utils/weekly-api-server-url'
+
 export default class MyDocument extends Document {
-  static async getInitialProps(ctx) {
+  static async getInitialProps(
+    ctx: DocumentContext
+  ): Promise<DocumentInitialProps> {
     const sheet = new ServerStyleSheet()
     const originalRenderPage = ctx.renderPage
 

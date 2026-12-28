@@ -1,5 +1,4 @@
 import type { PartnerLike } from '@/modules/external/partner-label'
-import { theme } from '@/styles/theme'
 
 export function getExternalPartnerColor(partner: PartnerLike) {
   if (!partner || !partner.slug) {
@@ -8,8 +7,8 @@ export function getExternalPartnerColor(partner: PartnerLike) {
 
   // Match the News or Life label selected by getPartnerLabel.
   if (partner.showOnIndex) {
-    return theme.color.sectionsColor.news
+    return '#61B8C6'
   } else {
-    return theme.color.sectionsColor.life
+    return '#2ECDA7'
   }
 }

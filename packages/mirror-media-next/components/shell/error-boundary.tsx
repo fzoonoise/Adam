@@ -15,7 +15,7 @@ type ErrorBoundaryProps = {
   boundary: string
   fallback?: ReactNode
   // Clears the error whenever this changes. Only needed at the app level (see
-  // `pages/_app.js`): a client-side navigation swaps the page underneath without
+  // `pages/_app.tsx`): a client-side navigation swaps the page underneath without
   // unmounting the boundary, so the error state survives onto a route that is
   // perfectly fine. A boundary mounted inside a page unmounts along with it and
   // can omit this.

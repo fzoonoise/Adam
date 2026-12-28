@@ -213,7 +213,10 @@ packages/mirror-media-next/
 ├── scripts/                            # Package tooling
 ├── service-worker/                     # Auth-only service worker source
 ├── store/                              # Redux store infrastructure
-├── styles/                             # Tailwind source/theme and legacy styling
+├── styles/
+│   ├── tailwind.css                    # Utilities, tokens and responsive breakpoints
+│   ├── global-styles.ts                # Base reset, fonts and site-wide rules
+│   └── theme.ts                        # Article renderer breakpoints
 ├── types/                              # Ambient external module declarations only
 ├── utils/
 │   ├── api/                            # Transitional shared/domain transports
@@ -252,7 +255,7 @@ packages/mirror-media-next/
 
 P7 已建立七個有實際 consumers（使用端）的 capability modules（能力模組）：
 
-- `modules/membership/` 持有 Firebase auth observer（驗證觀察者）、會員 context（狀態內容）、WAS access token（存取權杖）、會員型別與登入保護 hook（掛鉤）。`pages/_app.js` 可掛載 `MembershipProvider`；shell、會員頁、廣告與紀錄元件只透過其公開 context 操作讀取狀態或登出。
+- `modules/membership/` 持有 Firebase auth observer（驗證觀察者）、會員 context（狀態內容）、WAS access token（存取權杖）、會員型別與登入保護 hook（掛鉤）。`pages/_app.tsx` 可掛載 `MembershipProvider`；shell、會員頁、廣告與紀錄元件只透過其公開 context 操作讀取狀態或登出。
 - `modules/authentication/` 持有登入、註冊、密碼重設與 Firebase email action（電子郵件動作）的表單元件、Redux UI state（使用者介面狀態）及流程工具。它可依賴 `modules/membership/membership-types.ts` 的型別契約，不接管全站會員 session（工作階段）的生命週期。
 - `modules/account/` 持有個人資料的型別、GraphQL data functions（資料函式）與表單元件；它透過 `modules/membership/membership-context.tsx` 取得呼叫會員 API 所需的公開狀態。
 - `modules/magazine/` 持有動態雜誌的 codegen-derived GraphQL types（由程式碼產生器衍生的圖形查詢型別）、client data loading（用戶端資料載入）、slug validation（網址識別字驗證）、排序、iframe allowlist（內嵌框架允許清單）與 UI。它可讀取 `modules/membership/` 的公開會員狀態，但不得接管登入或 route policy（路由政策）。
@@ -260,7 +263,9 @@ P7 已建立七個有實際 consumers（使用端）的 capability modules（能
 - `modules/paper-magazine/` 持有紙本雜誌方案、訂購表單、NewebPay payload validation（藍新金流酬載驗證）、GraphQL codegen-derived order types（由程式碼生成衍生的訂單型別）與結果 UI。`modules/paper-magazine/newebpay.ts` 僅供伺服器端驗證付款回傳與綁定訂單。`pages/api/papermag.ts` 保留 HTTP policy（政策）及加密付款協調，`pages/papermag/return.tsx` 保留 raw POST parsing（原始請求解析）與 redirect policy（轉導政策）。
 - `modules/commerce/checkout-steps.tsx` 是 subscription 與 paper-magazine 共同使用的商務流程元件；它只呈現訂購階段，不持有任一路由、付款或會員政策。
 
-全站腳本由 `pages/_app.js` 在會員狀態提供者內組裝。`modules/ads/ad-scripts.tsx` 依會員狀態載入 GPT 與 AviviD。`modules/tracking/` 的流量上報獨立運作，文章頁自行掛載含作者資訊的 `UserBehaviorLogger`，全站入口在該頁略過同一元件。搜尋和兩種詳情頁共用 `modules/miso/miso-script.tsx`，詳情頁另由 `miso-pageview.tsx` 上報。
+`pages/_app.tsx` 載入 `styles/tailwind.css` 並掛載 `GlobalStyles`。`ThemeProvider` 提供文章套件所需的 `theme.breakpoint.md`，元件展示站沿用同一主題。`StyleSheetManager` 過濾傳入原生標籤的屬性並保留瀏覽器前綴。`pages/_document.tsx` 以 `ServerStyleSheet` 收集全域及文章區塊的首屏樣式，接在原有頁面樣式後。
+
+全站腳本由 `pages/_app.tsx` 在會員狀態提供者內組裝。`modules/ads/ad-scripts.tsx` 依會員狀態載入 GPT 與 AviviD。`modules/tracking/` 的流量上報獨立運作，文章頁自行掛載含作者資訊的 `UserBehaviorLogger`，全站入口在該頁略過同一元件。搜尋和兩種詳情頁共用 `modules/miso/miso-script.tsx`，詳情頁另由 `miso-pageview.tsx` 上報。
 
 `components/common/infinite-scroll.tsx` 管理分頁與捲動觀察。列表模組提供取資料函式及呈現方式，資料來源切換時用 `key` 重新掛載以重設頁碼。酒類分類、專題名單判斷與警語歸 `modules/wine-warning/`，各頁決定掛載位置。
 
@@ -380,7 +385,7 @@ Mirror 不是 PWA（漸進式網頁應用程式）。目前 Service Worker 只�
 - 原始碼位於 `service-worker/index.ts`。`pnpm typecheck` 另外透過 `service-worker/tsconfig.json` 檢查工作執行緒，避免混用網頁和工作執行緒的全域型別。
 - Build output：`public/sw.js`
 - `pnpm build:sw` 透過 `scripts/build-sw.ts` 內嵌 `NEXT_PUBLIC_ENV` 並打包。`pnpm build` 會先自動執行。
-- `pages/_app.js` 只在正式建置模式註冊 `/sw.js`，預覽環境沿用 `router.basePath` 前綴。
+- `pages/_app.tsx` 只在正式建置模式註冊 `/sw.js`，預覽環境沿用 `router.basePath` 前綴。
 - 登入時呼叫 `getIdToken()`，有效權杖可重用，需要更新時由 Firebase 處理。未登入或讀取權杖失敗時送出原始請求。
 
 請勿把它改造成 offline cache（離線快取）、precache（預先快取）或 installable PWA（可安裝式 PWA），也不要重新引入 `next-pwa`／Workbox。若要改寫或移除，必須先另外規劃 Pages Router 個人化 SSR authentication flow（身分驗證流程）的替代方案，並驗證登入與 `/_next/data` 的 Authorization header。

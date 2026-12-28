@@ -1,7 +1,9 @@
 import '../styles/tailwind.css'
 
-import React, { useEffect, useRef } from 'react'
+import type { ComponentProps } from 'react'
+import { useEffect, useRef } from 'react'
 import { Provider } from 'react-redux'
+import type { AppProps } from 'next/app'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/router'
 import { ApolloProvider } from '@apollo/client'
@@ -26,6 +28,7 @@ import {
   compactDataLayer,
   resolvePageDataLayer,
 } from '../utils/gtm/build-data-layer'
+import type { DataLayerPayload } from '../utils/gtm/data-layer'
 import { pushDataLayer } from '../utils/gtm/push-data-layer'
 import { rememberStoryListFromEvent } from '../utils/gtm/story-list'
 
@@ -36,27 +39,19 @@ const PromoteTopic = dynamic(
   }
 )
 
-// styled-components v6 forwards every prop to the DOM (v5 filtered automatically),
-// leaking style-only props and triggering React "unknown prop" warnings. Restore v5
-// filtering globally during the v6 migration, until components move to transient ($) props.
-const shouldForwardProp = (propName, target) =>
-  typeof target === 'string' ? isPropValid(propName) : true
-
+// The article renderer's slideshow passes isShifting and amount to SlidesBox.
+// Keep filtering props on native elements so styled-components v6 doesn't
+// forward these props to the DOM and trigger React warnings.
 const styleSheetManagerProps = {
-  shouldForwardProp,
+  shouldForwardProp: (propName, target) =>
+    typeof target === 'string' ? isPropValid(propName) : true,
   // Preserve v5 automatic vendor prefixing until browser support policy is revised.
   enableVendorPrefixes: true,
-}
+} satisfies ComponentProps<typeof StyleSheetManager>
 
-/**
- *
- * @param {Object} props
- * @param {React.ElementType} props.Component
- * @param {Object} props.pageProps
- * @param {import('../utils/gtm/data-layer').DataLayerPayload} [props.pageProps.dataLayer]
- * @returns {React.ReactElement}
- */
-function MyApp({ Component, pageProps }) {
+type PageProps = { dataLayer?: DataLayerPayload }
+
+function MyApp({ Component, pageProps }: AppProps<PageProps>) {
   const router = useRouter()
   const { pathname } = router
   const isStoryPage = pathname.startsWith('/story/')

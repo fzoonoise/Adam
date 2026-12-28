@@ -1,6 +1,23 @@
 import { createGlobalStyle, css } from 'styled-components'
 
-import { defaultSansSerifFontFamily } from './shared-style'
+const defaultSansSerifFontFamily = css`
+  font-family:
+    'Noto Sans TC',
+    'PingFang TC',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    'Noto Sans',
+    sans-serif,
+    'Apple Color Emoji',
+    'Segoe UI Emoji',
+    'Segoe UI Symbol',
+    'Noto Color Emoji';
+`
 
 // prettier-ignore
 const legacyBaseReset = css`

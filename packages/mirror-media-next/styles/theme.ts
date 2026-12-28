@@ -7,12 +7,7 @@ const mediaSize = {
   xxl: 1440,
 }
 
-/**
- * @typedef {Object} Theme
- * @property {typeof breakpoint} breakpoint - Media query breakpoints
- */
-
-export const breakpoint = {
+const breakpoint = {
   xs: `@media (min-width: ${mediaSize.xs}px)`,
   sm: `@media (min-width: ${mediaSize.sm}px)`,
   md: `@media (min-width: ${mediaSize.md}px)`,
@@ -20,3 +15,8 @@ export const breakpoint = {
   xl: `@media (min-width: ${mediaSize.xl}px)`,
   xxl: `@media (min-width: ${mediaSize.xxl}px)`,
 }
+
+// Read by @mirrormedia/lilith-draft-renderer, not by code in this repo.
+// Without `breakpoint.md`, stories with audio or a slideshow return a 500, and
+// opening an annotation breaks the page. Type checks and builds do not catch it.
+export const theme = { breakpoint }

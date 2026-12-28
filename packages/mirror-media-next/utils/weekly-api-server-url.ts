@@ -5,7 +5,7 @@ import {
 } from '../config/index.mjs'
 
 /**
- * Id of the JSON <script> element that `pages/_document.js` renders with
+ * Id of the JSON <script> element that `pages/_document.tsx` renders with
  * browser settings read from the server environment at request time. Build-time
  * values (NEXT_PUBLIC_*) cannot change per deployment, so settings that differ
  * between deployments of the same image are passed this way.
