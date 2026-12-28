@@ -56,3 +56,5 @@ export const topicsStaticJsonSchema = z
     topics: z.array(topicSchema),
   })
   .passthrough()
+
+export type HeaderTopics = z.infer<typeof topicsStaticJsonSchema>['topics']

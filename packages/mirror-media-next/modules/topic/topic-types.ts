@@ -1,3 +1,5 @@
+import type { SlideshowImageFragment } from '@/apollo/__generated__/content/graphql'
+
 export const TOPIC_RENDER_PAGE_SIZE = 12
 export const TOPIC_INDEX_RENDER_PAGE_SIZE = 12
 export const TOPIC_INDEX_FETCH_PAGE_SIZE = 24
@@ -46,13 +48,7 @@ export type TopicArticle = {
   updatedAt: string | null
 }
 
-export type TopicSlideshowImage = {
-  id: string
-  name: string | null
-  resized: TopicResizedImages | null
-  resizedWebp: TopicResizedImages | null
-  topicKeywords: string | null
-}
+export type TopicSlideshowImage = SlideshowImageFragment
 
 export type TopicTag = {
   id: string

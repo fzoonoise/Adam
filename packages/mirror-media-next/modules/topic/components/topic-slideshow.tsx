@@ -111,7 +111,6 @@ function TopicSlideshow({ images }: TopicSlideshowProps) {
                   alt={item.name ?? ''}
                   defaultImage={DEFAULT_OG_IMAGE_URL}
                   images={toTopicImageSet(item.resized)}
-                  imagesWebP={toTopicImageSet(item.resizedWebp)}
                   loadingImage="/images-next/loading@4x.gif"
                   priority
                   rwd={{
@@ -127,7 +126,6 @@ function TopicSlideshow({ images }: TopicSlideshowProps) {
                 alt={item.name ?? ''}
                 defaultImage={DEFAULT_OG_IMAGE_URL}
                 images={toTopicImageSet(item.resized)}
-                imagesWebP={toTopicImageSet(item.resizedWebp)}
                 loadingImage="/images-next/loading@4x.gif"
                 priority
                 rwd={{

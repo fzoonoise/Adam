@@ -7,11 +7,7 @@ export type ArticleListSection = {
   slug: string
 }
 
-/**
- * 列表中一列所需要的資料。刻意比 `apollo/fragments/post` 的 `ListingPost` 窄：
- * 列表完全沒有讀 `categories`，而 `ListingPost` 宣告的 `categories` type 是
- * `fetchPosts` 這個 query 根本沒有 select 的。
- */
+// Only include fields selected by fetchPosts and consumed by the list.
 export type ArticleListItemData = {
   /** JSON 欄位是空的時候，後端會給 `'DbNull'` 這個字串而不是 null。 */
   brief: { blocks?: { text?: string }[] } | 'DbNull' | null

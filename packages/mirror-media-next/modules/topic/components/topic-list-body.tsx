@@ -75,7 +75,7 @@ function TopicFeaturedList({
     }
 
     const newPosts = (response.data?.topics?.[0]?.posts ?? []).flatMap(
-      (post: unknown) => {
+      (post) => {
         const article = toTopicArticle(post)
         return article ? [article] : []
       }
@@ -134,12 +134,10 @@ function TopicNonFeaturedList({
         : featuredPostsCount
       const skip = (page - 1) * take + minimumSkipAmount
       const response = await fetchTopicByTopicSlug(topicSlug, take, skip)
-      return (response.data?.topics?.[0]?.posts ?? []).flatMap(
-        (post: unknown) => {
-          const article = toTopicArticle(post)
-          return article ? [article] : []
-        }
-      )
+      return (response.data?.topics?.[0]?.posts ?? []).flatMap((post) => {
+        const article = toTopicArticle(post)
+        return article ? [article] : []
+      })
     } catch (error) {
       console.error(error)
     }

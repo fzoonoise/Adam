@@ -86,7 +86,7 @@ function TopicIndexList({
         fetchPageSize,
         (page - 1) * fetchPageSize
       )
-      return (response.data?.topics ?? []).flatMap((topic: unknown) => {
+      return (response.data?.topics ?? []).flatMap((topic) => {
         const item = toTopicIndexItem(topic)
         return item ? [item] : []
       })

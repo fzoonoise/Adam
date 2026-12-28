@@ -1,16 +1,5 @@
 import { graphql } from '../__generated__/content'
 
-import type { Section } from './section'
-
-export type Category = {
-  id: string
-  name: string
-  slug: string
-  isMemberOnly: boolean
-  state: 'active' | 'inactive'
-  sections: Section[]
-}
-
 export const category = graphql(`
   fragment category on Category {
     id

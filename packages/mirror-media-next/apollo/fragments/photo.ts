@@ -22,14 +22,6 @@ export type Photo = {
   resizedWebp: Resized
 }
 
-export type SlideshowImage = {
-  id: string
-  resized: Resized
-  resizedWebp: Resized
-  name: string
-  topicKeywords: string
-}
-
 export const heroImage = graphql(`
   fragment heroImage on Photo {
     imageFile {

@@ -1,3 +1,8 @@
+import type {
+  FetchTopicQuery,
+  FetchTopicsQuery as ContentFetchTopicsQuery,
+} from '@/apollo/__generated__/content/graphql'
+import type { FetchTopicsQuery as StoryFetchTopicsQuery } from '@/apollo/__generated__/story/graphql'
 import client, { getStoryClient } from '@/apollo/apollo-client'
 import {
   fetchStoryTopics,
@@ -21,7 +26,6 @@ import type {
   TopicPageLayoutKind,
   TopicPageTopic,
   TopicPageViewModel,
-  TopicPhoto,
   TopicResizedImages,
   TopicSeo,
   TopicSeoPost,
@@ -30,50 +34,30 @@ import type {
 } from './topic-types'
 import { TOPIC_RENDER_PAGE_SIZE } from './topic-types'
 
-type RawTopicPost = {
-  brief?: unknown
-  heroImage?: TopicPhoto
-  id: string
-  isFeatured?: boolean | null
-  publishedDate?: string | null
-  sections?: TopicArticle['sections'] | null
-  slug?: string | null
-  tags?: TopicArticle['tags'] | null
-  title?: string | null
-  updatedAt?: string | null
-}
+type TopicDetailSource = NonNullable<FetchTopicQuery['topics']>[number]
+type TopicPostSource = NonNullable<TopicDetailSource['posts']>[number]
+type TopicIndexSource = NonNullable<
+  ContentFetchTopicsQuery['topics'] | StoryFetchTopicsQuery['topics']
+>[number]
 
-type RawTopicIndex = {
-  brief?: unknown
-  createdAt?: string | null
-  heroImage?: TopicPhoto
-  id: string
-  name?: string | null
-  og_image?: TopicPhoto
-  slug?: string | null
-  style?: string | null
-}
-
-type RawTopicPage = RawTopicIndex & {
-  dfp?: string | null
-  featuredPostsCount?: number | null
-  heroUrl?: string | null
-  leading?: string | null
-  manualOrderOfSlideshowImages?: unknown
-  og_description?: string | null
-  posts?: RawTopicPost[] | null
-  postsCount?: number | null
-  slideshow_images?: TopicSlideshowImage[] | null
-  tags?: TopicPageTopic['tags'] | null
-  type?: string | null
+// The CMS exposes brief as an opaque JSON scalar.
+function isTopicDraft(value: unknown): value is NonNullable<TopicDraft> {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    'blocks' in value &&
+    Array.isArray(value.blocks) &&
+    value.blocks.every(
+      (block: unknown) =>
+        block !== null &&
+        typeof block === 'object' &&
+        (!('text' in block) || typeof block.text === 'string')
+    )
+  )
 }
 
 function toTopicDraft(value: unknown): TopicDraft {
-  if (value == null || typeof value !== 'object') {
-    return null
-  }
-
-  return value as TopicDraft
+  return isTopicDraft(value) ? value : null
 }
 
 function toSerializable<T>(value: T): T {
@@ -303,13 +287,8 @@ function fetchTopicSeoPostList(topicSlug: string, postsTake: number) {
   })
 }
 
-export function toTopicArticle(post: unknown): TopicArticle | null {
-  if (!post || typeof post !== 'object') {
-    return null
-  }
-
-  const raw = post as RawTopicPost
-  if (!raw.slug || !raw.title || !raw.id) {
+export function toTopicArticle(raw: TopicPostSource): TopicArticle | null {
+  if (!raw?.slug || !raw.title || !raw.id) {
     return null
   }
 
@@ -327,13 +306,8 @@ export function toTopicArticle(post: unknown): TopicArticle | null {
   }
 }
 
-export function toTopicIndexItem(topic: unknown): TopicIndexItem | null {
-  if (!topic || typeof topic !== 'object') {
-    return null
-  }
-
-  const raw = topic as RawTopicIndex
-  if (!raw.slug || !raw.name || !raw.id) {
+export function toTopicIndexItem(raw: TopicIndexSource): TopicIndexItem | null {
+  if (!raw?.slug || !raw.name || !raw.id) {
     return null
   }
 
@@ -356,17 +330,17 @@ function toManualOrderOfSlideshowImages(
     return null
   }
 
-  return value.flatMap((item) => {
+  return value.flatMap((item: unknown) => {
     if (!item || typeof item !== 'object' || !('id' in item)) {
       return []
     }
 
-    const id = (item as { id?: unknown }).id
+    const id = item.id
     return typeof id === 'string' ? [{ id }] : []
   })
 }
 
-function toTopicPageTopic(topic: RawTopicPage): TopicPageTopic | null {
+function toTopicPageTopic(topic: TopicDetailSource): TopicPageTopic | null {
   if (!topic.slug || !topic.name) {
     return null
   }
@@ -415,7 +389,7 @@ function resolveSlideshowImages(topic: TopicPageTopic): TopicSlideshowImage[] {
   return sortArrayWithOtherArrayId(
     slideshow_images,
     manualOrderOfSlideshowImages
-  ) as TopicSlideshowImage[]
+  )
 }
 
 function sortSeoPostsByPublishedDate(posts: TopicSeoPost[]) {
@@ -503,7 +477,7 @@ function buildTopicSeo(
 
 export async function loadPublishedTopicList(take: number, skip: number) {
   const response = await fetchTopicList(take, skip)
-  const topics = (response.data?.topics ?? []).flatMap((topic: unknown) => {
+  const topics = (response.data?.topics ?? []).flatMap((topic) => {
     const item = toTopicIndexItem(topic)
     return item ? [item] : []
   })
@@ -525,7 +499,7 @@ export async function loadTopicPage(
     return null
   }
 
-  let topic = toTopicPageTopic(rawTopic as RawTopicPage)
+  let topic = toTopicPageTopic(rawTopic)
 
   if (!topic) {
     return null
@@ -538,9 +512,7 @@ export async function loadTopicPage(
       0
     )
     const rawAllTopic = allPostsResponse.data?.topics?.[0]
-    const mapped = rawAllTopic
-      ? toTopicPageTopic(rawAllTopic as RawTopicPage)
-      : null
+    const mapped = rawAllTopic ? toTopicPageTopic(rawAllTopic) : null
     if (mapped) {
       topic = mapped
     }

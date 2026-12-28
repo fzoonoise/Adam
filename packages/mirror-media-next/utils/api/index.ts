@@ -5,7 +5,6 @@ import type { AxiosRequestConfig } from 'axios'
 import type { FetchAnnouncementsQuery } from '../../apollo/__generated__/content/graphql'
 import client from '../../apollo/apollo-client'
 import { fetchAnnouncements } from '../../apollo/query/announcements'
-import type { Topic } from '../../apollo/query/topics'
 import axiosInstance from '../../axios'
 import {
   URL_STATIC_HEADER_HEADERS,
@@ -17,6 +16,8 @@ import type { AnnouncementScopeValue } from '../../constants/announcement'
 import { DEFAULT_ANNOUNCEMENT_SCOPE } from '../../constants/announcement'
 import { processSettledResult } from '../response-processor'
 
+import type { HeaderTopics } from './header-static-json.schema'
+
 export type Category = {
   id: string
   slug: string
@@ -24,7 +25,7 @@ export type Category = {
   isMemberOnly: boolean
 }
 
-export type Topics = Topic[]
+export type Topics = HeaderTopics
 
 export type CategoryInHeadersDataSection = {
   id: string
