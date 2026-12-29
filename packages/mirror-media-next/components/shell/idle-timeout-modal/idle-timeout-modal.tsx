@@ -6,7 +6,7 @@ import axios from 'axios'
 import { cn } from '@/components/cn'
 import { useCarouselTickerPause } from '@/components/common/carousel-ticker'
 import { PopularNewsItem } from '@/components/shell/idle-timeout-modal/popular-news-item'
-import { Typography } from '@/components/ui'
+import { Button, DialogClose, Typography } from '@/components/ui'
 import { API_TIMEOUT, URL_STATIC_POPULAR_NEWS } from '@/config/index.mjs'
 import { IDLE_MODAL_LINK } from '@/constants'
 import { CUSTOMER_SERVICE_INFOS } from '@/constants/footer'
@@ -47,10 +47,6 @@ function IdleTimeoutModal({
       })
   }, [popularNews.length])
 
-  const handleClose = () => {
-    setIsIdle(false)
-  }
-
   if (!isIdle) return null
 
   return (
@@ -71,19 +67,28 @@ function IdleTimeoutModal({
                     loading="lazy"
                   />
 
-                  <div className="font-mm-sans text-mm-h5 text-mm-base-400 xl:self-end">
+                  <Dialog.Title className="font-mm-sans text-mm-h5 text-mm-base-400 xl:self-end">
                     您已閒置2分鐘，請點擊關閉按鈕或空白處，即可回到鏡週刊網站
-                  </div>
+                  </Dialog.Title>
                 </div>
-                <Image
-                  src="/images-next/close-modal.svg"
-                  alt="mirrormedia"
-                  width={32}
-                  height={32}
-                  loading="eager"
-                  className="absolute -top-5 -right-3 cursor-pointer xl:-top-7 xl:-right-15.5"
-                  onClick={handleClose}
-                />
+                <DialogClose
+                  render={
+                    <Button
+                      aria-label="關閉閒置視窗"
+                      size="icon-sm"
+                      variant="ghost"
+                      className="absolute -top-5 -right-3 rounded-mm-full border-0 hover:bg-transparent xl:-top-7 xl:-right-15.5"
+                    />
+                  }
+                >
+                  <Image
+                    src="/images-next/close-modal.svg"
+                    alt=""
+                    width={32}
+                    height={32}
+                    loading="eager"
+                  />
+                </DialogClose>
 
                 {popularNews.length ? (
                   <PopularNewsItem items={popularNews} />

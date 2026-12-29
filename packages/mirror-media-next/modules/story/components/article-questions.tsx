@@ -46,11 +46,11 @@ export default function ArticleQuestions({
             value={`item-${index + 1}`}
             className="border-b border-mm-neutral-400 last:border-none"
           >
-            <Accordion.Trigger className="group/panel gap-x2.5 grid w-full grid-cols-[1fr_10px] items-center p-2.5">
+            <Accordion.Trigger className="group/panel grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 p-2.5">
               <Typography
                 as="div"
                 variant="body-l"
-                className="text-start text-mm-base-700"
+                className="text-start wrap-anywhere text-mm-base-700"
               >
                 {faq.question}
               </Typography>

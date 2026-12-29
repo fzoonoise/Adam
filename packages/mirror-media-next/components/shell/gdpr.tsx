@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { Button } from '@/components/ui'
 import { Z_INDEX } from '@/constants'
 import useFirstScrollDetector from '@/hooks/useFirstScrollDetector'
 import {
@@ -53,13 +54,14 @@ export default function GDPRNotification() {
               </a>
               。
             </div>
-            <button
+            <Button
               type="button"
-              className="mt-[18px] flex h-[33px] w-[83px] items-center justify-center rounded-[4px] bg-white px-0 py-1 text-[14px] font-black text-mm-base-500 hover:bg-[#d8d8d8] hover:transition-all hover:duration-300 hover:ease-in-out md:mt-0 md:ml-[19px] md:h-14 md:w-[127px] md:py-2.5 md:text-[20px] legacy-xl:ml-[27px]"
+              variant="ghost"
+              className="mt-[18px] h-[33px] w-[83px] shrink rounded-[4px] border-0 bg-white px-0 py-1 font-[family-name:inherit] text-[14px] font-black text-mm-base-500 hover:bg-[#d8d8d8] hover:duration-300 hover:ease-in-out focus-visible:outline-white md:mt-0 md:ml-[19px] md:h-14 md:w-[127px] md:py-2.5 md:text-[20px] legacy-xl:ml-[27px]"
               onClick={handleAgree}
             >
               我同意
-            </button>
+            </Button>
           </div>
         )}
       </div>
