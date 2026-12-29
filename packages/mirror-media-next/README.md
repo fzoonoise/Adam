@@ -392,7 +392,8 @@ Mirror 不是 PWA（漸進式網頁應用程式）。目前 Service Worker 只�
 
 ### Data contracts（資料契約）
 
-- GraphQL 的 content、member 與 story schema snapshots（結構快照）存放於 `apollo/schema/`，GraphQL Codegen（GraphQL 程式碼生成）的輸出存放於 `apollo/__generated__/`。Schema 或 query 變更後執行 `pnpm codegen`，並以 `pnpm codegen:check` 確認生成結果一致；GraphQL response 不重複執行 Zod parse。
+- GraphQL 的 content、member 與 story schema snapshots（結構快照）存放於 `apollo/schema/`，GraphQL Codegen（GraphQL 程式碼生成）的輸出存放於 `apollo/__generated__/`。查詢或結構變更後執行 `pnpm codegen`，並以 `pnpm codegen:check` 確認生成結果一致。一般欄位沿用生成型別。
+- 生成型別為 `unknown` 的 `Json` 欄位由使用端以 Zod（執行期資料驗證）檢查。
 - GCS static JSON（GCS 靜態 JSON）、REST 與 repo 內的 SearchLite API 等沒有 server-enforced contract（伺服器強制契約）的資料邊界使用 Zod runtime validation（Zod 執行期驗證）。Monitor mode（監測模式）只記錄 schema 差異並保留既有 response；enforcement mode（強制模式）才會拒絕不符合 schema 的資料。
 
 ## Learn More

@@ -1,0 +1,126 @@
+import type { RawDraftContentState } from 'draft-js'
+import { z } from 'zod'
+
+import { monitorZodSafeParse } from '@/utils/zod-monitor'
+
+import type { FaqsAlgo } from '../story-types'
+
+// GraphQL's `Json` scalar maps to unknown in codegen.ts. Narrow brief and
+// content to RawDraftContentState while preserving custom CMS fields.
+const draftSchema = z
+  .object({
+    blocks: z.array(z.unknown()),
+    // The old reader also accepted indexed arrays. Normalize both forms by key.
+    entityMap: z.union([z.record(z.unknown()), z.array(z.unknown())]),
+  })
+  .passthrough()
+
+const rangeSchema = z.object({
+  offset: z.number().int().nonnegative(),
+  length: z.number().int().nonnegative(),
+})
+
+type InlineStyle =
+  RawDraftContentState['blocks'][number]['inlineStyleRanges'][number]['style']
+const blockSchema = z
+  .object({
+    key: z.string(),
+    text: z.string(),
+    type: z.string(),
+    // Broken formatting must not remove the paragraph or its valid ranges.
+    depth: z.number().int().nonnegative().catch(0),
+    entityRanges: z
+      .array(
+        rangeSchema.extend({ key: z.number().int() }).nullable().catch(null)
+      )
+      .catch([])
+      .transform((ranges) => ranges.filter((range) => range !== null)),
+    inlineStyleRanges: z
+      .array(
+        rangeSchema
+          .extend({
+            // Draft's built-in union omits CMS-defined style names.
+            style: z.custom<InlineStyle>((style) => typeof style === 'string'),
+          })
+          .nullable()
+          .catch(null)
+      )
+      .catch([])
+      .transform((ranges) => ranges.filter((range) => range !== null)),
+    data: z.record(z.unknown()).catch({}),
+  })
+  .passthrough()
+
+const entitySchema = z
+  .object({
+    type: z.string(),
+    mutability: z.enum(['IMMUTABLE', 'MUTABLE', 'SEGMENTED']),
+    data: z.record(z.unknown()),
+  })
+  .passthrough()
+
+export function toDraftContentState(
+  value: unknown,
+  field: 'brief' | 'content'
+): RawDraftContentState {
+  const boundary = `graphql:story:${field}`
+  if (value == null || value === 'DbNull') return { blocks: [], entityMap: {} }
+  const result = monitorZodSafeParse(draftSchema, value, {
+    boundary,
+    schemaName: 'draftSchema',
+  })
+  if (!result.success) return { blocks: [], entityMap: {} }
+
+  const entityMap: RawDraftContentState['entityMap'] = {}
+  for (const [key, item] of Object.entries(result.data.entityMap)) {
+    const entity = monitorZodSafeParse(entitySchema, item, {
+      boundary,
+      schemaName: 'entitySchema',
+    })
+    if (entity.success) entityMap[key] = entity.data
+  }
+  const blocks = result.data.blocks.flatMap((item) => {
+    const block = monitorZodSafeParse(blockSchema, item, {
+      boundary,
+      schemaName: 'blockSchema',
+    })
+    if (!block.success) return []
+    // Dangling references must not invalidate the remaining text or media.
+    block.data.entityRanges = block.data.entityRanges.filter(({ key }) =>
+      Object.hasOwn(entityMap, key)
+    )
+    return [block.data]
+  })
+  return { ...result.data, blocks, entityMap }
+}
+
+// `faqs_algo` is `null` whenever a post has no auto-generated FAQ (most
+// posts), so unlike `brief`/`content` there's no meaningful empty default to
+// fall back to — an unrecognized shape is treated the same as "no FAQ".
+const faqListSchema = z.object({
+  generated_at: z.string(),
+  faqs: z.array(z.unknown()),
+})
+const faqSchema = z.object({
+  question: z.string(),
+  answer: z.string(),
+  score: z.number().optional(),
+})
+
+export function toFaqsAlgo(value: unknown): FaqsAlgo | null {
+  if (value == null || value === 'DbNull') return null
+  const boundary = 'graphql:story:faqs_algo'
+  const result = monitorZodSafeParse(faqListSchema, value, {
+    boundary,
+    schemaName: 'faqListSchema',
+  })
+  if (!result.success) return null
+  const faqs = result.data.faqs.flatMap((item) => {
+    const faq = monitorZodSafeParse(faqSchema, item, {
+      boundary,
+      schemaName: 'faqSchema',
+    })
+    return faq.success ? [faq.data] : []
+  })
+  return { generated_at: result.data.generated_at, faqs }
+}

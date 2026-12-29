@@ -15,13 +15,13 @@ export type StoryPostQueryResult =
 // `faqs_algo`'s real shape, confirmed against live data from a post with
 // `auto_faq: true` — GraphQL only types it as the untyped `Json` scalar.
 export type FaqsAlgo = {
-  faqs: { question: string; answer: string; score: number }[]
+  faqs: { question: string; answer: string; score?: number }[]
   generated_at: string
 }
 
 // The view type the story capability works with: `brief`/`content` narrowed
 // from GraphQL's untyped `Json` scalar to real draft-js content, and
-// `faqs_algo` narrowed to its real shape (see fetchStoryPost's type guards).
+// `faqs_algo` narrowed to its real shape (see story-content.ts).
 // `Post` (the schema type) also has `trimmedContent`/`isFeatured`, but this
 // query doesn't select either and nothing in the story render tree reads
 // them, so they're left out rather than faked in. Every other field's

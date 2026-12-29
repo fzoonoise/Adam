@@ -1,7 +1,20 @@
+import { z } from 'zod'
+
 import type { FetchPostsQuery } from '@/apollo/__generated__/content/graphql'
 import { toImageSet } from '@/utils/image'
+import { monitorZodSafeParse } from '@/utils/zod-monitor'
 
 import type { ArticleListItemData } from './list-article-types'
+
+// Codegen types this JSON scalar as unknown. Older records use the DbNull sentinel.
+const listBriefSchema = z
+  .union([
+    z.literal('DbNull'),
+    z.object({
+      blocks: z.array(z.object({ text: z.string().optional() })).optional(),
+    }),
+  ])
+  .nullish()
 
 type ArticleListItemSource = NonNullable<FetchPostsQuery['posts']>[number]
 
@@ -23,12 +36,12 @@ function pickDisplaySection(sections: ArticleListItemData['sections']) {
 function toArticleListItemData(
   post: ArticleListItemSource
 ): ArticleListItemData {
+  const brief = monitorZodSafeParse(listBriefSchema, post.brief, {
+    boundary: 'graphql:posts:brief',
+    schemaName: 'listBriefSchema',
+  })
   return {
-    /*
-      Codegen types a JSON scalar as `unknown`,
-      so this one field still needs an assertion.
-    */
-    brief: post.brief as ArticleListItemData['brief'],
+    brief: brief.data ?? null,
     heroImage: post.heroImage
       ? {
           resized: toImageSet(post.heroImage.resized),
