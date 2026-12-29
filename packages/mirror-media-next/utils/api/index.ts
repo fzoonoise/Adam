@@ -16,7 +16,12 @@ import type { AnnouncementScopeValue } from '../../constants/announcement'
 import { DEFAULT_ANNOUNCEMENT_SCOPE } from '../../constants/announcement'
 import { processSettledResult } from '../response-processor'
 
-import type { HeaderTopics } from './header-static-json.schema'
+import {
+  parseFlashNews,
+  parseHeaderNavigation,
+  parseHeaderTopics,
+  parseMenuSections,
+} from './header-static-json.schema'
 
 export type Category = {
   id: string
@@ -25,31 +30,10 @@ export type Category = {
   isMemberOnly: boolean
 }
 
-export type Topics = HeaderTopics
-
-export type CategoryInHeadersDataSection = {
-  id: string
-  slug: string
-  name: string
-  isMemberOnly: boolean
-}
-
-export type HeadersDataSection = {
-  order: number
-  type: 'section'
-  slug: string
-  name: string
-  categories: CategoryInHeadersDataSection[]
-}
-
-export type HeadersDataCategory = {
-  order: number
-  type: 'category'
-  slug: string
-  name: string
-  isMemberOnly: boolean
-  sections: string[]
-}
+export type Topics = ReturnType<typeof parseHeaderTopics>
+export type HeadersDataSection = ReturnType<
+  typeof parseHeaderNavigation
+>[number]
 
 export type postsInColumnSection = {
   type: 'external' | 'story'
@@ -76,32 +60,8 @@ export type ColumnSectionResponse = {
   }
 }
 
-export type HeadersData = (HeadersDataSection | HeadersDataCategory)[]
-
-export type ShellFlashNews = {
-  id: string
-  slug: string
-  title: string
-}
-
-/**
- * A section's latest posts from the menu feed. The navigation flyout selects
- * two, while homepage categories use three.
- *
- * `heroImage` is null for posts that have no artwork, and `post_url` is an
- * absolute link into the environment that produced the file, so the shell
- * builds its own href from `slug` rather than following it across
- * environments.
- */
-export type ShellSectionPost = {
-  heroImage: string | null
-  id: string
-  publishedDate: string
-  slug: string
-  title: string
-}
-
-export type ShellSectionPosts = Record<string, ShellSectionPost[]>
+export type ShellFlashNews = ReturnType<typeof parseFlashNews>[number]
+export type ShellSectionPosts = ReturnType<typeof parseMenuSections>
 
 export type ShellHeaderData = {
   flashNewsData: ShellFlashNews[]
@@ -111,25 +71,6 @@ export type ShellHeaderData = {
 }
 
 export type AnnouncementQueryResult = ApolloQueryResult<FetchAnnouncementsQuery>
-
-type HeadersStaticJsonResponse = {
-  headers?: HeadersData
-}
-
-type TopicsStaticJsonResponse = {
-  topics?: Topics
-}
-
-type FlashNewsStaticJsonResponse = {
-  posts?: ShellFlashNews[]
-}
-
-type MenuSectionsStaticJsonResponse = {
-  sections?: {
-    slug?: string
-    posts?: ShellSectionPost[]
-  }[]
-}
 
 // Fetches static JSON by URL. Tries local GCS FUSE first, then falls back to HTTP via axios.
 const fetchStaticJsonByUrl = async <T>(
@@ -184,17 +125,11 @@ const errorLogger = (
  */
 const fetchShellNavigationData = async (): Promise<HeadersDataSection[]> => {
   try {
-    const response = await fetchStaticJsonByUrl<HeadersStaticJsonResponse>(
+    const response = await fetchStaticJsonByUrl<unknown>(
       URL_STATIC_HEADER_HEADERS
     )
-    const headers = Array.isArray(response.data.headers)
-      ? response.data.headers
-      : []
-
     // Order is applied by createShellNavigation, not here.
-    return headers.filter(
-      (header): header is HeadersDataSection => header.type === 'section'
-    )
+    return parseHeaderNavigation(response.data)
   } catch (err) {
     return errorLogger(err)
   }
@@ -202,11 +137,11 @@ const fetchShellNavigationData = async (): Promise<HeadersDataSection[]> => {
 
 const fetchShellFlashNews = async (): Promise<ShellFlashNews[]> => {
   try {
-    const response = await fetchStaticJsonByUrl<FlashNewsStaticJsonResponse>(
+    const response = await fetchStaticJsonByUrl<unknown>(
       URL_STATIC_POST_FLASH_NEWS
     )
 
-    return Array.isArray(response.data.posts) ? response.data.posts : []
+    return parseFlashNews(response.data)
   } catch (err) {
     return errorLogger(err)
   }
@@ -224,18 +159,10 @@ const fetchShellSectionPosts = async ({
   logFields,
 }: FetchShellSectionPostsOptions = {}): Promise<ShellSectionPosts> => {
   try {
-    const response = await fetchStaticJsonByUrl<MenuSectionsStaticJsonResponse>(
+    const response = await fetchStaticJsonByUrl<unknown>(
       URL_STATIC_MENU_SECTIONS
     )
-    const sections = Array.isArray(response.data.sections)
-      ? response.data.sections
-      : []
-
-    return Object.fromEntries(
-      sections
-        .filter((section) => section.slug && Array.isArray(section.posts))
-        .map((section) => [section.slug as string, section.posts ?? []])
-    )
+    return parseMenuSections(response.data)
   } catch (err) {
     return errorLogger(err, logFields)
   }
@@ -243,10 +170,8 @@ const fetchShellSectionPosts = async ({
 
 const fetchShellTopicsData = async (): Promise<Topics> => {
   try {
-    const response =
-      await fetchStaticJsonByUrl<TopicsStaticJsonResponse>(URL_STATIC_TOPICS)
-
-    return Array.isArray(response.data.topics) ? response.data.topics : []
+    const response = await fetchStaticJsonByUrl<unknown>(URL_STATIC_TOPICS)
+    return parseHeaderTopics(response.data)
   } catch (err) {
     return errorLogger(err)
   }

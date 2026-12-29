@@ -1,60 +1,148 @@
 import { z } from 'zod'
 
-const categoryInHeadersDataSectionSchema = z
-  .object({
-    id: z.string(),
-    slug: z.string(),
-    name: z.string(),
-    isMemberOnly: z.boolean(),
+import { monitorZodSafeParse } from '../zod-monitor'
+
+const navigationLinkSchema = z.object({
+  slug: z.string().trim().min(1),
+  name: z.string().trim().min(1),
+})
+const sectionSchema = navigationLinkSchema.extend({
+  order: z.number(),
+  type: z.literal('section'),
+  categories: z.array(z.unknown()),
+})
+const topicSchema = navigationLinkSchema.extend({ id: z.string().min(1) })
+const headersStaticJsonSchema = z.object({ headers: z.array(z.unknown()) })
+const topicsStaticJsonSchema = z.object({ topics: z.array(z.unknown()) })
+
+export function parseHeaderNavigation(input: unknown) {
+  const boundary = 'gcs-static-json:header_headers'
+  const { data } = monitorZodSafeParse(headersStaticJsonSchema, input, {
+    boundary,
+    schemaName: 'headersStaticJsonSchema',
   })
-  .passthrough()
 
-const headersDataSectionSchema = z
-  .object({
-    order: z.number(),
-    type: z.literal('section'),
-    slug: z.string(),
-    name: z.string(),
-    categories: z.array(categoryInHeadersDataSectionSchema),
+  return (data?.headers ?? []).flatMap((entry) => {
+    // Top-level categories are valid feed entries but are not navigation sections.
+    if (
+      entry &&
+      typeof entry === 'object' &&
+      'type' in entry &&
+      entry.type === 'category'
+    ) {
+      return []
+    }
+
+    const { data: section } = monitorZodSafeParse(sectionSchema, entry, {
+      boundary,
+      schemaName: 'sectionSchema',
+    })
+    if (!section) return []
+
+    const categories = section.categories.flatMap((category) => {
+      const result = monitorZodSafeParse(navigationLinkSchema, category, {
+        boundary,
+        schemaName: 'navigationLinkSchema',
+      })
+      return result.success ? [result.data] : []
+    })
+    return [{ ...section, categories }]
   })
-  .passthrough()
+}
 
-const headersDataCategorySchema = z
-  .object({
-    order: z.number(),
-    type: z.literal('category'),
-    slug: z.string(),
-    name: z.string(),
-    isMemberOnly: z.boolean(),
-    sections: z.array(z.string()),
+export function parseHeaderTopics(input: unknown) {
+  const boundary = 'gcs-static-json:header_topics'
+  const { data } = monitorZodSafeParse(topicsStaticJsonSchema, input, {
+    boundary,
+    schemaName: 'topicsStaticJsonSchema',
   })
-  .passthrough()
-
-const topicSchema = z
-  .object({
-    id: z.string(),
-    slug: z.string(),
-    name: z.string(),
+  return (data?.topics ?? []).flatMap((topic) => {
+    const result = monitorZodSafeParse(topicSchema, topic, {
+      boundary,
+      schemaName: 'topicSchema',
+    })
+    return result.success ? [result.data] : []
   })
-  .passthrough()
+}
 
-const headersDataSchema = z.array(
-  z.discriminatedUnion('type', [
-    headersDataSectionSchema,
-    headersDataCategorySchema,
-  ])
-)
+const postLinkSchema = z.object({
+  id: z.string().min(1),
+  slug: z.string().trim().nullable(),
+  title: z.string().nullable(),
+})
 
-export const headersStaticJsonSchema = z
-  .object({
-    headers: headersDataSchema,
+const flashNewsSchema = z.object({ posts: z.array(z.unknown()) })
+
+export function parseFlashNews(input: unknown) {
+  const boundary = 'gcs-static-json:header_posts'
+  const result = monitorZodSafeParse(flashNewsSchema, input, {
+    boundary,
+    schemaName: 'flashNewsSchema',
   })
-  .passthrough()
+  if (!result.success) return []
 
-export const topicsStaticJsonSchema = z
-  .object({
-    topics: z.array(topicSchema),
+  return result.data.posts.flatMap((post) => {
+    const { data } = monitorZodSafeParse(postLinkSchema, post, {
+      boundary,
+      schemaName: 'postLinkSchema',
+    })
+    if (!data?.slug || !data.title?.trim()) return []
+    return [{ id: data.id, slug: data.slug, title: data.title }]
   })
-  .passthrough()
+}
 
-export type HeaderTopics = z.infer<typeof topicsStaticJsonSchema>['topics']
+/**
+ * A section's latest posts from the menu feed. The navigation flyout selects
+ * two, while homepage categories use three.
+ *
+ * `heroImage` is null for posts that have no artwork, and `post_url` is an
+ * absolute link into the environment that produced the file, so the shell
+ * builds its own href from `slug` rather than following it across
+ * environments.
+ */
+const menuPostSchema = postLinkSchema.extend({
+  heroImage: z.string().nullish(),
+  publishedDate: z.string().nullish(),
+})
+const menuSectionSchema = z.object({
+  slug: z.string().min(1),
+  posts: z.array(z.unknown()),
+})
+const menuSectionsSchema = z.object({ sections: z.array(z.unknown()) })
+
+export function parseMenuSections(input: unknown) {
+  const boundary = 'gcs-static-json:menu_sections_latest'
+  const result = monitorZodSafeParse(menuSectionsSchema, input, {
+    boundary,
+    schemaName: 'menuSectionsSchema',
+  })
+
+  const entries = []
+  for (const item of result.data?.sections ?? []) {
+    const { data: section } = monitorZodSafeParse(menuSectionSchema, item, {
+      boundary,
+      schemaName: 'menuSectionSchema',
+    })
+    if (!section) continue
+
+    const posts = section.posts.flatMap((post) => {
+      const { data } = monitorZodSafeParse(menuPostSchema, post, {
+        boundary,
+        schemaName: 'menuPostSchema',
+      })
+      if (!data?.slug || !data.title?.trim()) return []
+      return [
+        {
+          id: data.id,
+          slug: data.slug,
+          title: data.title,
+          heroImage: data.heroImage || null,
+          publishedDate: data.publishedDate ?? '',
+        },
+      ]
+    })
+    entries.push([section.slug, posts] as const)
+  }
+
+  return Object.fromEntries(entries)
+}
