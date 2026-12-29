@@ -234,11 +234,7 @@ export default [
           patterns: [
             routePolicyRestriction,
             {
-              group: [
-                '@/modules/externals/**',
-                '../externals/**',
-                '../../externals/**',
-              ],
+              regex: '^(@/modules/|(\\.\\./)+(modules/)?)externals(/|$)',
               message:
                 'External article helpers must not depend on listing flows.',
             },
@@ -256,12 +252,8 @@ export default [
           patterns: [
             routePolicyRestriction,
             {
-              group: [
-                '@/modules/account/**',
-                '@/modules/authentication/**',
-                '../account/**',
-                '../authentication/**',
-              ],
+              regex:
+                '^(@/modules/|(\\.\\./)+(modules/)?)(account|authentication)(/|$)',
               message:
                 'The shared membership capability must not depend on account or authentication flows.',
             },
