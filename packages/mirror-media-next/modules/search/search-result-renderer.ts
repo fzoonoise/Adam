@@ -1,9 +1,40 @@
+import { z } from 'zod'
+
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
 import { pickDisplaySection } from '@/modules/list-article/list-article-data'
 import type { ArticleListItemData } from '@/modules/list-article/list-article-types'
+import { misoUrlSchema } from '@/utils/miso'
 import { transformTimeDataIntoDotFormat } from '@/utils/time'
+import { monitorZodSafeParse } from '@/utils/zod-monitor'
 
-import type { MisoLayout, MisoProduct } from './search-types'
+import type { MisoLayout } from './search-types'
+
+const searchProductSchema = z.object({
+  product_id: z.string().min(1),
+  title: z.string().refine((value) => value.trim().length > 0),
+  url: misoUrlSchema,
+  cover_image: misoUrlSchema.nullish().catch(null),
+  published_at: z.union([z.string(), z.number()]).nullish().catch(null),
+  snippet: z.string().nullish().catch(null),
+  /** [sectionName, sectionSlug] */
+  tags: z.array(z.string()).nullish().catch(null),
+})
+const productsSchema = z.array(z.unknown())
+
+// The SDK inserts these strings as HTML. Keep text and attribute values inert.
+function escapeHtml(text: string) {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+}
+
+function renderSnippet(text: string) {
+  // Keep simple highlights without passing through attributes or other markup.
+  return escapeHtml(text).replace(/&lt;(\/?(?:mark|em|b|strong))&gt;/gi, '<$1>')
+}
 
 /**
  * Miso `tags` 是重複的 `[name, slug]`。一組就只有一個 section；
@@ -34,46 +65,53 @@ function sectionsFromSearchTags(
 export function renderProduct(
   _layout: MisoLayout,
   _state: unknown,
-  product: MisoProduct
+  input: unknown
 ) {
+  const { data: product } = monitorZodSafeParse(searchProductSchema, input, {
+    boundary: 'miso:search:product',
+    schemaName: 'searchProductSchema',
+  })
+  if (!product) return ''
+  const title = escapeHtml(product.title)
   const sectionName =
-    pickDisplaySection(sectionsFromSearchTags(product.tags))?.name ?? ''
+    pickDisplaySection(sectionsFromSearchTags(product.tags ?? undefined))
+      ?.name ?? ''
   const publishedDate = transformTimeDataIntoDotFormat(
-    String(product.published_at)
+    String(product.published_at ?? '')
   )
-  const href = product.url
+  const href = escapeHtml(product.url)
 
   return `
     <a
       class="relative block hover:no-underline sm:flex sm:items-center sm:gap-mm-xl"
       data-role="item"
-      data-miso-product-id="${product.product_id}"
+      data-miso-product-id="${escapeHtml(product.product_id)}"
       data-story-list="search_list"
       href="${href}"
     >
       <div class="relative mb-mm-l aspect-[330/220] w-full overflow-hidden sm:mb-0 sm:aspect-auto sm:h-[127px] sm:w-[179px] sm:shrink-0">
         <img
           class="h-full w-full object-cover"
-          src="${product.cover_image ?? DEFAULT_OG_IMAGE_URL}"
-          alt="${product.title}"
+          src="${escapeHtml(product.cover_image ?? DEFAULT_OG_IMAGE_URL)}"
+          alt="${title}"
           loading="lazy"
         />
       </div>
       ${
         sectionName
-          ? `<span class="m-0 font-mm-sans text-mm-subtitle absolute top-0 left-0 flex h-6 items-center bg-mm-base-600 px-2.5 text-mm-second-100 sm:hidden">${sectionName}</span>`
+          ? `<span class="m-0 font-mm-sans text-mm-subtitle absolute top-0 left-0 flex h-6 items-center bg-mm-base-600 px-2.5 text-mm-second-100 sm:hidden">${escapeHtml(sectionName)}</span>`
           : ''
       }
       <div>
         <h2 class="m-0 font-mm-sans text-mm-h5 mb-mm-l line-clamp-2 text-mm-neutral-800 sm:mb-1">${
-          product.title
+          title
         }</h2>
         <span class="m-0 font-mm-sans text-mm-caption-l block text-[#a1a1a1] sm:text-mm-caption-s sm:text-mm-neutral-700">${
           publishedDate ?? ''
         }</span>
-        <p class="m-0 font-mm-body text-mm-body-s hidden text-mm-neutral-500 sm:line-clamp-2">${
+        <p class="m-0 font-mm-body text-mm-body-s hidden text-mm-neutral-500 sm:line-clamp-2">${renderSnippet(
           product.snippet ?? ''
-        }</p>
+        )}</p>
       </div>
     </a>`
 }
@@ -81,7 +119,7 @@ export function renderProduct(
 export function renderList(
   layout: MisoLayout,
   state: unknown,
-  products: MisoProduct[]
+  products: unknown
 ) {
   return `<div class="flex flex-col gap-mm-2xl" data-role="list">${layout.templates.items(
     layout,
@@ -93,12 +131,18 @@ export function renderList(
 export function renderItems(
   layout: MisoLayout,
   state: unknown,
-  products: MisoProduct[]
+  products: unknown
 ) {
-  return products
-    .map(
-      (item) => `<div>${layout.templates.product(layout, state, item)}</div>`
-    )
+  const { data } = monitorZodSafeParse(productsSchema, products, {
+    boundary: 'miso:search:items',
+    schemaName: 'productsSchema',
+  })
+  if (!data) return ''
+  return data
+    .map((item) => {
+      const html = layout.templates.product(layout, state, item)
+      return html ? `<div>${html}</div>` : ''
+    })
     .join('')
 }
 

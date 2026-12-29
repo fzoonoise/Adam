@@ -1,4 +1,20 @@
+import { z } from 'zod'
+
 import { MISO_API_KEY } from '../config/index.mjs'
+
+// Both recommendation cards and search results use these URLs directly.
+export const misoUrlSchema = z
+  .string()
+  .trim()
+  .refine((value) => {
+    if (!/^(https?:\/\/|\/(?![/\\]))/i.test(value)) return false
+    try {
+      const url = new URL(value, 'https://www.mirrormedia.mg')
+      return url.protocol === 'https:' || url.protocol === 'http:'
+    } catch {
+      return false
+    }
+  })
 
 const buildMisoUrl = (endpoint: string): URL => {
   const url = new URL(endpoint)

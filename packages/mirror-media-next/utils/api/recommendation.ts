@@ -1,27 +1,29 @@
+import { z } from 'zod'
+
 import { MISO_ENDPOINTS } from '../../config/index.mjs'
-import { buildMisoUrl, formatStoryId, misoFetch } from '../../utils/miso'
+import { buildMisoUrl, formatStoryId, misoFetch, misoUrlSchema } from '../miso'
+import { monitorZodSafeParse } from '../zod-monitor'
+
+const recommendationsSchema = z.object({
+  data: z.object({ products: z.array(z.unknown()) }),
+})
+
+const productSchema = z.object({
+  product_id: z.string().regex(/^mirrormedia_(story|external)_[^\s/?#]+$/),
+  title: z.string().nullish(),
+  url: misoUrlSchema.nullish().catch(null),
+  cover_image: misoUrlSchema.nullish().catch(null),
+})
 
 type RelatedStoriesResponse = {
-  message: string
-  data: {
-    took: number
-    miso_id: string
-    products: {
-      product_id: string
-      title?: string
-      url?: string
-      cover_image?: string
-      _boosted?: boolean
-      _order_by: unknown[]
-    }[]
-  }
+  data: { products: z.infer<typeof productSchema>[] }
 }
 
 export async function getRelatedStories(
   storySlug: string,
   filterIds: string[],
   takeCount = 4,
-  storyType: string
+  storyType: 'story' | 'external'
 ): Promise<RelatedStoriesResponse | []> {
   const url = buildMisoUrl(MISO_ENDPOINTS.relatedStories)
 
@@ -72,16 +74,31 @@ export async function getRelatedStories(
 
   try {
     const response = await misoFetch(url, defaultParams)
-    const result = await response.json()
+    if (!response.ok) return []
 
-    // Basic validation
-    if (!result || typeof result !== 'object') {
-      throw new Error('Invalid response format from related stories API')
-    }
+    const boundary = `miso:related:${storyType}`
+    const result = monitorZodSafeParse(
+      recommendationsSchema,
+      await response.json(),
+      {
+        boundary,
+        schemaName: 'recommendationsSchema',
+      }
+    )
+    if (!result.success) return []
 
-    return result
-  } catch (err) {
-    console.error(err)
+    const products = result.data.data.products.flatMap((item) => {
+      const { data } = monitorZodSafeParse(productSchema, item, {
+        boundary,
+        schemaName: 'productSchema',
+      })
+      return data?.product_id.startsWith(`mirrormedia_${storyType}_`)
+        ? [data]
+        : []
+    })
+    return { data: { products } }
+  } catch {
+    console.error('Unable to load MISO recommendations')
     return []
   }
 }

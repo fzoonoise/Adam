@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/router'
+import { z } from 'zod'
 
 import { MISO_API_KEY } from '@/config/index.mjs'
 import MisoScript from '@/modules/miso/miso-script'
+import { monitorZodSafeParse } from '@/utils/zod-monitor'
 
 import {
   insertSortElement,
@@ -10,7 +12,11 @@ import {
   renderList,
   renderProduct,
 } from '../search-result-renderer'
-import type { MisoAnswerEvent, MisoWindow, MisoWorkflow } from '../search-types'
+import type { MisoWindow, MisoWorkflow } from '../search-types'
+
+const answerRequestSchema = z.object({
+  payload: z.object({ q: z.string().trim().min(1) }),
+})
 
 type MisoSearchProps = {
   searchTerms: string
@@ -91,12 +97,18 @@ export default function MisoSearch({ searchTerms }: MisoSearchProps) {
               ],
             },
           })
-          workflow.answer.on(
-            'request',
-            ({ payload: { q } }: MisoAnswerEvent) => {
-              router.push(`/search/${q}`, undefined, { shallow: true })
-            }
-          )
+          workflow.answer.on('request', (event) => {
+            const { data } = monitorZodSafeParse(answerRequestSchema, event, {
+              boundary: 'miso:search:request',
+              schemaName: 'answerRequestSchema',
+            })
+            if (!data) return
+            router.push(
+              `/search/${encodeURIComponent(data.payload.q)}`,
+              undefined,
+              { shallow: true }
+            )
+          })
 
           // wait for styles to be loaded
           await client.ui.ready
