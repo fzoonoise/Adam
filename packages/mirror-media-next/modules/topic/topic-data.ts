@@ -1,3 +1,5 @@
+import { z } from 'zod'
+
 import type {
   FetchTopicQuery,
   FetchTopicsQuery as ContentFetchTopicsQuery,
@@ -15,6 +17,7 @@ import { DEFAULT_OG_IMAGE_URL } from '@/constants'
 import { sortArrayWithOtherArrayId } from '@/modules/topic/sort-by-id'
 import { toImageSet } from '@/utils/image'
 import { toTaipeiISOString } from '@/utils/time'
+import { monitorZodSafeParse } from '@/utils/zod-monitor'
 
 import { parseUrl } from './parse-url'
 import type {
@@ -41,23 +44,20 @@ type TopicIndexSource = NonNullable<
 >[number]
 
 // The CMS exposes brief as an opaque JSON scalar.
-function isTopicDraft(value: unknown): value is NonNullable<TopicDraft> {
-  return (
-    value !== null &&
-    typeof value === 'object' &&
-    'blocks' in value &&
-    Array.isArray(value.blocks) &&
-    value.blocks.every(
-      (block: unknown) =>
-        block !== null &&
-        typeof block === 'object' &&
-        (!('text' in block) || typeof block.text === 'string')
-    )
-  )
-}
+const topicDraftSchema = z
+  .object({
+    blocks: z.array(z.object({ text: z.string().optional() }).passthrough()),
+  })
+  .passthrough()
 
 function toTopicDraft(value: unknown): TopicDraft {
-  return isTopicDraft(value) ? value : null
+  if (value == null || value === 'DbNull') return null
+
+  const result = monitorZodSafeParse(topicDraftSchema, value, {
+    boundary: 'graphql:topic:brief',
+    schemaName: 'topicDraftSchema',
+  })
+  return result.data ?? null
 }
 
 function toSerializable<T>(value: T): T {
@@ -323,20 +323,27 @@ export function toTopicIndexItem(raw: TopicIndexSource): TopicIndexItem | null {
   }
 }
 
+// Only the photo ID affects the order. The CMS label may be null.
+const slideshowOrderItemSchema = z.object({ id: z.string().min(1) })
+
 function toManualOrderOfSlideshowImages(
   value: unknown
 ): TopicPageTopic['manualOrderOfSlideshowImages'] {
-  if (!Array.isArray(value)) {
-    return null
-  }
+  if (value == null || value === 'DbNull') return null
 
-  return value.flatMap((item: unknown) => {
-    if (!item || typeof item !== 'object' || !('id' in item)) {
-      return []
-    }
+  const boundary = 'graphql:topic:manualOrderOfSlideshowImages'
+  const list = monitorZodSafeParse(z.array(z.unknown()), value, {
+    boundary,
+    schemaName: 'slideshowOrder',
+  })
+  if (!list.success) return null
 
-    const id = item.id
-    return typeof id === 'string' ? [{ id }] : []
+  return list.data.flatMap((item) => {
+    const result = monitorZodSafeParse(slideshowOrderItemSchema, item, {
+      boundary,
+      schemaName: 'slideshowOrderItemSchema',
+    })
+    return result.success ? [result.data] : []
   })
 }
 
