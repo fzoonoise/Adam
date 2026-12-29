@@ -4,8 +4,7 @@
   "scripts": {
     "prepare": "husky install",
     "typecheck": "pnpm -r run typecheck",
-    "codegen:check": "pnpm -r run codegen:check",
-    "check:no-new-js": "pnpm -r run check:no-new-js"
+    "codegen:check": "pnpm -r run codegen:check"
   },
   "version": "0.0.0",
   "devDependencies": {

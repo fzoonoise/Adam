@@ -208,7 +208,7 @@ packages/mirror-media-next/
 ├── constants/                          # Cross-cutting constants; review touched files
 ├── firebase/                           # Firebase client/admin integration boundary
 ├── hooks/                              # Proven cross-cutting browser hooks
-├── mocks/                              # Development fixtures and mock server
+├── mocks/                              # Development fixtures and Express server (server.ts)
 ├── public/                             # Runtime assets and generated public artifacts
 ├── scripts/                            # Package tooling
 ├── service-worker/                     # Auth-only service worker source
@@ -336,11 +336,10 @@ Route 與 capability 是不同分類軸：route 是 framework／runtime entry（
 - Capability component 可知道領域型別與行為；`components/common/` 與 `components/ui/` 不可知道 business entity（業務實體），也不可用 slots（插槽）或泛型 props 隱藏原本清楚的領域耦合。
 - 手寫型別與 validation schema（驗證結構）跟隨其 owner；route-only 型別留在 route，capability 型別留在 module，generated output（生成產物）維持 generator-owned boundary（生成器所有權邊界）。
 - 不建立空目錄、`.gitkeep`、props-only page facade 或雙軌新舊實作。
-- 新 application files 一律使用 `.ts`／`.tsx`；Legacy `.js`／`.jsx` 搬移時必須同步完成型別遷移。
 
 ### Dependency boundaries（依賴邊界）
 
-`modules/**` 不得匯入 `pages/**`，以及 `modules/membership/` 不得依賴 `modules/account/` 或 `modules/authentication/`，這兩條與外稿詳情不得反向依賴外稿列表的規則由 `eslint.config.mjs` 強制；以下其餘邊界靠 code review 維持。
+`modules/**` 不得匯入 `pages/**`，`modules/membership/` 不得依賴 `modules/account/` 或 `modules/authentication/`，外稿詳情不得反向依賴外稿列表。`eslint.config.mjs` 對這些規則與上述共用文章模組的限制檢查靜態匯入。動態載入、間接相依與下列邊界由程式碼審查確認。
 
 - `pages/**` 可組合業務模組、全站外框、共用元件與設計系統元件，但不可依賴另一個 page 的 route policy。
 - Module components／hooks 可依賴同 module、核准的其他 capability public contract、common、design-system UI 與 browser-safe utilities。
@@ -361,7 +360,6 @@ Route 與 capability 是不同分類軸：route 是 framework／runtime entry（
 ```bash
 pnpm lint
 pnpm typecheck
-NO_NEW_JS_BASE_REF=upstream/dev pnpm check:no-new-js
 pnpm codegen:check
 node --test modules/story/data/story-page-props.test.ts utils/gtm/story-list.test.ts utils/weekly-api-server-url.test.ts modules/paper-magazine/newebpay.test.ts
 pnpm build
@@ -376,7 +374,7 @@ pnpm build
 - Framework and routing（框架與路由）：使用 Next.js 15.5.22、React 19.2.7 與 Pages Router（頁面路由器）。升級 Next.js 16 前必須先驗證 Turbopack（打包工具）與 SVG、GraphQL 等既有 webpack loaders（webpack 載入器）的相容性。
 - App Router（應用程式路由器）：目前未使用。若要導入，必須同時設計 `getServerSideProps`、styled-components SSR、Apollo SSR 與會員個人化驗證流程的替代方案；不可只搬移路由檔案。
 - Deployment（部署）：Docker runtime（Docker 執行期）依賴 `output: 'standalone'`、monorepo output tracing（單一儲存庫輸出追蹤）與 repository-root build context（儲存庫根目錄建置上下文）。調整 Next.js、pnpm workspace 或 Dockerfile 後，必須確認能建置與啟動。
-- TypeScript：採 `strict: true`、`allowJs: true` 漸進遷移；既有 JavaScript 可繼續維護，但不得新增 application（應用程式）`.js`／`.jsx` 檔，請使用 `.ts`／`.tsx`。
+- 應用程式及測試使用 `.ts`／`.tsx`，啟用 `strict: true`、`allowJs: false`。工具與設定入口可保留 `.mjs`，供應用程式匯入的設定檔需有對應的 `.d.mts`。新增檔案的副檔名由程式碼審查確認。
 
 ### Auth-only Service Worker（僅供身分驗證的服務工作執行緒）
 
@@ -439,16 +437,6 @@ Ref: [ECMAScript modules | Node.js](https://nodejs.org/api/esm.html#enabling)
 這些頁面上的部分 `className` 可能是前人刻意保留，用於 CMS 傳遞的自訂 CSS style，用來覆寫原有樣式。
 
 請勿隨意刪除或更動，避免造成某些特定頁面樣式錯誤。
-
-### 既有 JavaScript 使用 JSDoc 寫出與 TypeScript 中 `as const` 等效的註解
-
-此寫法只供尚未遷移的既有 JavaScript 使用；新增或重寫的 application code 請使用 TypeScript 與 `as const`，不得新增 `.js`／`.jsx` 檔。
-
-```
-/** @type {const} */ ([something])
-```
-
-ref: https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html#casts
 
 ## Environment Variables (環境變數)
 

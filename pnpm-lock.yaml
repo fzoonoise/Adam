@@ -213,6 +213,9 @@ importers:
       '@types/draft-js':
         specifier: ^0.11.20
         version: 0.11.20
+      '@types/express':
+        specifier: 4.17.21
+        version: 4.17.21
       '@types/facebook-js-sdk':
         specifier: ^3.3.6
         version: 3.3.6
