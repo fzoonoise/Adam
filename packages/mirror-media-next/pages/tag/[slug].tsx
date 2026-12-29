@@ -17,6 +17,7 @@ import {
 } from '@/modules/list-article/list-article-data'
 import type { ArticleListItemData } from '@/modules/list-article/list-article-types'
 import TagArticles from '@/modules/tag/components/tag-articles'
+import { TagBreadcrumbJsonLd } from '@/modules/tag/components/tag-breadcrumb-json-ld'
 import {
   fetchPostsByTagSlug,
   fetchTagByTagSlug,
@@ -58,7 +59,7 @@ type TagPageProps = {
   headerData: ShellHeaderData
   posts: ArticleListItemData[]
   postsCount: number
-  tag: { name: string; slug: string }
+  tag: { name: string | null; slug: string | null }
 }
 
 export default function TagPage({
@@ -70,13 +71,14 @@ export default function TagPage({
   const { shouldShowAd, isLogInProcessFinished } = useDisplayAd()
 
   const latestTitles = getTagDescriptionFromLatestPosts(posts)
-  const metaDescription = `搜尋${tag.name}共找到${postsCount}篇新聞－鏡週刊 Mirror Media。最新發佈${tag.name}：${latestTitles}`
+  const tagName = tag.name ?? ''
+  const metaDescription = `搜尋${tagName}共找到${postsCount}篇新聞－鏡週刊 Mirror Media。最新發佈${tagName}：${latestTitles}`
 
   return (
     <>
       <PageShell
         head={{
-          title: `${tag.name} - 關鍵字`,
+          title: `${tagName} - 關鍵字`,
           description: metaDescription,
           ogDescription: metaDescription,
           robotsMetaContent: postsCount < 5 ? 'noindex' : undefined,
@@ -85,6 +87,7 @@ export default function TagPage({
         headerData={headerData}
       >
         <ItemListJsonLd items={posts} totalCount={postsCount} />
+        <TagBreadcrumbJsonLd tag={tag} />
         <ListPageMain>
           <GPT_Placeholder
             shouldShowAd={shouldShowAd}
@@ -95,13 +98,13 @@ export default function TagPage({
             )}
           </GPT_Placeholder>
 
-          {tag.name && (
+          {tagName && (
             <Typography
               as="h1"
               variant="h3"
               className="mt-mm-2xl mb-mm-2xl text-mm-base-700 sm:ml-mm-xl md:mx-0 md:mb-mm-3xl xl:mt-mm-3xl xl:mb-mm-l"
             >
-              {tag.name}
+              {tagName}
             </Typography>
           )}
 
@@ -113,7 +116,7 @@ export default function TagPage({
                 posts={posts}
                 postsCount={postsCount}
                 renderPageSize={RENDER_PAGE_SIZE}
-                tagSlug={tag.slug}
+                tagSlug={tag.slug ?? ''}
               />
             </div>
 
@@ -187,8 +190,8 @@ export const getServerSideProps = (async ({ query, req, res }) => {
   }
 
   const tag = {
-    name: tagData.tag.name ?? '',
-    slug: tagData.tag.slug ?? '',
+    name: tagData.tag.name,
+    slug: tagData.tag.slug,
   }
 
   const [postsCount, postsResult] = processSettledResult(
@@ -214,7 +217,7 @@ export const getServerSideProps = (async ({ query, req, res }) => {
 
   return {
     props: {
-      dataLayer: buildSingleCatDataLayer(tag.name),
+      dataLayer: buildSingleCatDataLayer(tag.name ?? ''),
       headerData,
       posts,
       postsCount,

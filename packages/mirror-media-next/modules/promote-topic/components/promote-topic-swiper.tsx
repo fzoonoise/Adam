@@ -2,6 +2,7 @@ import 'swiper/css'
 import 'swiper/css/pagination'
 
 import { useState } from 'react'
+import { useRouter } from 'next/router'
 import type { Swiper as SwiperInstance } from 'swiper'
 import { Pagination } from 'swiper'
 import { Swiper, SwiperSlide } from 'swiper/react'
@@ -26,12 +27,14 @@ export default function PromoteTopicSwiper({ list }: PromoteTopicSwiperProps) {
   const [shouldShow, setShouldShow] = useState(true)
   const [swiper, setSwiper] = useState<SwiperInstance | null>(null)
   const shouldLoop = list.length > 1
+  const { pathname } = useRouter()
+  const isHidden = !shouldShow || pathname === '/magazine/[book]/[issue]'
   const { carouselRef, interactionProps } = useCarouselTicker({
-    isActive: shouldShow && shouldLoop,
+    isActive: !isHidden && shouldLoop,
     onTick: () => swiper?.slideNext(),
   })
 
-  if (!shouldShow || !list.length) return null
+  if (isHidden || !list.length) return null
 
   return (
     <div
