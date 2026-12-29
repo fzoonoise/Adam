@@ -2,13 +2,14 @@
  * These functions should be used on server-side only
  */
 
-import type { AxiosResponse } from 'axios'
 import axios from 'axios'
 import Redis from 'ioredis'
 import { z } from 'zod'
 
 import { API_TIMEOUT } from '../../config/index.mjs'
 import { SEARCH_NUM } from '../../constants/search'
+import { getUpstreamErrorMetadata } from '../log/upstream-error'
+import { monitorZodSafeParse } from '../zod-monitor'
 
 const {
   URL_SEARCH = '',
@@ -20,6 +21,8 @@ const {
 } = process.env
 
 const MAX_SEARCH_AMOUNT = 100
+// Bound work even if every page is empty and every token is distinct.
+const MAX_SEARCH_PAGES = 100
 
 const redisInstance = new Redis({
   host: REDIS_HOST,
@@ -35,41 +38,50 @@ const searchQuerySchema = z.object({
   take: z.number().int().min(1).optional().default(SEARCH_NUM),
 })
 
-export type StructData = {
-  author?: string[]
-  datePublished?: string[]
-  dateModified?: string[]
-  'page-type'?: string[]
-  'page-slug'?: string[]
-  'page-image'?: string[]
-  'section-slug'?: string[]
-  'section-name'?: string[]
-  'article-description'?: string[]
-}
+// Preserve additional provider fields returned by the public search endpoint.
+const stringList = z.array(z.string()).optional()
+const structDataSchema = z
+  .object({
+    author: stringList,
+    datePublished: stringList,
+    dateModified: stringList,
+    'page-type': stringList,
+    'page-slug': stringList,
+    'page-image': stringList,
+    'section-slug': stringList,
+    'section-name': stringList,
+    'article-description': stringList,
+  })
+  .passthrough()
 
-export type DerivedStructData = {
-  title: string
-  link: string
-  displayLink: string
-  htmlTitle: string
-}
+const derivedStructDataSchema = z
+  .object({
+    title: z.string().optional(),
+    link: z.string().optional(),
+    displayLink: z.string().optional(),
+    htmlTitle: z.string().optional(),
+  })
+  .passthrough()
 
-export type Document = {
-  id: string
-  structData?: StructData
-  derivedStructData?: DerivedStructData
-}
+const documentSchema = z
+  .object({
+    id: z.string().min(1),
+    structData: structDataSchema.optional(),
+    derivedStructData: derivedStructDataSchema.optional(),
+  })
+  .passthrough()
 
-type Item = {
-  id: string
-  document: Document
-}
-
-type SearchResult = {
-  results: Item[]
-  totalSize: number
-  nextPageToken?: string
-}
+const searchItemSchema = z.object({ document: documentSchema })
+const searchPageSchema = z
+  .object({
+    // An empty repeated field can be omitted from the JSON response.
+    results: z.array(z.unknown()).default([]),
+    nextPageToken: z.string().optional(),
+  })
+  .passthrough()
+  .refine((page) => !('error' in page))
+const cachedDocumentsSchema = z.array(documentSchema)
+type Document = z.infer<typeof documentSchema>
 
 type Result = {
   success: boolean
@@ -79,18 +91,88 @@ type Result = {
 
 type SearchQuery = z.input<typeof searchQuerySchema>
 
-const getErrorMessage = (error: unknown): string => {
-  if (typeof error === 'object' && error !== null && 'message' in error) {
-    return String(error.message)
+async function readCachedDocuments(key: string): Promise<Document[] | null> {
+  try {
+    const cached = await redisInstance.get(key)
+    if (cached === null) return null
+
+    const result = monitorZodSafeParse(
+      cachedDocumentsSchema,
+      JSON.parse(cached),
+      {
+        boundary: 'redis:search',
+        schemaName: 'cachedDocumentsSchema',
+      }
+    )
+    return result.data ?? null
+  } catch (error) {
+    console.warn(
+      JSON.stringify({
+        severity: 'WARNING',
+        message: 'Unable to read search cache',
+        ...getUpstreamErrorMetadata(error),
+      })
+    )
+    return null
   }
-  return String(error)
 }
 
-const getErrorStack = (error: unknown): unknown => {
-  if (typeof error === 'object' && error !== null && 'stack' in error) {
-    return error.stack
+async function fetchSearchDocuments(query: string) {
+  let hasInvalidItems = false
+  const documents: Document[] = []
+  const seenTokens = new Set<string>()
+  let pageToken: string | undefined
+  do {
+    /** @see https://cloud.google.com/generative-ai-app-builder/docs/reference/rest/v1/projects.locations.collections.engines.servingConfigs/searchLite */
+    const response = await axios.post<unknown>(
+      URL_SEARCH,
+      {
+        query,
+        pageSize: 50,
+        pageToken,
+      },
+      { timeout: API_TIMEOUT }
+    )
+    const page = monitorZodSafeParse(searchPageSchema, response.data, {
+      boundary: 'search:searchLite',
+      schemaName: 'searchPageSchema',
+    })
+    if (!page.success) return { failure: 'Invalid search response' } as const
+
+    const { results, nextPageToken } = page.data
+    for (const item of results) {
+      const result = monitorZodSafeParse(searchItemSchema, item, {
+        boundary: 'search:searchLite',
+        schemaName: 'searchItemSchema',
+      })
+      if (result.success) documents.push(result.data.document)
+      else hasInvalidItems = true
+    }
+
+    // AIP-158 allows empty intermediate pages. Only the token signals more data.
+    if (!nextPageToken || documents.length > MAX_SEARCH_AMOUNT) break
+    if (
+      seenTokens.has(nextPageToken) ||
+      seenTokens.size + 1 >= MAX_SEARCH_PAGES
+    ) {
+      return { failure: 'Invalid search pagination' } as const
+    }
+    seenTokens.add(nextPageToken)
+    pageToken = nextPageToken
+  } while (pageToken)
+
+  // A later page may still contain valid rows. Only a genuinely empty
+  // response should be reported as a successful search with no matches.
+  if (hasInvalidItems && documents.length === 0) {
+    return { failure: 'All search results failed validation' } as const
   }
-  return undefined
+
+  documents.sort((a, b) => {
+    const dateA = new Date(a.structData?.datePublished?.[0] ?? 0)
+    const dateB = new Date(b.structData?.datePublished?.[0] ?? 0)
+    return dateB.valueOf() - dateA.valueOf()
+  })
+  return { documents, cacheable: !hasInvalidItems }
 }
 
 export async function getSearchResult(opts: SearchQuery): Promise<Result> {
@@ -114,122 +196,57 @@ export async function getSearchResult(opts: SearchQuery): Promise<Result> {
     }
   }
 
-  const { query } = data
-
-  const prefix = 'VERTEX_AI_SEARCH'
-  const redisKey = `${prefix}_${query}`
-
-  let documents = []
-  let documentCount = documents.length
-
-  const searchResultFromCache = await redisInstance.get(redisKey)
-
-  if (searchResultFromCache) {
-    console.log(
-      JSON.stringify({
-        severity: 'DEBUG',
-        message: `Get search result from redis cache with key ${redisKey}`,
-      })
-    )
-    documents = JSON.parse(searchResultFromCache)
-    documentCount = documents.length
-  } else {
-    let nextPageToken: string | undefined
-    do {
-      try {
-        /** @see https://cloud.google.com/generative-ai-app-builder/docs/reference/rest/v1/projects.locations.collections.engines.servingConfigs/searchLite */
-        const requestBody = {
-          query: query,
-          pageSize: 50,
-          pageToken: nextPageToken,
-        }
-
-        const response: AxiosResponse<SearchResult> = await axios.post(
-          URL_SEARCH,
-          requestBody,
-          {
-            timeout: API_TIMEOUT,
-          }
-        )
-
-        const resData = response.data
-        nextPageToken = resData.nextPageToken
-        const newDocuments = resData.results.map((item) => item.document)
-        documents.push(...newDocuments)
-        documentCount = documents.length
-      } catch (error) {
-        console.log(
-          JSON.stringify({
-            severity: 'ERROR',
-            message: getErrorMessage(error),
-            debugPayload: {
-              stack: getErrorStack(error),
-            },
-          })
-        )
-
-        return {
-          success: false,
-          code: 500,
-          data: 'encountered API error',
-        }
-      }
-    } while (documentCount <= MAX_SEARCH_AMOUNT && nextPageToken)
-
-    if (documentCount) {
-      documents.forEach((item) => {
-        if (!Object.hasOwnProperty.call(item, 'structData')) {
-          console.log(
-            JSON.stringify({
-              severity: 'DEBUG',
-              message: `item (id: ${item.id}) doesn't have \`structData\``,
-              debugPayload: {
-                item,
-              },
-            })
-          )
-        }
-
-        if (!Object.hasOwnProperty.call(item, 'derivedStructData')) {
-          console.log(
-            JSON.stringify({
-              severity: 'DEBUG',
-              message: `item (id: ${item.id}) doesn't have \`derivedStructData\``,
-              debugPayload: {
-                item,
-              },
-            })
-          )
-        }
-      })
-
-      documents.sort((a, b) => {
-        const dateA = new Date(a.structData?.datePublished?.[0] ?? 0)
-        const dateB = new Date(b.structData?.datePublished?.[0] ?? 0)
-        return dateB.valueOf() - dateA.valueOf()
-      })
+  const { query, skip, take } = data
+  const redisKey = `VERTEX_AI_SEARCH_${query}`
+  let documents = await readCachedDocuments(redisKey)
+  if (!documents) {
+    let result
+    try {
+      result = await fetchSearchDocuments(query)
+    } catch (error) {
+      console.error(
+        JSON.stringify({
+          severity: 'ERROR',
+          message: 'Unable to load search results',
+          ...getUpstreamErrorMetadata(error),
+        })
+      )
+      return { success: false, code: 500, data: 'encountered API error' }
     }
 
-    redisInstance.set(
-      redisKey,
-      JSON.stringify(documents),
-      'EX',
-      Number(REDIS_EX) || 3600
-    )
+    if (result.failure) {
+      console.error(
+        JSON.stringify({ severity: 'ERROR', message: result.failure })
+      )
+      return { success: false, code: 500, data: 'encountered API error' }
+    }
+    documents = result.documents
+
+    // Return valid rows immediately, but never replace the cache with partial data.
+    if (result.cacheable) {
+      void redisInstance
+        .set(
+          redisKey,
+          JSON.stringify(documents),
+          'EX',
+          Number(REDIS_EX) || 3600
+        )
+        .catch((error: unknown) => {
+          console.warn(
+            JSON.stringify({
+              severity: 'WARNING',
+              message: 'Unable to update search cache',
+              ...getUpstreamErrorMetadata(error),
+            })
+          )
+        })
+    }
   }
 
-  let result: Document[] = []
-
-  if (documents.length > 0) {
-    const { skip, take } = data
-    const start = skip - 1
-    const end = start + take
-    result = documents.slice(start, end)
-  }
-
+  const start = skip - 1
   return {
     success: true,
     code: 200,
-    data: result,
+    data: documents.slice(start, start + take),
   }
 }

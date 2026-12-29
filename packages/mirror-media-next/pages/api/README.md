@@ -14,7 +14,7 @@
 | `/api/search`       | `search.ts`       | 驗證搜尋參數，透過 Redis cache（Redis 快取）與 SearchLite API 取得搜尋結果 |
 | `/api/googlesheet`  | `googlesheet.ts`  | 接收「318，我記得」專題便利貼留言，只接受 `POST`                           |
 
-`utils/api/recommendation.ts` 是 server-side helper（伺服器端輔助函式），不是 API route；不存在 `/api/recomemd` 或 `/api/recommendation` endpoint。
+文章和外稿在瀏覽器透過 `utils/api/recommendation.ts` 取得 MISO（推薦服務）的文章。這個模組驗證清單及單筆資料，略過無效項目。站內沒有 `/api/recomemd` 或 `/api/recommendation` 路由。
 
 ### Search route boundary（搜尋路由邊界）
 
@@ -24,8 +24,9 @@
 
 ### Validation behavior（驗證行為）
 
-- `/api/search` 對 method（方法）與 query（查詢參數）執行 Zod validation（Zod 驗證）；不符合契約時回 HTTP 400。
-- `/api/tracking` 與 `/api/error-report` 的 request body（請求內容）目前使用 Zod monitor mode（Zod 監測模式）：schema failure（結構失敗）會以 `[zod-monitor] schema validation failed` 記錄；monitor 本身不拒絕 request 或改變既有 response，handler 內原有的資料假設與錯誤處理仍照常生效。若要改成 enforcement mode（強制模式），必須另案評估真實流量與相容性。
+- `/api/search` 僅接受 `GET`，方法或查詢參數無效時回傳 `400`。快取讀取或解析失敗時重新查詢，寫入失敗仍回傳搜尋結果。
+- 搜尋結果逐筆驗證，空頁有 `nextPageToken` 時繼續查詢。部分資料無效時只回傳有效項目，不寫入快取。查無結果回傳 `200` 和空清單。上游請求或分頁失敗、收到的項目全部無效時回傳 `500`。
+- `/api/tracking` 和 `/api/error-report` 都先回覆 `Received.`，只將驗證通過的資料寫入日誌。前者以 `parseUserBehaviorLog` 檢查行為欄位並移除額外欄位。後者以 `parseErrorReport` 確認 `clientInfo` 是物件，再補上用戶端位址並保留其他錯誤資訊。
 
 ## `healthz`
 

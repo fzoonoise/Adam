@@ -7,7 +7,8 @@ import {
   GCP_PROJECT_ID,
   GCP_STACKDRIVER_ERROR_LOG_NAME,
 } from '../../config/index.mjs'
-import { monitorLoggingRequestBody } from '../../utils/api/logging.schema'
+import { parseErrorReport } from '../../utils/api/logging.schema'
+import { getUpstreamErrorMetadata } from '../../utils/log/upstream-error'
 
 const loggingClient =
   ENV === 'local'
@@ -24,14 +25,15 @@ export default async function handler(
   res: NextApiResponse
 ) {
   try {
+    // Acknowledge receipt even when clientInfo is invalid. Only validated
+    // reports can receive the client IP and be forwarded to Cloud Logging.
     res.send({ msg: 'Received.' })
-    monitorLoggingRequestBody('error-report', req.body)
+    const query = parseErrorReport(req.body)
 
-    if (!loggingClient) {
+    if (!loggingClient || !query) {
       return
     }
 
-    const query = req.body
     const log = loggingClient.log(GCP_STACKDRIVER_ERROR_LOG_NAME)
     // Error Reporting only picks up entries logged at ERROR or above.
     const metadata = { resource: { type: 'global' }, severity: 'ERROR' }
@@ -45,11 +47,8 @@ export default async function handler(
     console.error(
       JSON.stringify({
         severity: 'ERROR',
-        message: 'encouter errored while writing error log',
-        debugPayload: {
-          error,
-          log: req.body,
-        },
+        message: 'Unable to write client error report',
+        ...getUpstreamErrorMetadata(error),
       })
     )
   }

@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { monitorZodSafeParse } from '../zod-monitor'
 
-const loggingRequestBodySchema = z
+const errorReportSchema = z
   .object({
     clientInfo: z.record(z.unknown()),
   })
@@ -71,14 +71,9 @@ export function parseUserBehaviorLog(
   return parsed.success ? parsed.data : undefined
 }
 
-type LoggingEndpoint = 'tracking' | 'error-report'
-
-export function monitorLoggingRequestBody(
-  endpoint: LoggingEndpoint,
-  body: unknown
-): void {
-  monitorZodSafeParse(loggingRequestBodySchema, body, {
-    boundary: `api:${endpoint}`,
-    schemaName: 'loggingRequestBodySchema',
-  })
+export function parseErrorReport(body: unknown) {
+  return monitorZodSafeParse(errorReportSchema, body, {
+    boundary: 'api:error-report',
+    schemaName: 'errorReportSchema',
+  }).data
 }

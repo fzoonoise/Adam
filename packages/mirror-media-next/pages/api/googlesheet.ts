@@ -10,6 +10,7 @@ import {
   GOOGLE_SHEETS_PRIVATE_KEY,
 } from '@/config/index.mjs'
 import { runMiddleware } from '@/utils/api-route'
+import { getUpstreamErrorMetadata } from '@/utils/log/upstream-error'
 import { monitorZodSafeParse } from '@/utils/zod-monitor'
 
 // Created for Sandalphon's 2024-318-sticky-notes project to save readers'
@@ -41,22 +42,6 @@ const stickyNoteRequestSchema = z.object({
 class MissingWorksheetError extends Error {
   name = 'MissingWorksheetError'
 }
-
-// Only log known names and numeric status codes, never provider-supplied text.
-const httpStatus = z.number().int().min(100).max(599)
-const errorMetadata = z.object({
-  name: z
-    .enum([
-      'MissingWorksheetError',
-      'AxiosError',
-      'GaxiosError',
-      'TypeError',
-      'Error',
-    ])
-    .catch('Error'),
-  status: httpStatus.optional().catch(undefined),
-  response: z.object({ status: httpStatus }).optional().catch(undefined),
-})
 
 async function submitStickyNote(row: z.infer<typeof noteSchema>) {
   const auth = new JWT({
@@ -113,13 +98,11 @@ export default async function handler(
   } catch (error) {
     // Provider errors can contain the request payload.
     const message = 'Failed to add sticky note'
-    const { data } = errorMetadata.safeParse(error)
     console.error(
       JSON.stringify({
         severity: 'ERROR',
         message,
-        errorName: data?.name ?? 'UnknownError',
-        upstreamStatus: data?.response?.status ?? data?.status,
+        ...getUpstreamErrorMetadata(error),
       })
     )
     return res.status(500).send({ error: message })
