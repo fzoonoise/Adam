@@ -4,14 +4,15 @@ import dayjs from 'dayjs'
 import type { EmblaCarouselType } from 'embla-carousel'
 import useEmblaCarousel from 'embla-carousel-react'
 
-import type { PopularNewsApiPost } from '@/apollo/fragments/post'
 import { cn } from '@/components/cn'
 import { Link, Typography } from '@/components/ui'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
 import useMediaQuery from '@/hooks/use-media-query'
 
+import type { PopularNewsItemData } from './popular-news'
+
 type PopularNewsItemProps = {
-  items: PopularNewsApiPost[]
+  items: PopularNewsItemData[]
 }
 
 export function PopularNewsItem({ items }: PopularNewsItemProps) {
@@ -50,12 +51,11 @@ export function PopularNewsItem({ items }: PopularNewsItemProps) {
             >
               <div className="relative space-y-2">
                 <div className="absolute top-0 z-1 bg-mm-base-600 px-2.5 py-1 text-mm-second-100">
-                  {item.sectionsInInputOrder?.[0]?.name ||
-                    item.sections?.[0]?.name}
+                  {item.sectionName}
                 </div>
                 <picture className="relative block aspect-video w-full">
                   <Image
-                    images={item?.heroImage?.resized}
+                    images={item.images}
                     alt={item.title}
                     loadingImage="/images-next/loading.gif"
                     defaultImage={DEFAULT_OG_IMAGE_URL}
@@ -73,7 +73,8 @@ export function PopularNewsItem({ items }: PopularNewsItemProps) {
               variant="caption-l"
               className="pointer-events-none text-mm-neutral-400"
             >
-              {dayjs(item.publishedDate).format('YYYY.MM.DD HH:mm')}
+              {item.publishedDate &&
+                dayjs(item.publishedDate).format('YYYY.MM.DD HH:mm')}
             </Typography>
           </div>
         ))}
@@ -96,12 +97,11 @@ export function PopularNewsItem({ items }: PopularNewsItemProps) {
             >
               <div className="relative space-y-2">
                 <div className="absolute top-0 z-1 bg-mm-base-600 px-2.5 py-1 text-mm-second-100">
-                  {item.sectionsInInputOrder?.[0]?.name ||
-                    item.sections?.[0]?.name}
+                  {item.sectionName}
                 </div>
                 <picture className="relative block aspect-23/15 w-full">
                   <Image
-                    images={item?.heroImage?.resized}
+                    images={item.images}
                     alt={item.title}
                     loadingImage="/images-next/loading.gif"
                     defaultImage={DEFAULT_OG_IMAGE_URL}
@@ -120,7 +120,8 @@ export function PopularNewsItem({ items }: PopularNewsItemProps) {
                 variant="caption-l"
                 className="text-mm-neutral-400"
               >
-                {dayjs(item.publishedDate).format('YYYY.MM.DD HH:mm')}
+                {item.publishedDate &&
+                  dayjs(item.publishedDate).format('YYYY.MM.DD HH:mm')}
               </Typography>
             </Link>
           </div>

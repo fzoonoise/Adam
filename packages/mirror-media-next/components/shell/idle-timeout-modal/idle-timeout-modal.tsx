@@ -3,7 +3,6 @@ import Image from 'next/image'
 import { Dialog } from '@base-ui/react'
 import axios from 'axios'
 
-import type { PopularNewsApiPost } from '@/apollo/fragments/post'
 import { cn } from '@/components/cn'
 import { useCarouselTickerPause } from '@/components/common/carousel-ticker'
 import { PopularNewsItem } from '@/components/shell/idle-timeout-modal/popular-news-item'
@@ -13,6 +12,8 @@ import { IDLE_MODAL_LINK } from '@/constants'
 import { CUSTOMER_SERVICE_INFOS } from '@/constants/footer'
 import { useIdleTimeout } from '@/hooks/use-idle-timeout'
 import { isInternalUrl, isSiteUrl } from '@/utils/url'
+
+import { parsePopularNews, type PopularNewsItemData } from './popular-news'
 
 const IDLE_TIMEOUT = 60 * 2 * 1000 // 2 minutes in milliseconds
 
@@ -28,21 +29,18 @@ function IdleTimeoutModal({
   pauseCarouselTicker = false,
 }: IdleTimeoutModalProps) {
   const [isIdle, setIsIdle] = useIdleTimeout(IDLE_TIMEOUT)
-  const [popularNews, setPopularNews] = useState<PopularNewsApiPost[]>([])
+  const [popularNews, setPopularNews] = useState<PopularNewsItemData[]>([])
   useCarouselTickerPause(pauseCarouselTicker && isIdle)
 
   useEffect(() => {
     if (popularNews.length) return
-    axios({
+    axios<unknown>({
       method: 'get',
       url: URL_STATIC_POPULAR_NEWS,
       timeout: API_TIMEOUT,
     })
       .then((res) => {
-        if (!Array.isArray(res?.data)) return
-
-        const data: PopularNewsApiPost[] = res.data.slice(0, 6)
-        setPopularNews(data)
+        setPopularNews(parsePopularNews(res.data))
       })
       .catch((error) => {
         console.error('Error fetching popular news:', error)
