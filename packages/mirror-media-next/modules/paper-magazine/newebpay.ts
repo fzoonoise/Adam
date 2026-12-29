@@ -1,5 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 
+import { z } from 'zod'
+
 export const ORDER_BINDING_COOKIE = 'mm_papermag_order'
 const ORDER_BINDING_MAX_AGE = 60 * 60 * 2
 
@@ -27,26 +29,23 @@ export function verifyTradeSha(
   return timingSafeEqual(Buffer.from(expected), Buffer.from(actual))
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object'
-}
+const callbackSchema = z.object({
+  Status: z.string(),
+  Result: z
+    .object({
+      MerchantOrderNo: z.union([z.string().min(1), z.number()]),
+    })
+    .passthrough(),
+})
 
 // Accept only the callback envelope, never a decrypted checkout query string.
 export function parseNewebpayCallback(decryptedTradeInfo: unknown) {
-  if (!isObject(decryptedTradeInfo)) return null
-  const { Status, Result } = decryptedTradeInfo
-  if (typeof Status !== 'string' || !isObject(Result)) return null
-  const merchantOrderNo = Result.MerchantOrderNo
-  if (
-    (typeof merchantOrderNo !== 'string' &&
-      typeof merchantOrderNo !== 'number') ||
-    merchantOrderNo === ''
-  ) {
-    return null
-  }
+  const parsed = callbackSchema.safeParse(decryptedTradeInfo)
+  if (!parsed.success) return null
+  const { Status, Result } = parsed.data
   return {
     status: Status,
-    merchantOrderNo: String(merchantOrderNo),
+    merchantOrderNo: String(Result.MerchantOrderNo),
     result: Result,
   }
 }
