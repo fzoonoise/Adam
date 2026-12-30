@@ -24,7 +24,7 @@ const popularNewsPostSchema = z.object({
   sectionsInInputOrder: sections,
   heroImage: z
     .object({
-      resized: z.record(z.string().nullable()).nullish(),
+      resized: z.record(z.string(), z.string().nullable()).nullish(),
     })
     .nullish(),
 })

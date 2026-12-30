@@ -20,8 +20,8 @@ const asideArticleSchema = z.object({
   style: z.string().nullish(),
   heroImage: z
     .object({
-      resized: z.record(z.string()).nullish(),
-      resizedWebp: z.record(z.string()).nullish(),
+      resized: z.record(z.string(), z.string()).nullish(),
+      resizedWebp: z.record(z.string(), z.string()).nullish(),
     })
     .nullish(),
 })

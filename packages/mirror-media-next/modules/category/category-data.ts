@@ -99,7 +99,7 @@ const newsCategoryPostsSchema = z.object({
   }),
 })
 
-const imageSetSchema = z.record(z.string()).nullish()
+const imageSetSchema = z.record(z.string(), z.string()).nullish()
 
 /**
  * 這份 JSON 是同一組 GraphQL 查詢的 dump，形狀跟查詢結果幾乎一樣，多了 `type`

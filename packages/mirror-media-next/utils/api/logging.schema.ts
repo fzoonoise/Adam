@@ -4,7 +4,7 @@ import { monitorZodSafeParse } from '../zod-monitor'
 
 const errorReportSchema = z
   .object({
-    clientInfo: z.record(z.unknown()),
+    clientInfo: z.record(z.string(), z.unknown()),
   })
   .passthrough()
 

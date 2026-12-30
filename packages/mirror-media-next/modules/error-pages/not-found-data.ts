@@ -5,7 +5,7 @@ import { API_TIMEOUT, URL_STATIC_404_POPULAR_NEWS } from '@/config/index.mjs'
 import { monitorZodSafeParse } from '@/utils/zod-monitor'
 
 const imageSourcesSchema = z
-  .record(z.string().nullish())
+  .record(z.string(), z.string().nullish())
   .transform((sources) =>
     Object.fromEntries(
       Object.entries(sources).filter(

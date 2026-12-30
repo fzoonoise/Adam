@@ -11,7 +11,10 @@ const draftSchema = z
   .object({
     blocks: z.array(z.unknown()),
     // The old reader also accepted indexed arrays. Normalize both forms by key.
-    entityMap: z.union([z.record(z.unknown()), z.array(z.unknown())]),
+    entityMap: z.union([
+      z.record(z.string(), z.unknown()),
+      z.array(z.unknown()),
+    ]),
   })
   .passthrough()
 
@@ -47,7 +50,7 @@ const blockSchema = z
       )
       .catch([])
       .transform((ranges) => ranges.filter((range) => range !== null)),
-    data: z.record(z.unknown()).catch({}),
+    data: z.record(z.string(), z.unknown()).catch({}),
   })
   .passthrough()
 
@@ -55,7 +58,7 @@ const entitySchema = z
   .object({
     type: z.string(),
     mutability: z.enum(['IMMUTABLE', 'MUTABLE', 'SEGMENTED']),
-    data: z.record(z.unknown()),
+    data: z.record(z.string(), z.unknown()),
   })
   .passthrough()
 

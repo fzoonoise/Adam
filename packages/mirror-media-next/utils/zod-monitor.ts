@@ -10,7 +10,7 @@ type MonitorZodFailureInput = {
 const LOG_INTERVAL_MS = 60_000
 const lastLoggedAtBySchema = new Map<string, number>()
 
-const formatPath = (path: (string | number)[]): string => {
+const formatPath = (path: PropertyKey[]): string => {
   return path.length ? path.map(String).join('.') : '(root)'
 }
 
@@ -53,14 +53,14 @@ export function logZodMonitorFailure({
   )
 }
 
-export function monitorZodSafeParse<TSchema extends z.ZodTypeAny>(
-  schema: TSchema,
+export function monitorZodSafeParse<T>(
+  schema: z.ZodType<T>,
   input: unknown,
   options: {
     boundary: string
     schemaName: string
   }
-): z.SafeParseReturnType<unknown, z.infer<TSchema>> {
+): z.ZodSafeParseResult<T> {
   const result = schema.safeParse(input)
 
   if (!result.success) {
