@@ -5,7 +5,7 @@ Mirror Media 的主要新聞網站，採 Next.js 15、React 19、Pages Router（
 ## Requirements（執行需求）
 
 - Node.js `>=24.0.0 <25.0.0`
-- pnpm `10.17.1`
+- pnpm `10.34.10`
 
 Monorepo（單一儲存庫）相依套件必須從 repository root（儲存庫根目錄）安裝：
 

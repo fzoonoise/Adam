@@ -3,7 +3,7 @@ ARG NODE_VERSION=24-slim
 # Install dependencies only when needed
 FROM node:${NODE_VERSION} AS deps
 WORKDIR /app
-RUN corepack enable && corepack prepare pnpm@10.17.1 --activate
+RUN corepack enable && corepack prepare pnpm@10.34.10 --activate
 
 # Install dependencies based on the preferred package manager
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -16,7 +16,7 @@ RUN pnpm install --frozen-lockfile
 # Do not merge them, or devDependencies would leak into the final image.
 FROM node:${NODE_VERSION} AS prod-deps
 WORKDIR /app
-RUN corepack enable && corepack prepare pnpm@10.17.1 --activate
+RUN corepack enable && corepack prepare pnpm@10.34.10 --activate
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/mirror-media-next/package.json packages/mirror-media-next/package.json
 RUN pnpm install --frozen-lockfile --prod --ignore-scripts
@@ -24,7 +24,7 @@ RUN pnpm install --frozen-lockfile --prod --ignore-scripts
 # Rebuild the source code only when needed
 FROM node:${NODE_VERSION} AS builder
 WORKDIR /app
-RUN corepack enable && corepack prepare pnpm@10.17.1 --activate
+RUN corepack enable && corepack prepare pnpm@10.34.10 --activate
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/packages/mirror-media-next/node_modules ./packages/mirror-media-next/node_modules
 COPY . .

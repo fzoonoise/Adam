@@ -22,7 +22,7 @@ steps:
         set -euo pipefail
 
         corepack enable
-        corepack prepare pnpm@10.17.1 --activate
+        corepack prepare pnpm@10.34.10 --activate
         pnpm install --frozen-lockfile
 
         pnpm --dir packages/mirror-media-next lint
