@@ -371,7 +371,7 @@ pnpm build
 
 `mirror-media-next` v4.0 的現行架構與維護限制如下；只有在對應實作完成變更後，才應同步更新或移除這些限制：
 
-- Framework and routing（框架與路由）：使用 Next.js 15.5.22、React 19.2.7 與 Pages Router（頁面路由器）。升級 Next.js 16 前必須先驗證 Turbopack（打包工具）與 SVG、GraphQL 等既有 webpack loaders（webpack 載入器）的相容性。
+- Framework and routing（框架與路由）：使用 Next.js 15.5.31、React 19.2.7 與 Pages Router（頁面路由器）。升級 Next.js 16 前必須先驗證 Turbopack（打包工具）與 SVG、GraphQL 等既有 webpack loaders（webpack 載入器）的相容性。
 - App Router（應用程式路由器）：目前未使用。若要導入，必須同時設計 `getServerSideProps`、styled-components SSR、Apollo SSR 與會員個人化驗證流程的替代方案；不可只搬移路由檔案。
 - Deployment（部署）：Docker runtime（Docker 執行期）依賴 `output: 'standalone'`、monorepo output tracing（單一儲存庫輸出追蹤）與 repository-root build context（儲存庫根目錄建置上下文）。調整 Next.js、pnpm workspace 或 Dockerfile 後，必須確認能建置與啟動。
 - 應用程式及測試使用 `.ts`／`.tsx`，啟用 `strict: true`、`allowJs: false`。工具與設定入口可保留 `.mjs`，供應用程式匯入的設定檔需有對應的 `.d.mts`。新增檔案的副檔名由程式碼審查確認。
