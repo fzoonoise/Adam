@@ -9,13 +9,12 @@ import {
   getAuthenticationDestination,
   mergeAuthenticationQuery,
 } from '@/modules/authentication/authentication-redirect'
-
 import type {
   Dictionary,
   SSRPropsContext,
   SSRPropsGetter,
-} from './with-user-ssr'
-import withUserSSR from './with-user-ssr'
+} from '@/utils/server-side-only/with-user-ssr'
+import withUserSSR from '@/utils/server-side-only/with-user-ssr'
 
 type NormalizedDestination = {
   finalPathAndQuery: string

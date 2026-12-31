@@ -1,13 +1,13 @@
 import type { GetServerSideProps } from 'next'
 
 import { PageShell } from '@/components/shell/page-shell'
+import redirectToDestinationWhileAuthed from '@/modules/authentication/server-side-only/redirect-to-destination-while-authed'
 import { fetchShellHeaderData, type ShellHeaderData } from '@/utils/api'
 import { getLogTraceObject } from '@/utils/log/trace'
 
 import { isInAppBrowser } from '../../modules/authentication/browser-detection'
 import LoginPageContent from '../../modules/authentication/components/login/login-page-content'
 import { setPageCache } from '../../utils/cache-setting'
-import redirectToDestinationWhileAuthed from '../../utils/server-side-only/redirect-to-destination-while-authed'
 
 type LoginPageProps = Record<string, unknown> & {
   isWebview: boolean

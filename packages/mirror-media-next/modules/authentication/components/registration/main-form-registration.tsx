@@ -4,27 +4,27 @@ import { createUserWithEmailAndPassword } from 'firebase/auth'
 
 import { useReferrer } from '@/context/referrer'
 import { auth } from '@/firebase'
-import { useAppDispatch, useAppSelector } from '@/hooks/useRedux'
 import { FirebaseAuthError } from '@/modules/authentication/constants/firebase-errors'
 import {
   isCompanyEmail,
   isValidEmail,
 } from '@/modules/authentication/validation/email'
 import { getAccessToken } from '@/modules/membership/membership-token'
+import { useAppDispatch, useAppSelector } from '@/store/redux-hooks'
 import { normalizeError } from '@/utils/normalize-error'
 
+import { InputState } from '../../authentication-form'
 import {
   errorHandler,
   loginPageOnAuthStateChangeAction,
-} from '../../authentication-actions'
-import { InputState } from '../../authentication-form'
+} from '../../state/authentication-actions'
 import {
   FormState,
   loginActions,
   loginEmail,
   loginIsFederatedRedirectResultLoading,
   loginPassword,
-} from '../../authentication-state'
+} from '../../state/authentication-state'
 import {
   getPasswordConfirmationInputState,
   isValidNewPassword,

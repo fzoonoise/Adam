@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui'
 import { Z_INDEX } from '@/constants'
-import useFirstScrollDetector from '@/hooks/useFirstScrollDetector'
+import useFirstScrollDetector from '@/hooks/use-first-scroll-detector'
 import {
   getStorageItem,
   isStorageAvailable,

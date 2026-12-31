@@ -4,17 +4,21 @@ import { getAdditionalUserInfo, getRedirectResult } from 'firebase/auth'
 
 import { useReferrer } from '@/context/referrer'
 import { auth } from '@/firebase'
-import { useAppDispatch, useAppSelector } from '@/hooks/useRedux'
 import { FirebaseAuthError } from '@/modules/authentication/constants/firebase-errors'
 import { useMembership } from '@/modules/membership/membership-context'
+import { useAppDispatch, useAppSelector } from '@/store/redux-hooks'
 import { normalizeError } from '@/utils/normalize-error'
 
+import useRedirect from '../../hooks/use-authentication-redirect'
 import {
   errorHandler,
   loginPageOnAuthStateChangeAction,
-} from '../../authentication-actions'
-import { FormState, loginActions, loginState } from '../../authentication-state'
-import useRedirect from '../../hooks/use-authentication-redirect'
+} from '../../state/authentication-actions'
+import {
+  FormState,
+  loginActions,
+  loginState,
+} from '../../state/authentication-state'
 import RegistrationFailed from '../registration/registration-failed'
 import RegistrationSuccess from '../registration/registration-success'
 

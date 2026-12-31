@@ -1,13 +1,13 @@
 import type { ChangeEventHandler } from 'react'
 
-import { useAppDispatch, useAppSelector } from '@/hooks/useRedux'
 import {
   isCompanyEmail,
   isValidEmail,
 } from '@/modules/authentication/validation/email'
+import { useAppDispatch, useAppSelector } from '@/store/redux-hooks'
 
 import { InputState } from '../../authentication-form'
-import { loginActions, loginEmail } from '../../authentication-state'
+import { loginActions, loginEmail } from '../../state/authentication-state'
 import GenericTextInput from '../form/text-input'
 
 export default function RegistrationEmailInput() {

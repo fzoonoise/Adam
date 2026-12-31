@@ -10,7 +10,7 @@ import { fetchStaticJsonByUrl } from '@/utils/api'
 import { toImageSet } from '@/utils/image'
 import { logZodMonitorFailure, monitorZodSafeParse } from '@/utils/zod-monitor'
 
-import type { CategorySummary } from './category-types'
+import type { CategorySummary } from '../category-types'
 
 /**
  * The static JSON is a dump of the GraphQL category query, so the schema mirrors

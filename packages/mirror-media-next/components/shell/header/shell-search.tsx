@@ -4,7 +4,8 @@ import { SearchIcon } from 'lucide-react'
 import { cn } from '@/components/cn'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import useSearch from '@/hooks/use-search'
+
+import useSearch from './use-search'
 
 type ShellSearchProps = {
   className?: string

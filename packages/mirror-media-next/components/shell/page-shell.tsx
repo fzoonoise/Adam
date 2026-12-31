@@ -3,12 +3,12 @@ import type { ComponentProps, ReactNode } from 'react'
 import CustomHead from '@/components/shell/custom-head'
 import ErrorBoundary from '@/components/shell/error-boundary'
 import GDPRNotification from '@/components/shell/gdpr'
+import { StickyHeaderProvider } from '@/context/sticky-header'
 
 import { BackToTop } from './back-to-top'
 import { SiteFooter } from './footer/site-footer'
 import type { SiteHeaderProps } from './header/site-header'
 import { SiteHeader } from './header/site-header'
-import { StickyHeaderProvider } from './header/sticky-header-context'
 import { IdleTimeoutModal } from './idle-timeout-modal/idle-timeout-modal'
 
 type PageShellProps = {

@@ -1,6 +1,6 @@
-import client from '../../apollo/apollo-client'
-import { fetchCategorySections } from '../../apollo/query/categories'
-import { fetchPosts } from '../../apollo/query/posts'
+import client from '@/apollo/apollo-client'
+import { fetchCategorySections } from '@/apollo/query/categories'
+import { fetchPosts } from '@/apollo/query/posts'
 
 export function fetchPostsByCategorySlug(
   categorySlug: string,

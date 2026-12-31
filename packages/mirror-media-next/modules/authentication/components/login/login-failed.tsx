@@ -1,10 +1,10 @@
-import { useAppDispatch, useAppSelector } from '@/hooks/useRedux'
+import { useAppDispatch, useAppSelector } from '@/store/redux-hooks'
 
 import {
   FormMode,
   loginActions,
   loginFormMode,
-} from '../../authentication-state'
+} from '../../state/authentication-state'
 import GenericFailed from '../generic-failed'
 
 export default function LoginFailed() {

@@ -7,17 +7,17 @@ import {
 } from 'firebase/auth'
 
 import { auth } from '@/firebase'
-import { useAppDispatch, useAppSelector } from '@/hooks/useRedux'
 import IconApple from '@/public/images-next/login/apple.svg'
 import IconFacebook from '@/public/images-next/login/facebook.svg'
 import IconGoogle from '@/public/images-next/login/google.svg'
+import { useAppDispatch, useAppSelector } from '@/store/redux-hooks'
 
 import {
   AuthMethod,
   loginActions,
   loginIsFederatedRedirectResultLoading,
   type ThirdPartyAuthMethod,
-} from '../../authentication-state'
+} from '../../state/authentication-state'
 import DefaultButton from '../form/default-button'
 
 type ButtonLoginWithThirdPartyProps = {

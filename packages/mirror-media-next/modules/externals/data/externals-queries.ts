@@ -1,5 +1,5 @@
-import client from '../../apollo/apollo-client'
-import { fetchExternals } from '../../apollo/query/externals'
+import client from '@/apollo/apollo-client'
+import { fetchExternals } from '@/apollo/query/externals'
 
 const fetchExternalsByPartnerSlug = (
   page: number,

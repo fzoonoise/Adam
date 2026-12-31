@@ -13,11 +13,11 @@ import GPTMbStAd from '@/modules/ads/gpt/gpt-mb-st-ad'
 import { GPT_Placeholder } from '@/modules/ads/gpt/gpt-placeholder'
 import { useDisplayAd } from '@/modules/ads/use-display-ad'
 import WarmlifeArticles from '@/modules/externals/components/warmlife-articles'
-import type { ExternalListItemSource } from '@/modules/externals/externals-data'
+import type { ExternalListItemSource } from '@/modules/externals/data/externals-data'
 import {
   fetchExternalsWhichPartnerIsNotShowOnIndex,
   warmlifeFilter,
-} from '@/modules/externals/externals-queries'
+} from '@/modules/externals/data/externals-queries'
 import { fetchShellHeaderData, type ShellHeaderData } from '@/utils/api'
 import { setPageCache } from '@/utils/cache-setting'
 import { getLogTraceObject } from '@/utils/log/trace'

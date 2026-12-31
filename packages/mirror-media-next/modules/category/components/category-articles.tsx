@@ -4,15 +4,15 @@ import InfiniteScrollList from '@/components/common/infinite-scroll'
 import {
   fetchPostsByCategorySlug,
   fetchPremiumPostsByCategorySlug,
-} from '@/modules/category/category-queries'
+} from '@/modules/category/data/category-queries'
 import { ArticleList } from '@/modules/list-article/components/article-list'
 import { toArticleListItemData } from '@/modules/list-article/list-article-data'
 import type { ArticleListItemData } from '@/modules/list-article/list-article-types'
 import LoadingPage from '@/public/images-next/loading_page.gif'
 import type { StoryList } from '@/utils/gtm/story-list'
 
-import { fetchNewsCategoryPostsJSON } from '../category-data'
 import type { CategorySummary } from '../category-types'
+import { fetchNewsCategoryPostsJSON } from '../data/category-data'
 
 type CategoryArticlesProps = {
   category: CategorySummary

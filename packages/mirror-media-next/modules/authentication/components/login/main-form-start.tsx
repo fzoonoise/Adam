@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { cn } from '@/components/cn'
 import FormWrapper from '@/components/common/form-wrapper'
 import { Button } from '@/components/ui/button'
-import { useAppDispatch, useAppSelector } from '@/hooks/useRedux'
+import { useAppDispatch, useAppSelector } from '@/store/redux-hooks'
 
 import { InputState } from '../../authentication-form'
 import {
@@ -14,7 +14,7 @@ import {
   loginIsFederatedRedirectResultLoading,
   loginShouldShowHintOfExistenceOfDifferentAuthMethod,
   type ThirdPartyAuthMethod,
-} from '../../authentication-state'
+} from '../../state/authentication-state'
 import CenteredHint from '../form/centered-input-hint'
 import MainFormRegistration from '../registration/main-form-registration'
 

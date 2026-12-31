@@ -15,6 +15,7 @@ import {
   shellBrandLinkClass,
 } from '@/components/shell/link-styles'
 import { ENV } from '@/config/index.mjs'
+import { useSetStickyLayout, useStickyHeader } from '@/context/sticky-header'
 import { useDisplayAd } from '@/modules/ads/use-display-ad'
 import type {
   HeadersDataSection,
@@ -35,7 +36,6 @@ import {
   shellUtilityLinks,
 } from './navigation'
 import { ShellSearch } from './shell-search'
-import { useSetStickyLayout, useStickyHeader } from './sticky-header-context'
 import { useHorizontalWheelScroll } from './use-horizontal-wheel-scroll'
 
 const DesktopNavigationItem = dynamic(() =>

@@ -5,8 +5,8 @@ import { buttonVariants } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Link } from '@/components/ui/link'
 import { Typography } from '@/components/ui/typography'
+import { getNumberWithCommas } from '@/modules/paper-magazine/format-number'
 import PlanBannerImage from '@/public/images-next/papermag/plan-banner.jpg'
-import { getNumberWithCommas } from '@/utils/format-number'
 
 import { getPlanInfoByIdAndShouldFreight, PLAN } from '../paper-magazine-data'
 

@@ -1,13 +1,13 @@
 import Image from 'next/legacy/image'
 
 import InfiniteScrollList from '@/components/common/infinite-scroll'
-import { fetchExternalsByPartnerSlug } from '@/modules/externals/externals-queries'
+import { fetchExternalsByPartnerSlug } from '@/modules/externals/data/externals-queries'
 import { ArticleList } from '@/modules/list-article/components/article-list'
 import type { ArticleListItemData } from '@/modules/list-article/list-article-types'
 import LoadingPage from '@/public/images-next/loading_page.gif'
 import type { StoryList } from '@/utils/gtm/story-list'
 
-import { toExternalListItemData } from '../externals-data'
+import { toExternalListItemData } from '../data/externals-data'
 
 type PartnerArticlesProps = {
   externals: ArticleListItemData[]

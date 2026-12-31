@@ -1,8 +1,8 @@
 import type { ChangeEventHandler } from 'react'
 
-import { useAppDispatch, useAppSelector } from '@/hooks/useRedux'
+import { useAppDispatch, useAppSelector } from '@/store/redux-hooks'
 
-import { loginActions, loginPassword } from '../../authentication-state'
+import { loginActions, loginPassword } from '../../state/authentication-state'
 import {
   getNewPasswordHint,
   getNewPasswordInputState,

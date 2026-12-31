@@ -1,6 +1,6 @@
-import { useAppDispatch } from '@/hooks/useRedux'
+import { useAppDispatch } from '@/store/redux-hooks'
 
-import { loginActions } from '../../authentication-state'
+import { loginActions } from '../../state/authentication-state'
 import GenericFailed from '../generic-failed'
 
 export default function RegistrationFailed() {

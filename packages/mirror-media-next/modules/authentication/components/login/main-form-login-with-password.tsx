@@ -5,30 +5,30 @@ import { signInWithEmailAndPassword, type UserCredential } from 'firebase/auth'
 import { Link } from '@/components/ui/link'
 import { useReferrer } from '@/context/referrer'
 import { auth } from '@/firebase'
-import { useAppDispatch, useAppSelector } from '@/hooks/useRedux'
 import { FirebaseAuthError } from '@/modules/authentication/constants/firebase-errors'
 import {
   isCompanyEmail,
   isValidEmail,
 } from '@/modules/authentication/validation/email'
 import { getAccessToken } from '@/modules/membership/membership-token'
+import { useAppDispatch, useAppSelector } from '@/store/redux-hooks'
 import { generateErrorReportInfo } from '@/utils/log/error-log'
 import { sendErrorLog } from '@/utils/log/send-log'
 import { normalizeError } from '@/utils/normalize-error'
 
+import { InputState } from '../../authentication-form'
+import useRedirect from '../../hooks/use-authentication-redirect'
 import {
   errorHandler,
   loginPageOnAuthStateChangeAction,
-} from '../../authentication-actions'
-import { InputState } from '../../authentication-form'
+} from '../../state/authentication-actions'
 import {
   FormState,
   loginActions,
   loginEmail,
   loginIsFederatedRedirectResultLoading,
   loginPassword,
-} from '../../authentication-state'
-import useRedirect from '../../hooks/use-authentication-redirect'
+} from '../../state/authentication-state'
 import { isValidLoginPassword } from '../../validation/password-policy'
 import EmailInput from '../form/email-input'
 import GenericPasswordInput from '../form/password-input'

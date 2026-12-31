@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { useStickyHeader } from '@/components/shell/header/sticky-header-context'
+import { useStickyHeader } from '@/context/sticky-header'
 import { type BreakpointName, useBreakpoint } from '@/hooks/use-breakpoint'
 import useWindowDimensions from '@/hooks/use-window-dimensions'
 

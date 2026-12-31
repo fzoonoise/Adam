@@ -1,6 +1,6 @@
 import { type Action, configureStore, type ThunkAction } from '@reduxjs/toolkit'
 
-import loginReducer from '../modules/authentication/authentication-state'
+import loginReducer from '@/modules/authentication/state/authentication-state'
 
 const makeStore = () => configureStore({ reducer: { login: loginReducer } })
 const store = makeStore()

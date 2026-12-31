@@ -10,11 +10,11 @@ import { Button, DialogClose, Typography } from '@/components/ui'
 import { API_TIMEOUT, URL_STATIC_POPULAR_NEWS } from '@/config/index.mjs'
 import { IDLE_MODAL_LINK } from '@/constants'
 import { CUSTOMER_SERVICE_INFOS } from '@/constants/footer'
-import { useIdleTimeout } from '@/hooks/use-idle-timeout'
 import useMediaQuery from '@/hooks/use-media-query'
 import { isInternalUrl, isSiteUrl } from '@/utils/url'
 
 import { parsePopularNews, type PopularNewsItemData } from './popular-news'
+import { useIdleTimeout } from './use-idle-timeout'
 
 const IDLE_TIMEOUT = 60 * 2 * 1000 // 2 minutes in milliseconds
 

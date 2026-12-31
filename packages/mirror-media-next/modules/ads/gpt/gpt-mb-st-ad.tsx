@@ -1,4 +1,4 @@
-import useFirstScrollDetector from '@/hooks/useFirstScrollDetector'
+import useFirstScrollDetector from '@/hooks/use-first-scroll-detector'
 
 import GPTAd from './gpt-ad'
 

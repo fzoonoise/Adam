@@ -1,12 +1,12 @@
 import type { GetServerSideProps } from 'next'
 
 import { PageShell } from '@/components/shell/page-shell'
+import redirectToDestinationWhileAuthed from '@/modules/authentication/server-side-only/redirect-to-destination-while-authed'
 import { fetchShellHeaderData, type ShellHeaderData } from '@/utils/api'
 import { getLogTraceObject } from '@/utils/log/trace'
 
 import RecoverPasswordForm from '../../modules/authentication/components/password/recover-password-form'
 import { setPageCache } from '../../utils/cache-setting'
-import redirectToDestinationWhileAuthed from '../../utils/server-side-only/redirect-to-destination-while-authed'
 
 type RecoverPasswordPageProps = Record<string, unknown> & {
   emailData: string

@@ -14,11 +14,11 @@ import {
 } from '@/modules/ads/ad'
 import { useDisplayAd } from '@/modules/ads/use-display-ad'
 import { getPartnerLabel } from '@/modules/external/partner-label'
-import { fetchExternalsWhichPartnerIsNotShowOnIndex } from '@/modules/externals/externals-queries'
+import { fetchExternalsWhichPartnerIsNotShowOnIndex } from '@/modules/externals/data/externals-queries'
 import LoadingPage from '@/public/images-next/loading_page.gif'
 import { transformTimeDataIntoDotFormat } from '@/utils/time'
 
-import type { ExternalListItemSource } from '../externals-data'
+import type { ExternalListItemSource } from '../data/externals-data'
 import { getExternalPartnerColor } from '../partner-color'
 
 const GPTAd = dynamic(() => import('@/modules/ads/gpt/gpt-ad'), {

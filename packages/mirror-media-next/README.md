@@ -106,124 +106,87 @@ docker run --rm -p 3000:3000 mirror-media-next
 
 ### Target ownership map（目標所有權架構）
 
-這張圖表達完成遷移後的 ownership，不代表所有目錄目前都已實體建立：
+The tree lists each feature and expands three representative modules to show how related files are grouped.
 
 ```text
-packages/mirror-media-next/
+packages/mirror-media-next/             # Mirror Media news website
 ├── pages/                              # Next.js routes, GSSP, route composition and policy
 │   ├── index.tsx                       # Homepage route composition
 │   └── podcasts/index.tsx              # Podcast route composition
-├── modules/                            # Business capabilities, shallow by default
+├── modules/                            # Business features and their supporting code
 │   ├── account/                        # Member profile
-│   │   ├── account-types.ts            # Types derived from GraphQL codegen
-│   │   ├── account-data.ts             # Profile query and update mutation
-│   │   └── components/                 # Profile form, save states and deletion link
-│   ├── authentication/                 # Login, registration, password and Firebase email actions
-│   │   ├── authentication-state.ts     # Redux login form state
-│   │   ├── authentication-actions.ts   # Firebase and Israfel member actions
-│   │   ├── authentication-form.ts
-│   │   ├── authentication-redirect.ts  # Same-origin post-login destination
-│   │   ├── authentication-styles.ts
-│   │   ├── browser-detection.ts         # Mobile OS and in-app browsers
-│   │   ├── constants/                   # Firebase errors and legal URLs
-│   │   ├── hooks/                       # Redirect and clipboard hooks
-│   │   ├── email-action-params.ts      # Email action query parameters
-│   │   ├── validation/                 # Password policy and email checks
-│   │   └── components/                  # Email verification and generic failure
-│   │       ├── login/
-│   │       ├── registration/
-│   │       ├── password/
-│   │       └── form/                    # Controls shared across authentication flows
-│   ├── commerce/
-│   │   └── checkout-steps.tsx          # Checkout steps shared by subscription and paper magazine
 │   ├── ads/                            # Ad policy, units, vendor scripts and slot lifecycle
-│   │   ├── use-display-ad.ts
-│   │   ├── ad-scripts.tsx              # Membership-gated GPT and AviviD scripts
-│   │   ├── dable-ad.tsx                # Dable widget shared by story and external pages
-│   │   ├── ad-units.ts
-│   │   └── gpt/                        # Google Publisher Tag slots and sizing
 │   ├── article/                        # Shared story and external article presentation
-│   │   ├── article-types.ts
-│   │   └── components/
+│   ├── aside/                          # Sidebar recommendations and follow links
+│   ├── authentication/                 # Login, registration, password and Firebase email actions
+│   │   ├── state/                      # Login form state and authentication actions
+│   │   ├── server-side-only/           # Redirects for signed-in visitors
+│   │   ├── constants/                  # Firebase errors and legal URLs
+│   │   ├── hooks/                      # Login redirects and clipboard access
+│   │   ├── validation/                 # Password policy and email checks
+│   │   └── components/                 # Login, registration and password forms
+│   ├── author/                         # Author profiles and articles
+│   ├── category/                       # Category pages and article feeds
+│   ├── commerce/                       # Checkout shared by subscriptions and print orders
+│   ├── error-pages/                    # Recommendations for the 404 page
 │   ├── external/                       # External article content, embeds and structured data
-│   │   ├── data/                        # External articles and related stories
-│   │   └── components/
-│   ├── homepage/
-│   │   ├── homepage-types.ts           # Homepage-owned view-model types
-│   │   ├── data/                        # Server aggregation, browser pagination and JSON schema
-│   │   └── components/                 # Homepage-owned UI
+│   ├── externals/                      # Partner and Warm Life article listings
+│   ├── homepage/                       # Homepage feeds, featured stories and section highlights
+│   │   └── data/                       # Feed aggregation, validation and pagination
+│   ├── list-article/                   # Article lists and data shared across listing pages
 │   ├── magazine/                       # Digital magazine
-│   │   ├── magazine-types.ts           # Types derived from GraphQL codegen
-│   │   ├── magazine-data.ts            # Loading, ordering, slug validation and iframe allowlist
-│   │   └── components/
 │   ├── membership/                     # Shared auth state, token and access guard
-│   │   ├── membership-context.tsx      # Firebase auth observer and MembershipProvider
-│   │   ├── membership-token.ts         # WAS access token and JWT role, Zod monitor mode
-│   │   ├── membership-types.ts
-│   │   └── use-membership-required.ts  # Client-side login guard
-│   ├── paper-magazine/                 # Paper magazine plans, order form and NewebPay
-│   │   ├── newebpay.ts                 # Server-only callback verification and order binding
-│   │   ├── paper-magazine-types.ts
-│   │   ├── paper-magazine-data.ts      # Plans and order/NewebPay Zod schemas
-│   │   └── components/
-│   ├── podcast/
-│   │   ├── podcast-types.ts            # Podcast-owned view-model types
-│   │   ├── podcast-data.ts             # Fetch, validate and normalize Podcast data
-│   │   └── components/                 # Podcast-owned UI
-│   │       ├── audio-player.tsx
-│   │       ├── author-select-dropdown.tsx
-│   │       ├── play-pause-button.tsx
-│   │       ├── podcast-card.tsx
-│   │       ├── podcast-list.tsx
-│   │       └── podcast-modal.tsx
-│   ├── subscription/                   # Membership plans, prices and notices
-│   │   ├── subscription-types.ts
-│   │   ├── subscription-data.ts
-│   │   └── components/
-│   ├── story/                          # Story layout, blocks, metadata and structured data
-│   │   ├── data/                        # Queries, page data shaping and related stories
-│   │   ├── seo/                         # Metadata and structured data
-│   │   └── components/
 │   ├── miso/                           # Search and detail-page SDK loading, product views
+│   ├── paper-magazine/                 # Paper magazine plans, order form and NewebPay
+│   ├── podcast/                        # Podcast feeds, episode selection and playback
 │   ├── promote-topic/                  # Site-wide topic promotion
-│   │   ├── fetch-promote-topics.ts     # Load, validate and order promoted topics
-│   │   └── components/                 # Floating carousel, cards and styles
+│   ├── search/                         # Search page UI, metadata and result formatting
+│   ├── section/                        # Section feeds and column listings
+│   ├── story/                          # Story layout, blocks, metadata and structured data
+│   │   ├── data/                       # Article queries, content normalization and related stories
+│   │   └── seo/                        # Metadata and structured data
+│   ├── subscription/                   # Membership plans, prices and notices
+│   ├── tag/                            # Tag queries and article listings
 │   ├── topic/                          # Topic index and detail pages
-│   │   ├── topic-data.ts
-│   │   ├── topic-types.ts
-│   │   └── components/
 │   ├── tracking/                       # Comscore and user behavior events
-│   ├── wine-warning/                   # Wine category matching and warning banner
-│   └── <other capabilities>/           # aside, author, category, externals, list-article, search, section, tag
-├── components/
+│   └── wine-warning/                   # Alcohol warning rules and banner
+├── components/                         # Design system, shared UI and site layout
 │   ├── ui/                             # Domain-neutral design-system primitives
+│   │   └── stories/                    # Storybook examples for design system components
 │   ├── common/                         # Proven domain-neutral composed UI/controllers
 │   │   ├── carousel-ticker.tsx         # Shared carousel cadence and pause coordination
 │   │   ├── infinite-scroll.tsx         # Typed list pagination and intersection observer
 │   │   └── form-wrapper.tsx            # Card shared by login, account, password and email-action flows
-│   └── shell/                          # Application Layout/Header/Footer ownership
+│   └── shell/                          # Application layout and global prompts
+│       ├── header/                     # Navigation, member menu and header search hooks
+│       ├── footer/                     # Site footer and navigation links
+│       └── idle-timeout-modal/         # Inactivity timer, dialog and popular articles
 ├── apollo/                             # GraphQL clients, sources, and generated output
 ├── axios/                              # Existing HTTP compatibility wrapper
 ├── config/                             # Environment configuration
-├── constants/                          # Cross-cutting constants; review touched files
+├── constants/                          # Constants shared across features
+├── context/                            # Shared React contexts for referrers and sticky header metrics
+│   ├── referrer.tsx                    # Previous page URL across client-side navigation
+│   └── sticky-header.tsx               # Header height and scroll offset for the layout, sidebar and reader
 ├── firebase/                           # Firebase client/admin integration boundary
-├── hooks/                              # Proven cross-cutting browser hooks
+├── hooks/                              # Browser hooks shared across features, including viewport and scroll tracking
 ├── mocks/                              # Development fixtures and Express server (server.ts)
 ├── public/                             # Runtime assets and generated public artifacts
 ├── scripts/                            # Package tooling
 ├── service-worker/                     # Auth-only service worker source
-├── store/                              # Redux store infrastructure
-├── styles/
+├── store/                              # Redux store and typed dispatch and selector hooks
+│   ├── index.ts                        # Store initialization and application state types
+│   └── redux-hooks.ts                  # Typed dispatch and selector hooks
+├── styles/                             # Global styles, design tokens and article theme
 │   ├── tailwind.css                    # Utilities, tokens and responsive breakpoints
 │   ├── global-styles.ts                # Base reset, fonts and site-wide rules
 │   └── theme.ts                        # Article renderer breakpoints
 ├── types/                              # Ambient external module declarations only
-├── utils/
-│   ├── api/                            # Transitional shared/domain transports
+├── utils/                              # Utilities shared across features, including image, URL and date helpers
+│   ├── api/                            # Shared API clients and response validation
 │   ├── gtm/                            # Tracking events and data layer types
 │   ├── log/                            # Cross-cutting logging
-│   ├── server-side-only/               # Strict Node/SSR-only utilities
-│   └── <shared files>                  # Proven cross-module utilities
+│   └── server-side-only/               # Strict Node/SSR-only utilities
 ├── .storybook/                         # Storybook configuration
 ├── next.config.mjs                     # Next.js configuration
 ├── postcss.config.mjs                  # Tailwind/PostCSS entry
@@ -271,7 +234,7 @@ P7 已建立七個有實際 consumers（使用端）的 capability modules（能
 
 `components/shell/` 中僅 `header/site-header.tsx` 可從 `modules/ads/use-display-ad.ts` 讀取 `useDisplayAd`，並以 `ssr: false` 動態載入 `modules/ads/gpt/gpt-ad.tsx` 的 `GPTAd`。頁首只呈現 `global` 的 `RWD_LOGO` 版位，依填充回呼更新畫面，並在非正式環境顯示預覽。會員免廣告政策、版位設定與供應商腳本的初始化及清理由 `modules/ads/` 管理。
 
-`components/shell/header/member-menu.tsx` 可讀取 membership context，並使用 `authentication-state.ts` 將登入表單切回起始狀態；這是 shell 呈現登入／登出操作所需的公開狀態操作，不把 session 或表單生命週期移進 shell。
+`components/shell/header/member-menu.tsx` 可讀取 membership context，並使用 `modules/authentication/state/authentication-state.ts` 將登入表單切回起始狀態；這是 shell 呈現登入／登出操作所需的公開狀態操作，不把 session 或表單生命週期移進 shell。
 
 對應的 `pages/login`、`pages/profile`、`pages/recover-password`、`pages/update-password`、`pages/email-handler`、密碼結果頁、`pages/magazine/**`、`pages/subscribe/**` 與 `pages/papermag/**` 只保留 route exports（路由匯出）、GSSP、cache／redirect／404 policy（快取／轉導／找不到政策）、SEO、HTTP ingress（進入點）與頁面組合。七個 module 均不得 import `pages/**`；shared membership module（共用會員模組）也不得反向依賴 account 或 authentication。這些邊界由 root ESLint config（根目錄 ESLint 設定）的 path-specific restrictions（路徑限制）執行。
 
@@ -316,7 +279,7 @@ Route 與 capability 是不同分類軸：route 是 framework／runtime entry（
 
 ### 資料與執行環境
 
-- 作者、分類、標籤及外稿列表的查詢分別在 `modules/{author,category,tag,externals}/` 下的 `<capability>-queries.ts`。頁面負責首批資料與路由政策，列表元件使用相同的查詢分頁。
+- 作者與標籤的查詢封裝放在 `modules/author/`、`modules/tag/`，分類與外稿列表的查詢封裝放在 `modules/category/data/`、`modules/externals/data/`。檔名均為 `<capability>-queries.ts`。頁面負責首批資料與路由政策，列表元件使用相同的查詢分頁。
 - `modules/external/` 負責外稿詳情與合作媒體分類名稱。`modules/externals/` 負責列表與暖流分類顏色，可使用詳情模組的 `partner-label.ts`。詳情模組不可反向依賴列表。
 - `modules/article/` 負責文章與外稿詳情頁共用的日期、分享、嵌入、訂閱邀請及延伸閱讀元件。`article-types.ts` 只定義呈現所需欄位。共用模組不得依賴 `pages/`、`components/shell/`、`modules/story/` 或 `modules/external/`。列表元件仍由 `modules/list-article/` 管理。
 - 文章專用版面、內容區塊及成年提示位於 `modules/story/components/`。外稿版面、嵌入碼與正文樣式位於 `modules/external/components/`。兩者分別由 `modules/story/seo/json-lds-data.ts` 和 `modules/external/json-lds-data.ts` 產生結構化資料，由頁面使用 `modules/article/components/json-lds-script.tsx` 輸出。
@@ -345,8 +308,8 @@ Route 與 capability 是不同分類軸：route 是 framework／runtime entry（
 - Module components／hooks 可依賴同 module、核准的其他 capability public contract、common、design-system UI 與 browser-safe utilities。
 - `components/common/**` 與 `components/ui/**` 不得反向依賴 modules、pages 或 shell。
 - Shell 可以呈現 capability 提供的公開狀態與操作，但不接管其資料生命週期或 route policy；是否允許特定 direct module import 必須另以 dependency contract 核准，不能只由放置位置推定。
-- Browser UI／hooks 不得 import `utils/server-side-only/**` 或 `firebase/admin`。
-- `utils/server-side-only/` 是既有的 Node／credential 安全邊界，不是 module 的固定子目錄；production build（正式建置）仍須確認這些程式沒有進入 client bundle（瀏覽器套件）。
+- 瀏覽器元件與掛鉤不得匯入 `utils/server-side-only/**`、`modules/*/server-side-only/**` 或 `firebase/admin`。
+- `utils/server-side-only/` 放跨模組的伺服器工具。登入與忘記密碼頁透過 `modules/authentication/server-side-only/redirect-to-destination-while-authed.ts` 處理已登入訪客，沿用共用的 `with-user-ssr.ts`。只有頁面伺服器端可匯入此轉址工具。
 
 ### Shared roots and styling（共用根目錄與樣式）
 

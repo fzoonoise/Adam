@@ -15,10 +15,10 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Link } from '@/components/ui/link'
 import { useReferrer } from '@/context/referrer'
-import { useAppDispatch } from '@/hooks/useRedux'
-import { loginActions } from '@/modules/authentication/authentication-state'
+import { loginActions } from '@/modules/authentication/state/authentication-state'
 import { getLoginHref } from '@/modules/membership/login-href'
 import { logout, useMembership } from '@/modules/membership/membership-context'
+import { useAppDispatch } from '@/store/redux-hooks'
 
 function MemberMenu() {
   const { isLoggedIn } = useMembership()

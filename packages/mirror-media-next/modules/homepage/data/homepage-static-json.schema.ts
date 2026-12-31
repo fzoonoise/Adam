@@ -9,10 +9,11 @@ import {
   articleLinkSchema,
 } from '@/utils/api/static-article.schema'
 import { getArticleHref } from '@/utils/url'
-import { extractYouTubeId } from '@/utils/youtube'
 import { logZodMonitorFailure, monitorZodSafeParse } from '@/utils/zod-monitor'
 
 import type { HomepageArticle, HomepageVideo } from '../homepage-types'
+
+import { extractYouTubeId } from './youtube'
 
 const namedSlugSchema = z
   .object({

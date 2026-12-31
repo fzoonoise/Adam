@@ -10,18 +10,18 @@ import GPTMbStAd from '@/modules/ads/gpt/gpt-mb-st-ad'
 import { GPT_Placeholder } from '@/modules/ads/gpt/gpt-placeholder'
 import { useDisplayAd } from '@/modules/ads/use-display-ad'
 import { ListAsideColumn } from '@/modules/aside/components/list-aside-column'
+import type { CategorySummary } from '@/modules/category/category-types'
+import CategoryArticles from '@/modules/category/components/category-articles'
 import {
   fetchNewsCategoryInfo,
   fetchNewsCategoryPostsJSON,
   toCategorySummary,
-} from '@/modules/category/category-data'
+} from '@/modules/category/data/category-data'
 import {
   fetchCategoryByCategorySlug,
   fetchPostsByCategorySlug,
   fetchPremiumPostsByCategorySlug,
-} from '@/modules/category/category-queries'
-import type { CategorySummary } from '@/modules/category/category-types'
-import CategoryArticles from '@/modules/category/components/category-articles'
+} from '@/modules/category/data/category-queries'
 import { ItemListJsonLd } from '@/modules/list-article/components/item-list-json-ld'
 import { ListPageMain } from '@/modules/list-article/components/list-page-main'
 import {
