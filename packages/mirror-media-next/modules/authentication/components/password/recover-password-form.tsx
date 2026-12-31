@@ -135,7 +135,7 @@ export default function RecoverPasswordForm({
           到這個地址，裡面附有重設/設定密碼的連結。
         </Typography>
       </div>
-      <div className="mt-8 flex flex-col gap-6">
+      <div className="mt-4 mb-6 flex flex-col">
         <GenericTextInput
           placeholder="name@example.com"
           value={email}
@@ -158,8 +158,8 @@ export default function RecoverPasswordForm({
             </PrimaryButton>
           )}
         </div>
-        <TextButton href="/login">回上一頁</TextButton>
       </div>
+      <TextButton href="/login">回上一頁</TextButton>
     </FormWrapper>
   )
 }
