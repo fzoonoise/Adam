@@ -1,8 +1,7 @@
 import type { RawDraftContentState } from 'draft-js'
 import { z } from 'zod'
 
-import { monitorZodSafeParse } from '@/utils/zod-monitor'
-
+import { monitorZodSafeParse } from '../../../utils/zod-monitor.ts'
 import type { FaqsAlgo } from '../story-types'
 
 // GraphQL's `Json` scalar maps to unknown in codegen.ts. Narrow brief and
@@ -23,18 +22,32 @@ const rangeSchema = z.object({
   length: z.number().int().nonnegative(),
 })
 
+// Draft.js looks up entity references by property key, so '0' and 0 both work.
+const entityKeySchema = z
+  .union([
+    z.number(),
+    z
+      .string()
+      .regex(/^(0|[1-9]\d*)$/)
+      .transform(Number),
+  ])
+  .pipe(z.number().int())
+
 type InlineStyle =
   RawDraftContentState['blocks'][number]['inlineStyleRanges'][number]['style']
 const blockSchema = z
   .object({
-    key: z.string(),
+    key: z.string().nullish(),
     text: z.string(),
-    type: z.string(),
+    type: z
+      .string()
+      .nullish()
+      .transform((type) => type || 'unstyled'),
     // Broken formatting must not remove the paragraph or its valid ranges.
     depth: z.number().int().nonnegative().catch(0),
     entityRanges: z
       .array(
-        rangeSchema.extend({ key: z.number().int() }).nullable().catch(null)
+        rangeSchema.extend({ key: entityKeySchema }).nullable().catch(null)
       )
       .catch([])
       .transform((ranges) => ranges.filter((range) => range !== null)),
@@ -57,8 +70,14 @@ const blockSchema = z
 const entitySchema = z
   .object({
     type: z.string(),
-    mutability: z.enum(['IMMUTABLE', 'MUTABLE', 'SEGMENTED']),
-    data: z.record(z.string(), z.unknown()),
+    mutability: z
+      .string()
+      .toUpperCase()
+      .pipe(z.enum(['IMMUTABLE', 'MUTABLE', 'SEGMENTED'])),
+    data: z
+      .record(z.string(), z.unknown())
+      .nullish()
+      .transform((data) => data ?? {}),
   })
   .passthrough()
 
@@ -82,7 +101,8 @@ export function toDraftContentState(
     })
     if (entity.success) entityMap[key] = entity.data
   }
-  const blocks = result.data.blocks.flatMap((item) => {
+  const keys = new Set<string>()
+  const parsed = result.data.blocks.flatMap((item, index) => {
     const block = monitorZodSafeParse(blockSchema, item, {
       boundary,
       schemaName: 'blockSchema',
@@ -92,7 +112,18 @@ export function toDraftContentState(
     block.data.entityRanges = block.data.entityRanges.filter(({ key }) =>
       Object.hasOwn(entityMap, key)
     )
-    return [block.data]
+    if (block.data.key) keys.add(block.data.key)
+    return [{ data: block.data, index }]
+  })
+
+  // A fallback must not overwrite a later block with the same key in Draft.js.
+  const blocks = parsed.map(({ data, index }) => {
+    let key = data.key
+    if (!key) {
+      key = `legacy-${index}`
+      while (keys.has(key)) key += '-'
+    }
+    return { ...data, key }
   })
   return { ...result.data, blocks, entityMap }
 }
