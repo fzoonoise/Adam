@@ -2,6 +2,12 @@ import { z } from 'zod'
 
 import type { FetchPostsQuery } from '@/apollo/__generated__/content/graphql'
 import { DEFAULT_OG_IMAGE_URL } from '@/constants'
+import type { ShellSectionPosts } from '@/utils/api'
+import {
+  articleDateSchema,
+  articleImageSchema,
+  articleLinkSchema,
+} from '@/utils/api/static-article.schema'
 import { getArticleHref } from '@/utils/url'
 import { extractYouTubeId } from '@/utils/youtube'
 import { logZodMonitorFailure, monitorZodSafeParse } from '@/utils/zod-monitor'
@@ -15,28 +21,6 @@ const namedSlugSchema = z
   })
   .passthrough()
 
-const resizedImageSchema = z
-  .object({
-    original: z.string().nullish(),
-    w480: z.string().nullish(),
-    w800: z.string().nullish(),
-    w1200: z.string().nullish(),
-    w1600: z.string().nullish(),
-    w2400: z.string().nullish(),
-  })
-  .partial()
-
-const heroImageSchema = z.union([
-  z.string(),
-  z
-    .object({
-      resized: resizedImageSchema.nullish(),
-      resizedWebp: resizedImageSchema.nullish(),
-    })
-    .passthrough(),
-  z.null(),
-])
-
 const partnerSchema = z.union([
   z.literal(''),
   z
@@ -47,17 +31,15 @@ const partnerSchema = z.union([
   z.null(),
 ])
 
-const homepageArticleInputSchema = z
-  .object({
+const homepageArticleInputSchema = articleLinkSchema
+  .extend({
     categories: z.array(namedSlugSchema).nullish(),
-    heroImage: heroImageSchema.optional(),
+    heroImage: z.union([z.string(), articleImageSchema]),
     partner: partnerSchema.optional(),
-    publishedDate: z.string().nullish(),
+    publishedDate: articleDateSchema,
     redirect: z.string().nullish(),
     sections: z.array(namedSlugSchema).nullish(),
-    slug: z.string().min(1),
     style: z.string().nullish(),
-    title: z.string().min(1),
   })
   .passthrough()
 
@@ -70,28 +52,17 @@ const postExternalSchema = z
 
 const popularNewsSchema = z.array(z.unknown())
 
-const menuSectionPostSchema = z.object({
-  heroImage: z.string().nullish(),
-  publishedDate: z.string().min(1),
-  slug: z.string().trim().min(1),
-  title: z.string().trim().min(1),
-})
-
-const menuSectionPostsSchema = z.array(menuSectionPostSchema)
-
 const forumHeadlinesSchema = z
   .object({
     externals: z.array(z.unknown()).optional().default([]),
   })
   .passthrough()
 
-const forumHeadlineInputSchema = z
-  .object({
+const forumHeadlineInputSchema = articleLinkSchema
+  .extend({
     id: z.string().min(1),
-    publishedDate: z.string().nullish(),
-    slug: z.string().min(1),
+    publishedDate: articleDateSchema,
     thumb: z.string().nullish(),
-    title: z.string().min(1),
   })
   .passthrough()
 
@@ -167,7 +138,7 @@ function normalizeArticle(item: RawHomepageArticle): HomepageArticle | null {
     href,
     imageUrl: getImageUrl(item.heroImage),
     key: href,
-    publishedDate: item.publishedDate?.trim() || '',
+    publishedDate: item.publishedDate ?? '',
     sectionName,
     title: item.title,
   }
@@ -246,20 +217,13 @@ function parsePopularNews(input: unknown): HomepageArticle[] | null {
     : null
 }
 
-function parseHomepageCategoryPosts(
-  input: unknown,
-  sectionName: string,
-  sectionSlug: string
-): HomepageArticle[] | null {
-  const result = monitorZodSafeParse(menuSectionPostsSchema, input, {
-    boundary: `gcs-static-json:menu-sections:${sectionSlug}`,
-    schemaName: 'menuSectionPostsSchema',
-  })
-
-  if (!result.success) return null
-
+// The shell already validates each menu post before sharing it with the homepage.
+function normalizeHomepageCategoryPosts(
+  posts: ShellSectionPosts[string],
+  sectionName: string
+): HomepageArticle[] {
   const seenSlugs = new Set<string>()
-  return result.data.flatMap((post) => {
+  return posts.flatMap((post) => {
     if (seenSlugs.has(post.slug)) return []
     seenSlugs.add(post.slug)
     const href = `/story/${post.slug}/`
@@ -303,7 +267,7 @@ function parseForumHeadlines(input: unknown): HomepageArticle[] | null {
       href,
       imageUrl: itemResult.data.thumb?.trim() || DEFAULT_OG_IMAGE_URL,
       key: href,
-      publishedDate: itemResult.data.publishedDate?.trim() || '',
+      publishedDate: itemResult.data.publishedDate ?? '',
       sectionName: '論壇',
       title: itemResult.data.title,
     })
@@ -376,8 +340,8 @@ function normalizeGraphqlPosts(posts: GraphqlPost[] | null): HomepageArticle[] {
 
 export {
   normalizeGraphqlPosts,
+  normalizeHomepageCategoryPosts,
   parseForumHeadlines,
-  parseHomepageCategoryPosts,
   parsePopularNews,
   parsePostExternal,
   parsePromoteVideos,

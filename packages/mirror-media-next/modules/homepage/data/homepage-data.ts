@@ -35,8 +35,8 @@ import type {
 
 import {
   normalizeGraphqlPosts,
+  normalizeHomepageCategoryPosts,
   parseForumHeadlines,
-  parseHomepageCategoryPosts,
   parsePopularNews,
   parsePostExternal,
   parsePromoteVideos,
@@ -167,7 +167,7 @@ async function fetchHomepageCategories(
     CATEGORY_CONFIG.map(async (category) => {
       const posts = sectionPosts[category.slug]
       const articles = posts
-        ? parseHomepageCategoryPosts(posts, category.name, category.slug)
+        ? normalizeHomepageCategoryPosts(posts, category.name)
         : null
 
       if (articles && articles.length >= HOMEPAGE_CATEGORY_ARTICLE_COUNT) {

@@ -2,6 +2,8 @@ import { z } from 'zod'
 
 import { monitorZodSafeParse } from '../zod-monitor'
 
+import { articleDateSchema, articleLinkSchema } from './static-article.schema'
+
 const navigationLinkSchema = z.object({
   slug: z.string().trim().min(1),
   name: z.string().trim().min(1),
@@ -65,10 +67,8 @@ export function parseHeaderTopics(input: unknown) {
   })
 }
 
-const postLinkSchema = z.object({
-  id: z.string().min(1),
-  slug: z.string().trim().nullable(),
-  title: z.string().nullable(),
+const postLinkSchema = articleLinkSchema.extend({
+  id: z.string().trim().min(1),
 })
 
 const flashNewsSchema = z.object({ posts: z.array(z.unknown()) })
@@ -86,7 +86,7 @@ export function parseFlashNews(input: unknown) {
       boundary,
       schemaName: 'postLinkSchema',
     })
-    if (!data?.slug || !data.title?.trim()) return []
+    if (!data) return []
     return [{ id: data.id, slug: data.slug, title: data.title }]
   })
 }
@@ -102,10 +102,10 @@ export function parseFlashNews(input: unknown) {
  */
 const menuPostSchema = postLinkSchema.extend({
   heroImage: z.string().nullish(),
-  publishedDate: z.string().nullish(),
+  publishedDate: articleDateSchema,
 })
 const menuSectionSchema = z.object({
-  slug: z.string().min(1),
+  slug: z.string().trim().min(1),
   posts: z.array(z.unknown()),
 })
 const menuSectionsSchema = z.object({ sections: z.array(z.unknown()) })
@@ -130,7 +130,7 @@ export function parseMenuSections(input: unknown) {
         boundary,
         schemaName: 'menuPostSchema',
       })
-      if (!data?.slug || !data.title?.trim()) return []
+      if (!data) return []
       return [
         {
           id: data.id,

@@ -2,28 +2,15 @@ import axios from 'axios'
 import { z } from 'zod'
 
 import { API_TIMEOUT, URL_STATIC_404_POPULAR_NEWS } from '@/config/index.mjs'
+import {
+  articleImageSchema,
+  articleLinkSchema,
+} from '@/utils/api/static-article.schema'
 import { monitorZodSafeParse } from '@/utils/zod-monitor'
 
-const imageSourcesSchema = z
-  .record(z.string(), z.string().nullish())
-  .transform((sources) =>
-    Object.fromEntries(
-      Object.entries(sources).filter(
-        (entry): entry is [string, string] => typeof entry[1] === 'string'
-      )
-    )
-  )
-const popularNewsPostSchema = z.object({
-  id: z.string(),
-  slug: z.string().min(1),
-  title: z.string(),
-  heroImage: z
-    .object({
-      resized: imageSourcesSchema.nullish(),
-      resizedWebp: imageSourcesSchema.nullish(),
-    })
-    .nullish()
-    .catch(undefined),
+const popularNewsPostSchema = articleLinkSchema.extend({
+  id: z.string().trim().min(1),
+  heroImage: articleImageSchema,
   brief: z
     .object({ blocks: z.array(z.object({ text: z.string().optional() })) })
     .nullish()

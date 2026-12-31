@@ -1,6 +1,10 @@
 import { z } from 'zod'
 
-import { toImageSet } from '@/utils/image'
+import {
+  articleDateSchema,
+  articleImageSchema,
+  articleLinkSchema,
+} from '@/utils/api/static-article.schema'
 import { monitorZodSafeParse } from '@/utils/zod-monitor'
 
 const sections = z
@@ -16,17 +20,11 @@ const sections = z
  * present, `heroImage` only carries `id`/`resized`/`resizedWebp` — unlike
  * the GraphQL `Photo` type, it has no `name` or `imageFile`.
  */
-const popularNewsPostSchema = z.object({
-  slug: z.string().trim().nullable(),
-  title: z.string().nullable(),
-  publishedDate: z.string().nullish(),
+const popularNewsPostSchema = articleLinkSchema.extend({
+  publishedDate: articleDateSchema,
   sections,
   sectionsInInputOrder: sections,
-  heroImage: z
-    .object({
-      resized: z.record(z.string(), z.string().nullable()).nullish(),
-    })
-    .nullish(),
+  heroImage: articleImageSchema,
 })
 
 const boundary = 'gcs-static-json:popular:idle-timeout'
@@ -44,18 +42,15 @@ export function parsePopularNews(input: unknown) {
       boundary,
       schemaName: 'popularNewsPostSchema',
     })
-    if (!data?.slug || !data.title?.trim()) continue
+    if (!data) continue
 
     items.push({
       slug: data.slug,
       title: data.title,
-      publishedDate:
-        data.publishedDate && Number.isFinite(Date.parse(data.publishedDate))
-          ? data.publishedDate
-          : null,
+      publishedDate: data.publishedDate,
       sectionName:
         data.sectionsInInputOrder?.[0]?.name || data.sections?.[0]?.name,
-      images: toImageSet(data.heroImage?.resized),
+      images: data.heroImage?.resized ?? null,
     })
     if (items.length === 6) break
   }

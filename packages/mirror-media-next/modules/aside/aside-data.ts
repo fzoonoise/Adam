@@ -5,25 +5,20 @@ import {
   URL_STATIC_POPULAR_NEWS,
 } from '@/config/index.mjs'
 import { fetchStaticJsonByUrl } from '@/utils/api'
+import {
+  articleDateSchema,
+  articleImageSchema,
+  articleLinkSchema,
+} from '@/utils/api/static-article.schema'
 import { logZodMonitorFailure, monitorZodSafeParse } from '@/utils/zod-monitor'
 
 import type { AsideArticle } from './aside-types'
 
-const asideArticleSchema = z.object({
-  id: z.string().min(1),
-  slug: z.string().min(1),
-  title: z.string().refine((value) => value.trim().length > 0),
-  publishedDate: z
-    .string()
-    .nullish()
-    .transform((value) => value ?? ''),
+const asideArticleSchema = articleLinkSchema.extend({
+  id: z.string().trim().min(1),
+  publishedDate: articleDateSchema.transform((date) => date ?? ''),
   style: z.string().nullish(),
-  heroImage: z
-    .object({
-      resized: z.record(z.string(), z.string()).nullish(),
-      resizedWebp: z.record(z.string(), z.string()).nullish(),
-    })
-    .nullish(),
+  heroImage: articleImageSchema,
 })
 
 const asideArticleListInputSchema = z.array(z.unknown())
