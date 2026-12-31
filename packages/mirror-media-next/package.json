@@ -60,7 +60,7 @@
     "request-ip": "^3.3.0",
     "styled-components": "6.4.2",
     "swiper": "^8.4.4",
-    "tailwind-merge": "3.6.0",
+    "tailwind-merge": "3.7.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -71,7 +71,7 @@
     "@storybook/addon-a11y": "10.6.11",
     "@storybook/addon-docs": "10.6.11",
     "@storybook/nextjs-vite": "10.6.11",
-    "@tailwindcss/postcss": "4.3.3",
+    "@tailwindcss/postcss": "4.3.5",
     "@types/draft-js": "^0.11.20",
     "@types/express": "4.17.21",
     "@types/facebook-js-sdk": "^3.3.6",
@@ -82,9 +82,9 @@
     "concurrently": "^7.4.0",
     "esbuild": "^0.28.1",
     "express": "^4.22.2",
-    "postcss": "8.5.25",
+    "postcss": "8.5.35",
     "storybook": "10.6.11",
-    "tailwindcss": "4.3.3",
+    "tailwindcss": "4.3.5",
     "typescript": "^5.9.3",
     "vite": "7.3.8",
     "vite-plugin-svgr": "5.2.0"
