@@ -1,7 +1,7 @@
 const MAGAZINE_PLATFORM_LINKS = [
   {
     name: 'hami',
-    href: 'https:/www.hamibook.com.tw/Search/finish?keyword=鏡週刊',
+    href: 'https://www.hamibook.com.tw/Search/finish?keyword=鏡週刊',
     iconImage: '/images-next/magazine-platform-logo-hami.svg',
   },
   {
