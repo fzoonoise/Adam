@@ -12,6 +12,7 @@
     "analyze": "NEXT_DIST_DIR=.next-analyze ANALYZE=true next build --no-lint",
     "start": "next start",
     "lint": "eslint .",
+    "test": "node --test \"modules/**/*.test.ts\" \"utils/**/*.test.ts\"",
     "typecheck": "NEXT_DIST_DIR=.next next typegen && tsc --noEmit && tsc -p service-worker/tsconfig.json",
     "codegen": "graphql-codegen --config codegen.ts",
     "codegen:check": "pnpm codegen && node scripts/check-codegen-clean.mjs"

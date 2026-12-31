@@ -28,6 +28,7 @@ steps:
         pnpm --dir packages/mirror-media-next lint
         pnpm typecheck
         pnpm codegen:check
+        pnpm --dir packages/mirror-media-next test
 
   # Pull previous image
   - name: gcr.io/cloud-builders/docker

@@ -30,6 +30,7 @@ pnpm start
 pnpm lint
 pnpm typecheck
 pnpm codegen:check
+pnpm test
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
@@ -360,7 +361,7 @@ Route 與 capability 是不同分類軸：route 是 framework／runtime entry（
 pnpm lint
 pnpm typecheck
 pnpm codegen:check
-node --test modules/story/data/story-page-props.test.ts utils/gtm/story-list.test.ts utils/weekly-api-server-url.test.ts modules/paper-magazine/newebpay.test.ts
+pnpm test
 pnpm build
 ```
 
