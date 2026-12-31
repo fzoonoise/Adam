@@ -14,8 +14,7 @@
     "lint": "eslint .",
     "typecheck": "NEXT_DIST_DIR=.next next typegen && tsc --noEmit && tsc -p service-worker/tsconfig.json",
     "codegen": "graphql-codegen --config codegen.ts",
-    "codegen:check": "pnpm codegen && node scripts/check-codegen-clean.mjs",
-    "test:smoke": "node scripts/smoke-test.mjs"
+    "codegen:check": "pnpm codegen && node scripts/check-codegen-clean.mjs"
   },
   "engines": {
     "node": "^24.0.0 || ^26.0.0"

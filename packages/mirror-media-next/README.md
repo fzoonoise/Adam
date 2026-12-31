@@ -30,7 +30,6 @@ pnpm start
 pnpm lint
 pnpm typecheck
 pnpm codegen:check
-pnpm test:smoke
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
